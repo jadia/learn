@@ -24,16 +24,16 @@
     "why": "It can compare details directly, such as Fernhill against Oakridge."
   },
   {
-    "id": "rr-l12",
-    "question": "On the model card, MiniLM-L12 scores 39.02 and L6 scores 39.01, with L6 almost twice as fast. Which do you start with?",
+    "id": "rr-worth",
+    "question": "Reranker B finds the right chunk 0.2% more often than A and takes twice as long. Which do you start with?",
     "options": [
-      "L12, since it is more accurate",
-      "L6",
-      "Both, and average them",
-      "Neither, since the scores are too low"
+      "B, since accuracy matters most",
+      "A",
+      "Both, and average the scores",
+      "Neither, since the gap shows both are bad"
     ],
     "answer": 1,
-    "why": "A gain of 0.01 isn't worth half the speed. Confirm on your own questions."
+    "why": "That gain is too small to notice, and the wait isn't. Confirm on your own questions."
   },
   {
     "id": "rr-scale",

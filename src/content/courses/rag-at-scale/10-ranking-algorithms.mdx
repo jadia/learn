@@ -1,0 +1,178 @@
+---
+title: "Algorithms: inside the ranking"
+summary: The heap behind every top 10, late interaction, and how to avoid ten copies of the same answer.
+minutes: 30
+objectives:
+  - Find the top k without sorting
+  - Explain MaxSim, MMR and MinHash with a small example
+  - Match each step of RAG to its algorithm and cost
+---
+
+A search for "notice" matches 2 million chunks. You need 10. Sorting 2 million scores to throw away 1,999,990 of them is a waste.
+
+Every step after the index has a small, clear algorithm. They make good interview questions, because each fits on a whiteboard.
+
+## Top k with a heap
+
+Keep a min-heap of the best k so far. The weakest of them sits on top. For each new score, compare it with the top. If it's lower, move on. If it's higher, replace the top.
+
+- **Sorting everything:** n log n
+- **Heap of size k:** n log k, and usually far less, because most scores fail the first comparison
+
+## WAND: skip what can’t win
+
+Even looking at 2 million scores is slow. Search engines store the highest possible score for each word, and for each block of its list. While searching, they know the weakest score in the current top 10. If a block's best possible score can't beat that, they skip it without reading it.
+
+The family name is WAND, and Lucene uses a version called [block-max WAND](https://www.elastic.co/blog/faster-retrieval-of-top-hits-in-elasticsearch-with-block-max-wand). You don't need to code it. Remember the idea: **a cheap upper limit lets you skip expensive work.** It appears all over search and databases.
+
+## Two pointers and k-way merge: joining lists
+
+- **Two sorted posting lists** for "fernhill" and "notice": walk both with two pointers, as in merge sort. Cost: the sum of their lengths, or less with skip pointers.
+- **Results from many shards:** each sends its own sorted top 10. Merge them with a heap of one item per shard.
+- **RRF** from lesson 6: a hash map from chunk to score, then top k.
+
+## MaxSim (ColBERT): the middle way
+
+A bi-encoder makes one vector per chunk, which is fast and blurry. A cross-encoder reads both texts together, which is sharp and slow. Late interaction, known from ColBERT, sits between them.
+
+It keeps one vector for every token. To score a chunk, take each question token, find its best match among the chunk's tokens, and add up those best matches.
+
+<Diagram caption="Each question word looks for its best partner in the chunk. The score is the sum.">
+<svg viewBox="0 0 400 250" role="img" aria-label="Late interaction: each question word is matched with its best partner in the chunk" font-family="inherit">
+<text x="91.7" y="20" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Question words</text>
+<text x="300" y="20" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Chunk A words</text>
+<rect x="25" y="46.7" width="133.3" height="45" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="91.7" y="75" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">notice</text>
+<rect x="25" y="135" width="133.3" height="45" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="91.7" y="163.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Fernhill</text>
+<rect x="233.3" y="33.3" width="133.3" height="45" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="300" y="61.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">terminate</text>
+<rect x="233.3" y="93.3" width="133.3" height="45" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="300" y="121.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Fernhill</text>
+<rect x="233.3" y="153.3" width="133.3" height="45" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="300" y="181.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">building</text>
+<line x1="158.3" y1="69.2" x2="225.9" y2="57.2" stroke="var(--good)" stroke-width="2" />
+<polygon points="233.3,55.8 226.7,61.2 225.3,53.1" fill="var(--good)" />
+<line x1="158.3" y1="157.5" x2="226.8" y2="119.5" stroke="var(--good)" stroke-width="2" />
+<polygon points="233.3,115.8 228.8,123.1 224.8,115.8" fill="var(--good)" />
+<text x="196.7" y="46.7" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">0.9</text>
+<text x="185" y="125" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">0.9</text>
+<text x="200" y="236.7" font-size="16.5" text-anchor="middle" fill="var(--text)" font-weight="600">0.9 + 0.9 = 1.8</text>
+</svg>
+</Diagram>
+
+<Callout type="example" title="By hand">
+
+The question is "notice Fernhill". Chunk A has a word that matches "notice" at 0.9 and one that matches "Fernhill" at 0.9. Score: **1.8**.
+
+Chunk B, about parking at Fernhill, matches "Fernhill" at 0.9 and "notice" at 0. Score: **0.9**.
+
+</Callout>
+
+The price is storage. A chunk of 400 tokens needs 400 small vectors. It has come back into fashion for searching page images, which lesson 20 covers.
+
+## MMR: not the same thing ten times
+
+Your top 10 holds five copies of one clause, because the lease was saved five times. The exception to the rule is in 11th place and gets cut.
+
+Maximal marginal relevance, MMR, picks one result at a time. Each candidate gets its relevance, minus a penalty for being like something already picked:
+
+```text
+value = balance x relevance
+      - (1 - balance) x likeness to a pick
+```
+
+<Playground id="mmr-balance" />
+
+At 1.0 you get pure relevance and the copies. Lower it, and the exception moves in. Lower it too far, and unrelated chunks appear.
+
+In practice, remove exact copies at ingest first. Use MMR for the near-copies that remain.
+
+## MinHash and LSH: find near-copies at ingest
+
+A content hash finds exact copies. Change one comma and it finds nothing. And comparing every pair among 10 million documents means 50 trillion comparisons.
+
+MinHash gives each document a short signature, so that similar texts get similar signatures:
+
+1. Cut the text into overlapping runs of, say, 5 words. Call that set the document's pieces.
+2. Hash every piece with one hash function, and keep only the smallest value.
+3. Do the same with 128 different hash functions. The 128 smallest values are the signature.
+
+The share of equal values in two signatures estimates how much the two sets overlap (their Jaccard similarity).
+
+<Callout type="example" title="By hand">
+
+Document A has the pieces a, b, c, d. Document B has b, c, d, e. They share 3 of 5 different pieces, so the overlap is **0.6**. Of 128 values, about 77 will be equal.
+
+</Callout>
+
+You still don't want to compare every pair of signatures. Locality-sensitive hashing, LSH, cuts each signature into bands, say 16 bands of 8 values. Two documents are compared only if at least one whole band is equal. With an overlap of 0.9 that happens almost always. With 0.6 it happens about 1 time in 4, and with 0.3 about 1 time in 1,000.
+
+- **Cost:** one pass over the text, and 512 bytes per document with 4-byte values. For 10 million documents that's about 5 GB.
+- **Settings:** more bands catch looser matches and give you more pairs to check.
+- **Weak spot:** very short texts have too few pieces for a good estimate.
+
+## Try three of them
+
+<Example file="10-ranking-algorithms.py" />
+
+```text
+top 10 of 200,000: only 85 heap updates
+
+MaxSim
+  1.8  fernhill notice
+  0.9  fernhill parking
+  1.1  oakridge notice
+
+MMR, 2 picks
+  balance 1.0: ['clause', 'clause copy']
+  balance 0.7: ['clause', 'exception']
+```
+
+Only 85 of 200,000 scores ever touched the heap.
+
+<Callout type="example" title="Change it and run it again">
+
+Sort the scores in rising order before calling `top_k`. Now every score beats the last, and the heap changes 199,990 times. That's the worst case, and it's still n log k.
+
+</Callout>
+
+## The whole pipeline as algorithms
+
+| Step | Algorithm | Cost |
+|---|---|---|
+| Skip unchanged files | hashing | size of text |
+| Keyword search | inverted index, WAND | matching lists |
+| Vector search | HNSW or IVF | about log n steps |
+| Join lists | RRF, hash map | list length |
+| Rerank | cross-encoder | one run per chunk |
+| Pick the final set | top k heap, MMR | n log k, k x n |
+| Find near-copies | MinHash, LSH | size of text |
+
+## Common mistakes
+
+- **Sorting when you need ten.** It works, and it's the first thing an interviewer will ask you to improve.
+- **Using MMR to hide duplicates** that ingestion should have removed.
+- **Reranking after MMR.** Rerank first, so MMR works with good relevance scores.
+
+## Recap
+
+A small heap finds the top k. Upper limits let search engines skip work. MaxSim compares word by word and costs storage. MMR trades a little relevance for variety. MinHash with LSH finds near-copies without comparing every pair. For each step, know the algorithm, its cost and why it's there.
+
+## Interview practice
+
+<Interview question="Code the top k step for a stream of scores. What's the cost?">
+
+I keep a min-heap with at most k items. For each score, if the heap isn't full, I push it. If the score is higher than the smallest in the heap, I replace that one. At the end I sort the heap.
+
+Time is n log k, and memory is k, so it works on a stream that doesn't fit in memory. On random data most scores fail the one comparison, so it's close to n. If all scores are already in an array, quickselect gives the top k in linear time on average, without order. With shards, each one runs this and I merge the lists.
+
+</Interview>
+
+<Interview question="The top 10 results are nearly the same text. What do you do?">
+
+First I'd find out why. Often the same file was ingested from several places, or a template repeats across thousands of contracts. For exact copies I'd use the content hash at ingest. For near-copies I'd use MinHash, keep one version, and record where the others live, because access rights may differ between copies.
+
+For what remains, I'd apply MMR after reranking, with the balance tuned on the test set. A simpler option is a limit of two chunks per document. I'd check that recall of the needed facts goes up, not only that the list looks more varied.
+
+</Interview>

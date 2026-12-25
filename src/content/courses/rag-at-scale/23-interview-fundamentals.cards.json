@@ -1,0 +1,37 @@
+[
+  {
+    "id": "c-three-metrics",
+    "front": "Cosine, dot product, Euclidean: what differs?",
+    "back": "Cosine ignores length, the dot product counts it, Euclidean measures the gap. With length 1 they rank the same."
+  },
+  {
+    "id": "c-matryoshka",
+    "front": "What are Matryoshka embeddings?",
+    "back": "Vectors trained so that the first numbers matter most. You can cut them short and lose little."
+  },
+  {
+    "id": "c-prefix",
+    "front": "What do many embedding models want for questions and documents?",
+    "back": "A different prefix or setting for each. Leaving it out quietly lowers quality."
+  },
+  {
+    "id": "c-hard-negative",
+    "front": "What is a hard negative?",
+    "back": "A passage that looks right and is wrong. Used to train rerankers and embedding models."
+  },
+  {
+    "id": "c-debug-order",
+    "front": "The order for debugging a wrong answer?",
+    "back": "In the index? Parsed well? Allowed by the filter? In the candidates? Kept by the reranker? Used by the model?"
+  },
+  {
+    "id": "c-table-rag",
+    "front": "How do you make tables searchable?",
+    "back": "Keep them whole with their header, and add a short description that gets matched."
+  },
+  {
+    "id": "c-answer-shape",
+    "front": "A good shape for an interview answer?",
+    "back": "The short answer, the reason, how you'd measure it. Then stop."
+  }
+]

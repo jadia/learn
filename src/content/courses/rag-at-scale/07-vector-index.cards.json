@@ -15,9 +15,9 @@
     "back": "It sorts vectors into groups and searches only the groups whose centres are nearest."
   },
   {
-    "id": "c-pq",
-    "front": "What does PQ do?",
-    "back": "It cuts a vector into parts and replaces each with a 1-byte code, so it takes far less memory."
+    "id": "c-shrink-rescore",
+    "front": "How do current indexes save memory?",
+    "back": "Tiny codes in memory pick extra candidates. Full vectors on SSD put them in order."
   },
   {
     "id": "c-vec-memory",
@@ -30,8 +30,8 @@
     "back": "Better recall, slower search."
   },
   {
-    "id": "c-hnsw-or-ivfpq",
-    "front": "HNSW or IVF-PQ?",
-    "back": "HNSW when it fits in memory and recall matters. IVF-PQ when memory is the limit."
+    "id": "c-hnsw-or-disk",
+    "front": "HNSW or an index on disk?",
+    "back": "HNSW over compressed vectors while codes and links fit in memory. On disk for billions, or when low cost matters most."
   }
 ]

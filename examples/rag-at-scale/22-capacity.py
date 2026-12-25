@@ -19,7 +19,7 @@ print(f"chunks: {chunks:,} ({chunks_per_doc} per document)")
 print(
     f"tokens to embed: {embedded_tokens / 1e9:.1f} billion"
 )
-for price in (0.02, 0.13):  # dollars per million tokens
+for price in (0.02, 0.12):  # dollars per million tokens
     print(
         f"  at ${price} per million: "
         f"${embedded_tokens / 1e6 * price:,.0f}"
@@ -28,18 +28,18 @@ for price in (0.02, 0.13):  # dollars per million tokens
 GB = 1e9
 # HNSW with M=16: 32 links of 4 bytes on the bottom layer
 LINKS = 2 * 16 * 4
-links = chunks * LINKS / GB
-print(f"\nmemory (HNSW links add {links:.0f} GB)")
+DIMS = 1024
+print(f"\nstorage at {DIMS} numbers per vector")
 for label, size in (
-    ("384 dims, float32", 384 * 4),
-    ("1024 dims, int8", 1024),
-    ("3072 dims, float32", 3072 * 4),
+    ("full, 4 bytes each", DIMS * 4),
+    ("1 byte each", DIMS),
+    (
+        "1 bit each",
+        DIMS / 8 + 14,
+    ),  # 14 bytes of corrections
+    ("HNSW links", LINKS),
 ):
     print(f"  {label:<18} {chunks * size / GB:>4.0f} GB")
-print(
-    f"  {'PQ codes and ids':<18} "
-    f"{chunks * (64 + 8) / GB:>4.1f} GB"
-)
 
 qps = QUESTIONS_PER_DAY / 86_400
 print(
@@ -49,8 +49,8 @@ print(
 
 # 10 chunks plus rules, then the answer
 prompt, reply = 10 * CHUNK + 500, 300
-# assumed dollars per million: put in today's price
-IN_PRICE, OUT_PRICE = 3.0, 15.0
+# dollars per million, middle-size model, December 2026
+IN_PRICE, OUT_PRICE = 2.0, 10.0
 each = (prompt * IN_PRICE + reply * OUT_PRICE) / 1e6
 print(f"model cost per question: ${each:.3f}")
 print(f"  per day: ${each * QUESTIONS_PER_DAY:,.0f}")

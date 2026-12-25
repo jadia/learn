@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-today-stack",
+    "front": "A common RAG setup at the end of 2026?",
+    "back": "Careful parsing, hybrid search, reranker, access filter in the search, an agent for hard questions, evals before release."
+  },
+  {
+    "id": "c-uber",
+    "front": "What did Uber's improved assistant gain?",
+    "back": "27% more acceptable answers and 60% less wrong advice, relative to before."
+  },
+  {
+    "id": "c-dropbox",
+    "front": "Three design choices at Dropbox?",
+    "back": "Its own index, one search tool for the agent, and a context limit of about 100,000 tokens."
+  },
+  {
+    "id": "c-cursor",
+    "front": "What did Cursor find about search for code?",
+    "back": "Exact text search plus meaning search works best. Meaning search added 12.5% accuracy on average."
+  },
+  {
+    "id": "c-outdated",
+    "front": "Name four outdated habits in RAG.",
+    "back": "Fixed-size cuts, vector search alone, full vectors in memory, and trusting temperature 0."
+  },
+  {
+    "id": "c-elastic",
+    "front": "What did Elastic learn about weak results?",
+    "back": "Half-right context gave worse answers than none. An empty result is better, and shows what's missing."
+  }
+]

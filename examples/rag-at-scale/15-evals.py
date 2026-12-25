@@ -1,35 +1,26 @@
-"""Score two retrievers on the same labelled questions.
-"""
+"""Score two retrievers on the same labelled questions."""
 
 import math
 
 # question -> chunks a person marked as holding the answer
 GOLD = {
-    "notice to leave Fernhill": {"fern-amend"},
-    "what does E-4417 mean": {"fork-err"},
-    "vaccine pallet temperature": {"cold-1", "cold-2"},
-    "who approves overtime": {"hand-9"},
+    "leave Fernhill": {"fern-amend"},
+    "code E-4417": {"fork-err"},
+    "vaccine pallets": {"cold-1", "cold-2"},
+    "overtime": {"hand-9"},
 }
 RUNS = {
     "vector only": {
-        "notice to leave Fernhill":
-            "hand-2 fern-old fern-amend oak-73 fern-park",
-        "what does E-4417 mean":
-            "fork-start fork-oil fork-park cold-3 hand-1",
-        "vaccine pallet temperature":
-            "cold-1 cold-2 cold-3 fork-oil hand-4",
-        "who approves overtime":
-            "hand-9 hand-2 hand-4 hand-1 oak-73",
+        "leave Fernhill": "hand-2 fern-old fern-amend oak-73 fern-park",
+        "code E-4417": "fork-start fork-oil fork-park cold-3 hand-1",
+        "vaccine pallets": "cold-1 cold-2 cold-3 fork-oil hand-4",
+        "overtime": "hand-9 hand-2 hand-4 hand-1 oak-73",
     },
     "hybrid": {
-        "notice to leave Fernhill":
-            "fern-amend fern-old hand-2 fern-park oak-73",
-        "what does E-4417 mean":
-            "fork-err fork-oil fork-start cold-3 hand-1",
-        "vaccine pallet temperature":
-            "cold-1 cold-3 cold-2 fork-oil hand-4",
-        "who approves overtime":
-            "hand-2 hand-9 hand-4 hand-1 oak-73",
+        "leave Fernhill": "fern-amend fern-old hand-2 fern-park oak-73",
+        "code E-4417": "fork-err fork-oil fork-start cold-3 hand-1",
+        "vaccine pallets": "cold-1 cold-3 cold-2 fork-oil hand-4",
+        "overtime": "hand-2 hand-9 hand-4 hand-1 oak-73",
     },
 }
 

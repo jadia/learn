@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ra-heap",
+    "question": "You keep the top 10 of a stream in a heap. Which item is at the root?",
+    "options": [
+      "The best",
+      "The newest",
+      "The weakest of the ten",
+      "The first one seen"
+    ],
+    "answer": 2,
+    "why": "A new score only has to beat the weakest. If it does, it takes that place."
+  },
+  {
+    "id": "ra-cost",
+    "question": "What does top k with a heap cost for n scores?",
+    "options": [
+      "n log n",
+      "n log k",
+      "k log n",
+      "n x k x k"
+    ],
+    "answer": 1,
+    "why": "Each of n scores costs at most one update of a heap of size k."
+  },
+  {
+    "id": "ra-wand",
+    "question": "How does WAND skip work?",
+    "options": [
+      "It drops rare words, because they match few chunks",
+      "It searches only the newest documents",
+      "It caches the last question",
+      "It skips blocks whose best possible score is too low"
+    ],
+    "answer": 3,
+    "why": "If the upper limit can't reach the current top 10, there is no need to read the block."
+  },
+  {
+    "id": "ra-maxsim",
+    "question": "In MaxSim, what does each question word contribute?",
+    "options": [
+      "Its best match among the chunk's words",
+      "The average over all the chunk's words",
+      "The number of times it appears",
+      "Nothing, unless the very same word appears in the chunk"
+    ],
+    "answer": 0,
+    "why": "Take the best partner for each question word and add them up."
+  },
+  {
+    "id": "ra-mmr",
+    "question": "With the MMR balance at 1.0, what do you get?",
+    "options": [
+      "Maximum variety, with no two results alike",
+      "The order by relevance, copies included",
+      "A random order",
+      "Only one result"
+    ],
+    "answer": 1,
+    "why": "The penalty for likeness has weight 0, so near-copies stay."
+  }
+]

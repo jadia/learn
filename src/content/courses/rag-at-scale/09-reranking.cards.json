@@ -15,9 +15,9 @@
     "back": "It can't bring back a chunk that the first stage missed."
   },
   {
-    "id": "c-rr-raw",
-    "front": "What scale do MiniLM reranker scores have?",
-    "back": "Raw scores, roughly -10 to 10. A sigmoid turns them into 0 to 1."
+    "id": "c-rr-scale",
+    "front": "Can you use a reranker's score as a percentage?",
+    "back": "Not directly. Many give raw scores on their own scale. Use them to sort, or calibrate them on labelled questions."
   },
   {
     "id": "c-rr-batch",

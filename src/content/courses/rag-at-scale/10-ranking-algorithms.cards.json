@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-topk",
+    "front": "Top k of n scores: algorithm and cost?",
+    "back": "A min-heap of size k. n log k time, k memory."
+  },
+  {
+    "id": "c-wand",
+    "front": "The idea behind WAND?",
+    "back": "Know the best score a block could reach. If it can't enter the top k, skip it."
+  },
+  {
+    "id": "c-maxsim",
+    "front": "What is MaxSim?",
+    "back": "For each question token, take its best match in the chunk. Add those up."
+  },
+  {
+    "id": "c-mmr",
+    "front": "What does MMR do?",
+    "back": "Picks results one by one: relevance minus likeness to what is already picked."
+  },
+  {
+    "id": "c-minhash",
+    "front": "What is MinHash for?",
+    "back": "Finding near-duplicate documents by short signatures, without comparing every pair."
+  },
+  {
+    "id": "c-merge-shards",
+    "front": "How do you merge top 10 lists from many shards?",
+    "back": "A heap with one item per shard. Take the best, refill from the same shard."
+  }
+]

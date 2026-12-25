@@ -1,0 +1,135 @@
+---
+title: How companies use RAG today
+summary: What four real teams built, what they have in common, and which older advice to drop.
+minutes: 22
+objectives:
+  - Describe a common RAG setup at the end of 2026
+  - Use real examples in an interview, with their numbers
+  - Recognise outdated advice when you read it
+---
+
+A blog post from 2023 tells you to cut text every 512 characters, embed it, fetch the top 5 and set the temperature to 0. Many tutorials still teach that. Say it in an interview today, and you sound two years behind.
+
+<Callout type="idea" title="Checked in December 2026">
+
+This lesson ages faster than the others. The principles will hold for years. The names and numbers won't.
+
+</Callout>
+
+## Four teams that wrote it down
+
+**Uber: answers for engineers about security rules.** The [first version](https://www.uber.com/en-gb/blog/enhanced-agentic-rag/) wasn't good enough for experts. They changed how PDFs are read so tables survive, and added steps around the search: one improves the question, one picks the right documents, one removes repeats and puts chunks back in document order. Keyword search runs beside vectors. Acceptable answers rose by 27% and wrong advice fell by 60%, both relative to before.
+
+**Dropbox: search across a company's apps.** Dropbox [keeps its own index](https://dropbox.tech/machine-learning/vp-josh-clemm-knowledge-graphs-mcp-and-dspy-dash), with keywords and vectors side by side. The agent sees it as one search tool. They hold the context to about 100,000 tokens, and grade results with a model that they first compared with people.
+
+**Cursor: finding code.** The [agent](https://cursor.com/blog/semsearch) uses exact text search and meaning search together. They trained their own embedding model, using records of what agents had looked for and found useful.
+
+**Elastic: support and staff assistants.** They [looked back](https://www.elastic.co/blog/building-ai-agents-elasticsearch-platform) at 209,000 conversations from 2025. Answers based on partly right results scored lower than answers with no search at all. So they prefer returning nothing to returning something weak. And each empty search points to a document that is missing.
+
+## What they have in common
+
+<Diagram caption="A common setup at the end of 2026. The plain path comes first, and the loop is for hard questions.">
+<svg viewBox="0 0 400 467" role="img" aria-label="A common setup in 2026: a router sends simple questions down a fixed path and hard ones to an agent, and both use one search" font-family="inherit">
+<rect x="108.3" y="11.7" width="183.3" height="38.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="200" y="36.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Question + sign-in</text>
+<line x1="200" y1="50" x2="200" y2="67.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="200,75 195.8,67.5 204.2,67.5" fill="var(--muted)" />
+<rect x="125" y="75" width="150" height="38.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="200" y="100" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Router</text>
+<line x1="158.3" y1="113.3" x2="106.5" y2="142.9" stroke="var(--muted)" stroke-width="2" />
+<polygon points="100,146.7 104.4,139.3 108.6,146.6" fill="var(--muted)" />
+<text x="73.3" y="131.7" font-size="14" text-anchor="start" fill="var(--muted)">simple</text>
+<line x1="241.7" y1="113.3" x2="293.5" y2="142.9" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,146.7 291.4,146.6 295.6,139.3" fill="var(--muted)" />
+<text x="281.7" y="131.7" font-size="14" text-anchor="start" fill="var(--muted)">several steps</text>
+<rect x="16.7" y="146.7" width="166.7" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="100" y="170" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Fixed path</text>
+<text x="100" y="186.7" font-size="14" text-anchor="middle" fill="var(--muted)">one search</text>
+<rect x="216.7" y="146.7" width="166.7" height="51.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="300" y="170" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Agent</text>
+<text x="300" y="186.7" font-size="14" text-anchor="middle" fill="var(--muted)">loop with limits</text>
+<line x1="100" y1="198.3" x2="100" y2="225.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="100,233.3 95.8,225.8 104.2,225.8" fill="var(--muted)" />
+<line x1="275" y1="198.3" x2="275" y2="225.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="275,233.3 270.8,225.8 279.2,225.8" fill="var(--muted)" />
+<line x1="325" y1="233.3" x2="325" y2="205.8" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5" />
+<polygon points="325,198.3 329.2,205.8 320.8,205.8" fill="var(--muted)" />
+<rect x="16.7" y="233.3" width="366.7" height="60" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="200" y="260.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">One search</text>
+<text x="200" y="277.5" font-size="14" text-anchor="middle" fill="var(--muted)">keywords + vectors, access filter, reranker</text>
+<line x1="200" y1="293.3" x2="200" y2="315.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="200,323.3 195.8,315.8 204.2,315.8" fill="var(--muted)" />
+<rect x="16.7" y="323.3" width="366.7" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="200" y="346.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Answer or refuse</text>
+<text x="200" y="363.3" font-size="14" text-anchor="middle" fill="var(--muted)">with sources, checked</text>
+<line x1="200" y1="375" x2="200" y2="394.2" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5" />
+<polygon points="200,401.7 195.8,394.2 204.2,394.2" fill="var(--muted)" />
+<rect x="16.7" y="401.7" width="366.7" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="200" y="425" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Traces, golden set, checked judge</text>
+<text x="200" y="441.7" font-size="14" text-anchor="middle" fill="var(--muted)">run before every release</text>
+</svg>
+</Diagram>
+
+1. **Parsing gets real effort.** Tables and layout first, models later.
+2. **Hybrid search and a reranker** are the base, not an extra.
+3. **An agent on top,** with search as a tool. Simple questions skip it.
+4. **Access rights in the search,** never in the prompt.
+5. **A golden set and a checked judge model** run before each release.
+6. **Refusing is a feature.** An empty result is information.
+
+A [2026 survey](https://venturebeat.com/data/the-retrieval-rebuild-why-hybrid-retrieval-intent-tripled-as-enterprise-rag-programs-hit-the-scale-wall) of larger companies points the same way. The share planning for hybrid retrieval went from 10% to 33% between January and March. Only 45 to 58 people answered each month, so read it as a hint.
+
+## Out with the old
+
+Tap your guess for each one.
+
+<Playground id="old-or-new" />
+
+The same list to look back at:
+
+- **Fixed 512-character cuts** → cut by headings, about 400 tokens, title included
+- **Vector search alone** → keywords and vectors together, then a reranker
+- **"HNSW needs everything in memory"** → tiny codes in memory, full vectors on SSD
+- **A dedicated vector database by default** → Postgres or Elasticsearch until something breaks
+- **HyDE and many rewrites on every question** → a cheap search first, help only if it fails
+- **"Temperature 0 stops hallucination"** → rules, citations and checks. Some models no longer take the setting
+- **One search, then answer** → a loop with limits, for questions that need it
+- **"Looks good to me"** → a golden set and measured judges
+
+## What didn't change
+
+BM25 dates from the 1990s and still wins on some tests. Cosine similarity, inverted indexes, recall and MRR, hashing, access control: none of it is new, and all of it is asked about. New models replaced old models. The ideas in lessons 1 to 18 stayed.
+
+<Callout type="warning" title="Be careful with statistics">
+
+Search for "RAG statistics" and you'll find pages of confident percentages, such as "RAG cuts hallucinations by 71%". Few link to a study you can open. If you can't say who measured it, on what, leave it out of your interview.
+
+</Callout>
+
+## How to stay current in an hour a month
+
+- Read one engineering post from a team that runs RAG for real users.
+- Look at one test that compares methods, and check the size of its data.
+- Rerun your own golden set with one new model. It tells you more than any leaderboard.
+
+## Recap
+
+Teams in 2026 parse carefully, search with keywords and vectors, rerank, and add an agent for hard questions. They enforce access inside the search and measure before each release. Drop fixed cuts, vector-only search and temperature tricks. Keep the fundamentals.
+
+## Interview practice
+
+<Interview question="How has RAG changed in the last two years?">
+
+The base became standard, and the control moved. The standard base is hybrid search plus a reranker, with chunks that follow the document's structure. In 2023 that was the advanced version.
+
+Then control moved from the pipeline to the model. Search is now often a tool that an agent calls several times, over an interface like MCP. Bigger windows let us send whole sections. Indexes got much cheaper, since one-bit codes with re-scoring are built into common databases. And evaluation grew up: golden sets in the release process, and judge models checked against people. The hard parts are the same as before: clean documents, access rights, freshness, and knowing when to say "I don't know".
+
+</Interview>
+
+<Interview question="Tell me about a RAG system you find well designed.">
+
+I like Dropbox's, because they explain what they gave up. They chose to build their own index over querying every app live. That means a lot of work on connectors, but some live queries took up to 45 seconds, and an index answers in seconds and can be ranked.
+
+They also held back. They tried a graph database, found it slow, and stored the relations as summaries in the normal index. They gave the agent one search tool instead of many, to save context. And they tested their judge model against people before trusting it. I'd ask them how quickly a change in access rights reaches the index, because that's the risk of copying data out of the source apps.
+
+</Interview>

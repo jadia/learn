@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-five-query",
+    "front": "Five ways to change a question before searching?",
+    "back": "Rewrite, split, ask several ways, search with a made-up answer (HyDE), route."
+  },
+  {
+    "id": "c-hyde",
+    "front": "What is HyDE?",
+    "back": "A model writes a likely answer, and you search for text that resembles it."
+  },
+  {
+    "id": "c-multi-query",
+    "front": "What is multi-query?",
+    "back": "Several versions of the question, each searched, with the lists joined by RRF."
+  },
+  {
+    "id": "c-cascade",
+    "front": "What is a retrieval cascade?",
+    "back": "Cheap search first. Rewrite or split only if the result is weak."
+  },
+  {
+    "id": "c-routing",
+    "front": "What is query routing?",
+    "back": "Sending a question to the right source, such as a database for counts and sums."
+  },
+  {
+    "id": "c-real-questions",
+    "front": "Why not test with generated questions only?",
+    "back": "They can mislead. In one study they suggested over 90% needed a model's help, and real use showed 28%."
+  }
+]

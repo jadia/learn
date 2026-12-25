@@ -49,7 +49,9 @@ Ingestion is the work of turning messy files into clean text. This is step 1 in 
 </svg>
 </Diagram>
 
-**Extract.** Every format needs its own reader. Scans need OCR, software that reads text from a picture. Tables need care: a price list flattened into one long line loses which price goes with which item.
+**Extract.** This is the hardest stage in practice. Every format needs its own reader, and tables need care: a price list flattened into one long line loses which price goes with which item.
+
+Simple PDF readers do exactly that. Uber's team [moved away from them](https://www.uber.com/en-gb/blog/enhanced-agentic-rag/) and had a model turn each table into Markdown. Today there are three routes: a parser that understands page layout, a vision model that reads the page image, or skipping text and searching the page images themselves (lesson 20).
 
 **Clean.** Remove hidden characters, make spaces uniform, drop page headers and footers that repeat.
 
@@ -123,9 +125,9 @@ One catch: the hash covers the text only. If your chunking rules or embedding mo
 ## Common mistakes
 
 - **Hashing the raw file.** A PDF saved again gets a new timestamp inside, and a new hash, with not a word changed.
-- **Throwing away the page number.** You will want it for citations in lesson 10.
+- **Throwing away the page number.** You will want it for citations in lesson 13.
 - **Mixing languages in one path.** Word splitting and spelling rules differ. Detect the language and route it.
-- **Trusting OCR blindly.** "90 days" can come out as "9O days". Store the OCR confidence, and sample the low ones by hand.
+- **Trusting OCR blindly.** Scans need OCR, software that reads text from a picture, and "90 days" can come out as "9O days". Even the best OCR leaves [a gap of 14% or more](https://arxiv.org/html/2612.31527v1) in one benchmark. Store its confidence, and check the low ones by hand.
 
 ## Recap
 

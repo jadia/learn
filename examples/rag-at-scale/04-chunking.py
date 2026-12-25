@@ -15,7 +15,7 @@ The deposit is returned within 30 days of the last day."""
 
 
 def fixed(text, size, overlap):
-    """Slide a window, stepping back `overlap` words each time."""
+    """Slide a window, stepping back `overlap` words."""
     words, step = text.split(), size - overlap
     chunks = []
     for start in range(0, len(words), step):
@@ -26,7 +26,7 @@ def fixed(text, size, overlap):
 
 
 def by_clause(text, title):
-    """One chunk per clause, with the document title on top."""
+    """One chunk per clause, with the title on top."""
     parts = re.split(r"\n(?=\d+\.\d+ )", text)
     return [
         f"{title} > {p.replace(chr(10), ': ', 1)}"

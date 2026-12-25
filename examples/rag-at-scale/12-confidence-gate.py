@@ -57,4 +57,6 @@ for cut in (0.0, 0.55, 0.60, 0.65, 0.70, 0.80):
         right for score, right in history if score < cut
     )
     share = len(answered) / len(history)
-    print(f"{cut:>7.2f} | {share:>8.0%} | {wrong:>5.1%} | {lost:>4}")
+    print(
+        f"{cut:>7.2f} | {share:>8.0%} | {wrong:>5.1%} | {lost:>4}"
+    )

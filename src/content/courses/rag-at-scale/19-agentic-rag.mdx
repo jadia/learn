@@ -1,0 +1,186 @@
+---
+title: Agents that search for themselves
+summary: Turn search into a tool, let the model decide the next step, and keep a hard limit on time and money.
+minutes: 30
+objectives:
+  - Explain the difference between a fixed pipeline and an agent loop
+  - Design the search tools an agent calls
+  - Say when an agent is worth its cost, and when not
+---
+
+"Which of our leases have a longer notice period than Oakridge?"
+
+One search can't answer that. You need Oakridge's number first, then every other lease, then a comparison. Our pipeline searches once and hopes.
+
+## From a pipe to a loop
+
+Everything so far is a fixed path: question, search, rank, answer. In agentic RAG, the model gets search as a tool and decides for itself. It searches, reads, notices what is missing and searches again.
+
+<Diagram caption="The model chooses the next step. Your code runs it, and your code decides when to stop.">
+<svg viewBox="0 0 400 367" role="img" aria-label="The agent loop: the model picks a step, code runs it, results come back, code enforces the limit" font-family="inherit">
+<rect x="108.3" y="11.7" width="183.3" height="38.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="200" y="36.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Question</text>
+<line x1="200" y1="50" x2="200" y2="72.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="200,80 195.8,72.5 204.2,72.5" fill="var(--muted)" />
+<rect x="91.7" y="80" width="216.7" height="55" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="200" y="105" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Model</text>
+<text x="200" y="121.7" font-size="14" text-anchor="middle" fill="var(--muted)">what do I need next?</text>
+<rect x="16.7" y="193.3" width="166.7" height="55" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="100" y="218.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Your code runs it</text>
+<text x="100" y="235" font-size="14" text-anchor="middle" fill="var(--muted)">search, open, query</text>
+<rect x="216.7" y="193.3" width="166.7" height="55" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="300" y="218.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Answer</text>
+<text x="300" y="235" font-size="14" text-anchor="middle" fill="var(--muted)">with sources</text>
+<line x1="133.3" y1="135" x2="96" y2="187.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="91.7,193.3 92.7,184.8 99.4,189.7" fill="var(--muted)" />
+<text x="21.7" y="170" font-size="14" text-anchor="start" fill="var(--muted)">a tool call</text>
+<line x1="266.7" y1="135" x2="296.2" y2="186.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,193.3 292.7,188.9 299.9,184.8" fill="var(--muted)" />
+<text x="295" y="170" font-size="14" text-anchor="start" fill="var(--muted)">enough</text>
+<line x1="158.3" y1="193.3" x2="189.5" y2="141.4" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5" />
+<polygon points="193.3,135 193.1,143.6 185.9,139.2" fill="var(--muted)" />
+<text x="190" y="178.3" font-size="14" text-anchor="start" fill="var(--muted)">results</text>
+<rect x="16.7" y="291.7" width="366.7" height="55" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="200" y="316.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Limits in code</text>
+<text x="200" y="333.3" font-size="14" text-anchor="middle" fill="var(--muted)">steps, tokens, seconds, access rights</text>
+<line x1="100" y1="291.7" x2="100" y2="255.8" stroke="var(--warn)" stroke-width="2" />
+<polygon points="100,248.3 104.2,255.8 95.8,255.8" fill="var(--warn)" />
+</svg>
+</Diagram>
+
+<Term name="Tool">A function you describe to the model. The model replies with the name and the inputs, your code runs it, and the result goes back into the conversation.</Term>
+
+<Term name="Agentic RAG">Retrieval in a loop, where the model decides what to search for, whether the results are enough, and when to stop.</Term>
+
+Two older ideas belong to the same family, and interviewers like the names:
+
+- **Corrective RAG (CRAG):** grade the results, and if they're poor, rewrite the question or search somewhere else.
+- **Self-RAG:** a model trained to judge for itself whether it needs a search and whether its answer is supported.
+
+## What a loop looks like in code
+
+Here the "model" is a fixed plan, so you can run it without a key. The rest is what you'd write for a real one.
+
+<Example file="19-agent-loop.py" />
+
+```text
+ops, at most 6 steps
+  1. list_leases -> ['fernhill', 'oakridge']
+  2. read_lease fernhill -> notice 90 days (legal, ops)
+  3. read_lease oakridge -> notice 30 days (legal, ops)
+  Longer than Oakridge: ['fernhill'] (4 steps)
+
+legal, at most 6 steps
+  1. list_leases -> ['fernhill', 'oakridge', 'larkspur']
+  2. read_lease fernhill -> notice 90 days (legal, ops)
+  3. read_lease oakridge -> notice 30 days (legal, ops)
+  4. read_lease larkspur -> notice 120 days (legal)
+  Longer than Oakridge: ['fernhill', 'larkspur'] (5 steps)
+
+legal, at most 3 steps
+  1. list_leases -> ['fernhill', 'oakridge', 'larkspur']
+  2. read_lease fernhill -> notice 90 days (legal, ops)
+  3. read_lease oakridge -> notice 30 days (legal, ops)
+  Stopped: out of steps. Ask a person.
+```
+
+Three things to notice:
+
+- **The user comes from sign-in, not from the model.** A model can't ask for someone else's rights if the tool doesn't have that input.
+- **"Not found" looks the same** for a missing lease and a forbidden one. The ops user got a correct answer for what they may see. A good reply would say so: "among the leases you can open".
+- **The step limit lives in code.** A prompt that says "stop after 6 steps" is a wish.
+
+<Callout type="example" title="Change it and run it again">
+
+Add `print(read_lease("ops", "larkspur"))` at the end. You get "not found". Now change that reply to "no access" and think about what an attacker learns.
+
+</Callout>
+
+## The bill grows faster than the steps
+
+A model has no memory between calls, so every step sends the whole conversation again. If each step adds 3,000 tokens, step 1 reads 3,000 and step 10 reads 30,000. Add them up and ten steps read 165,000 tokens, not 30,000.
+
+<Playground id="agent-budget" />
+
+Switch on the cached prefix from lesson 16. It fits agents well, because each step starts with everything the step before it had.
+
+One [small 2025 study](https://arxiv.org/html/2510.25518v1), 85 questions about a finance company's documents, shows both sides. The agent found the right source for 62% of questions and the fixed pipeline for 54%. It took 5 seconds, not 0.8.
+
+## Which tools to give it
+
+An agent isn't tied to vector search. Common tools:
+
+- **Search**, the hybrid search and reranker you already built
+- **Exact text search**, like `grep`
+- **Open a document**, or a page of it
+- **Query a database**, for counts and sums
+
+Coding assistants made the second one popular. They read a project with `grep` and by opening files, often with no index at all. So is vector search finished? The evidence says it depends:
+
+- In [one 2026 study](https://arxiv.org/abs/2605.15184), plain text search generally beat vector search on 116 questions about long chat histories. The authors also found that the software around the model mattered a great deal.
+- Cursor, a code editor, [measured](https://cursor.com/blog/semsearch) 12.5% more accurate answers on average when its agent also had meaning search. The two together worked best.
+
+Exact search shines when names are precise, as in code, and when an agent can try again. With 10 million documents in everyday language, you still want an index.
+
+Keep the number of tools small, and describe each one like you would to a new colleague. Dropbox [put its whole index behind a single tool](https://dropbox.tech/machine-learning/vp-josh-clemm-knowledge-graphs-mcp-and-dspy-dash), because the descriptions of many tools eat the context and confuse the choice.
+
+## MCP: one plug for many tools
+
+The Model Context Protocol, MCP, is an open standard for offering tools and data to AI applications. You write your search once as an MCP server, and any assistant that speaks MCP can use it.
+
+The [July 2026 version](https://blog.modelcontextprotocol.io/posts/2026-07-28/) dropped sessions: every request now carries all it needs. If you've run a web service behind a load balancer, you know why that's welcome. Any copy can answer any request.
+
+MCP is a plug, not a search method. Access rights, ranking and freshness are still yours to build.
+
+## Keep the context small
+
+Long loops fill the window with old results, and models get worse at using a crowded one. This is called context rot, and the work of choosing what goes in is [context engineering](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents). The main habits:
+
+- **Pass pointers, load late.** Return titles and ids. Let the agent open the two it needs.
+- **Compact.** Summarise old steps, and keep facts with their source ids.
+- **Use a helper.** A second agent reads 40 leases in its own window and returns three lines.
+
+## When not to use an agent
+
+Use the fixed path when one search answers the question, which is most of the time. It's faster, cheaper, and easier to test. Then:
+
+1. Start with the fixed path for everything.
+2. Send questions with several parts, or with a weak first search, to the loop.
+3. Set limits on steps, tokens and seconds. At the limit, give what you have and say what's missing.
+
+## Common mistakes
+
+- **An agent for everything.** "What is the Wi-Fi password policy?" doesn't need a plan.
+- **No limit.** An agent that can't find something may search for it until the money runs out.
+- **Grading only the answer.** Record the steps too. A right answer after nine needless searches is a problem you'll pay for.
+- **Tools that can write.** A document can hold hidden instructions. A search agent with permission to send email is a leak waiting to happen.
+
+## Recap
+
+Agentic RAG makes search a tool inside a loop. It wins on questions with several steps and costs more time and money, because each step re-reads the conversation. Your code owns identity, limits and logging. Keep the fixed path as the default.
+
+## Interview practice
+
+<Interview question="What is agentic RAG, and when would you use it?">
+
+In plain RAG the code decides: search once, then answer. In agentic RAG the model decides. It has search as a tool, looks at the results, and may rewrite the question, search again or open a document before it answers.
+
+I'd use it when the next search depends on the last result, or the question has several parts, such as comparing all leases. I wouldn't use it for simple lookups, because it adds several model calls and makes behaviour harder to predict. So I'd route: fixed path by default, agent for hard questions, with limits on steps, tokens and time. I'd evaluate the path as well as the answer: did it call the right tool, how many steps, did it stop for a good reason?
+
+</Interview>
+
+<Interview question="Your agent sometimes loops for a minute and costs a dollar per question. Fix it.">
+
+I'd read traces of the worst cases first. Usual causes are a tool that returns nothing helpful, so the agent repeats the same search, or a question that the library can't answer.
+
+Right away I'd add hard limits in code on steps, tokens and seconds, and stop when a call repeats with the same inputs. Then I'd improve the tools: clear empty results such as "no lease with that name, closest are Fernhill and Fernley", and shorter outputs with ids to open. I'd turn on prompt caching, since every step repeats the previous ones, and summarise old steps. Last, I'd send easy questions back to the fixed path. I'd track cost and steps at p95, not the average.
+
+</Interview>
+
+<Interview question="Coding agents use grep. Do we still need a vector database?">
+
+It depends on the content. Code has exact names, and an agent can try several patterns in a second, so plain text search goes a long way there. People asking about contracts use other words than the contract does, and at 10 million documents you can't scan everything for each try.
+
+So I'd offer both as tools: hybrid search over an index to find candidates, and exact search inside the chosen documents. Cursor reported its best results from that mix, even for code. And I may not need a separate vector database. If the data is in Postgres or Elasticsearch, their vector index may be enough. I'd let my own test questions decide.
+
+</Interview>

@@ -8,7 +8,9 @@ model would receive.
 import re
 
 DOCS = {
-    "fernhill-amendment.pdf": "Clause 7.3, Fernhill: to leave, give 90 days notice.",
+    "fernhill-amendment.pdf": (
+        "Clause 7.3, Fernhill: to leave, give 90 days notice."
+    ),
     "forklift-manual.pdf": (
         "Error E-4417 means the hydraulic pressure is low. "
         "Stop the forklift."

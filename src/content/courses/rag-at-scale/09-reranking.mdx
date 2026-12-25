@@ -12,7 +12,7 @@ Hybrid search returned 50 candidates for the Fernhill question. The right clause
 
 We need to sort those 50 more carefully. That is reranking, the second half of the article's step 3.
 
-## Reading apart, reading together
+## The cross-encoder algorithm: reading together
 
 <Diagram caption="The left side is a bi-encoder, used for search. The right side is a cross-encoder, used for reranking.">
 <svg viewBox="0 0 400 275" role="img" aria-label="Bi-encoder reads question and chunk apart, cross-encoder reads them together" font-family="inherit">
@@ -65,12 +65,12 @@ The bi-encoder is sorting job applications by keywords on the CV. The cross-enco
 
 ## The funnel
 
-A small cross-encoder called MiniLM-L6 handles about [1,800 pairs a second](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) on one older GPU, by its own model card. So:
+Current rerankers take [roughly 250 to 600 milliseconds](https://agentset.ai/rerankers) for one question's short list in one public test. Take 50 chunks in 0.3 seconds, which is about 170 a second:
 
 ```text
-60,000,000 / 1,800 = 33,333 seconds
-                     (over 9 hours)
-        50 / 1,800 = 0.03 seconds
+        50 chunks: 0.3 seconds
+60,000,000 chunks: 360,000 seconds
+                   (over 4 days)
 ```
 
 That is the whole reason for two stages. The first is cheap and must not miss the answer. The second is careful and picks the best.
@@ -95,25 +95,28 @@ That is the whole reason for two stages. The first is cheap and must not miss th
 
 The first stage sets the ceiling. If the right chunk isn't among the 50, no reranker can bring it back. So tune the first stage for recall and the second for order.
 
-How many candidates? The article sends 15 to 30. [Anthropic's tests](https://anthropic.com/news/contextual-retrieval) reranked 150 and kept 20. More candidates raise the ceiling and the waiting time. Measure where the gain flattens.
+How many candidates? The article sends 15 to 30. A common 2026 setup sends 20 to 50 and keeps 5 to 10. More candidates raise the ceiling and the waiting time. Measure where the gain flattens.
 
 <Playground id="rerank-funnel" />
 
-## Bigger isn't always better
+## The biggest single gain
 
-The article calls the 12-layer model more accurate than the 6-layer one. The model card shows how much:
+If you can add only one thing to a plain search, add this. In the [2026 financial test](https://arxiv.org/abs/2604.01733), a reranker lifted the share of questions with the right document in the top 5 from 70% to 82%. Apart from joining the two searches in the first place, the other tricks tested added three points or fewer, or made things worse.
 
-| Model | Quality (MRR@10) | Pairs per second |
-|---|---|---|
-| MiniLM-L2 | 34.85 | 4,100 |
-| MiniLM-L6 | 39.01 | 1,800 |
-| MiniLM-L12 | 39.02 | 960 |
+## Which reranker?
 
-On that test, L12 gains 0.01 points for about half the speed. L6 is the better deal. You'll learn what MRR means in lesson 12; higher is better.
+The article uses two MiniLM models from 2021. They are tiny and fast, and fine for learning. Current choices are stronger:
+
+- **Open, run it yourself:** [Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) reads up to 32,000 tokens and 100 languages. On its makers' own test it scores 65.8, against 57.0 for the older favourite `bge-reranker-v2-m3`.
+- **Paid services:** Cohere Rerank 4, Voyage rerank-2.5 and others. No servers to run, and your text leaves your network.
+
+Some new ones take an instruction, like "prefer signed contracts over chat messages".
+
+They also work differently inside. Qwen3-Reranker is a small language model that is asked, "does this chunk answer the question, yes or no?" The score is how strongly it leans towards "yes".
 
 <Callout type="warning" title="Scores are not always between 0 and 1">
 
-The article shows the score as a number from 0 to 1. These models give raw scores by default. The model card's own example prints 8.6 for a good match and -4.3 for a poor one. To squeeze them into 0 to 1, pass them through a sigmoid: 8.6 becomes 0.9998 and -4.3 becomes 0.013. Check which kind you have before you set a cut-off, as we do in the next lesson.
+The article shows the score as a number from 0 to 1. Many rerankers give raw scores by default, such as 8.6 for a good match and -4.3 for a poor one. To squeeze them into 0 to 1, pass them through a sigmoid: 8.6 becomes 0.9998 and -4.3 becomes 0.013. Check which kind you have before you set a cut-off in lesson 12.
 
 </Callout>
 
@@ -121,7 +124,7 @@ The article shows the score as a number from 0 to 1. These models give raw score
 
 A real cross-encoder is a download, so this uses a small stand-in that rewards chunks where the question's words sit close together. The demo linked from the article offers a similar option next to its neural one.
 
-<Example file="08-rerank.py" />
+<Example file="09-rerank.py" />
 
 ```text
 first stage
@@ -136,9 +139,9 @@ after reranking
   0.60  oakridge-7.3
   0.25  handbook
 
-         50 pairs:       0.03 s
-      1,000 pairs:       0.56 s
- 60,000,000 pairs:  33,333.33 s
+         50 pairs:       0.29 s
+      1,000 pairs:       5.88 s
+ 60,000,000 pairs: 352,941.18 s
 ```
 
 Fernhill clause 7.3 moved from third to first. The site guide has all four words as well, but scattered, so it lost ground. It still beats the Oakridge lease because this scorer only counts words. A trained model would see that opening hours don't answer the question.
@@ -153,7 +156,7 @@ Add a fifth candidate: "Fernhill warehouse notice period" and nothing else. It s
 
 - **Using a reranker to hide weak retrieval.** Check recall at 50 first. If it is poor, fix chunks or search.
 - **Sending pairs one by one.** Send all 50 in one batch. The GPU does them together.
-- **Cutting long chunks.** Rerankers have an input limit too, often 512 tokens for question and chunk together. If chunks are longer, the end isn't read.
+- **Cutting long chunks.** Older rerankers read only 512 tokens, question and chunk together. If your chunks are longer, the end isn't read. Check the limit of yours.
 - **Expecting one model to know every field.** Many small rerankers learned from web searches. Test on your own leases and manuals, and fine-tune if you have labelled pairs.
 
 ## Recap
@@ -164,9 +167,9 @@ Search with a fast model that reads apart. Sort the short list with a careful mo
 
 <Interview question="Why not use a cross-encoder for the whole search?">
 
-A cross-encoder needs the question to do any work, so nothing can be stored ahead. With 60 million chunks at about 2,000 pairs a second per GPU, one question would take hours.
+A cross-encoder needs the question to do any work, so nothing can be stored ahead. With 60 million chunks, one question would take days.
 
-A bi-encoder embeds chunks once, and an index finds neighbours in milliseconds. So I'd use the bi-encoder, with BM25, to get from 60 million to about 50, and spend the expensive model on those. If I needed something in between, late-interaction models such as ColBERT store a vector per token. They are more accurate than one vector, and they cost much more storage.
+A bi-encoder embeds chunks once, and an index finds neighbours in milliseconds. So I'd use the bi-encoder, with BM25, to get from 60 million to about 50, and spend the expensive model on those. If I needed something in between, late-interaction models such as ColBERT store a vector per token. They are more accurate than one vector, and they cost much more storage. Lesson 10 shows how they score.
 
 </Interview>
 

@@ -52,12 +52,12 @@
     "question": "The library grows from 10 million to 1 billion documents. What breaks first?",
     "options": [
       "The prompt",
-      "Memory for the vectors",
+      "Memory for the index",
       "The reranker",
       "The citations"
     ],
     "answer": 1,
-    "why": "6 billion vectors of 384 numbers need about 9 TB. The reranker still sees 50 chunks per question."
+    "why": "6 billion vectors are about 25 TB in full, and even 1-bit codes take about 850 GB. The reranker still sees 50 chunks per question."
   },
   {
     "id": "iv-weak",
@@ -65,7 +65,7 @@
     "options": [
       "We use product X because it is very popular",
       "This design never hallucinates",
-      "HNSW fits in memory; deletes are weak",
+      "1-bit HNSW fits in 16 GB; deletes are weak",
       "More layers always make it safer"
     ],
     "answer": 2,

@@ -1,0 +1,170 @@
+---
+title: The questions behind "I've worked with RAG"
+summary: Quick questions interviewers use to test real experience, with short model answers and a way to practise.
+minutes: 40
+objectives:
+  - Answer the common RAG fundamentals in under a minute each
+  - Talk about your experience honestly and with detail
+  - Plan a small project that gives you real numbers to quote
+---
+
+"I see RAG on your CV. How did you choose your chunk size?"
+
+A person who only followed a tutorial says "512, that's the default". A person who has done the work says what they tried, what they measured, and what broke. This lesson gets you ready for that second question, and the third one after it.
+
+## Only claim what you did
+
+Interviewers follow up until they reach the edge of what you know. That's their job. So put the edge where it really is.
+
+- **Built it at work:** say what you did yourself, and what the team did.
+- **Built it alone:** say so. "I built one on my own, with 2,000 documents" is a good sentence.
+- **Only studied it:** "I haven't run it in production. Here is how I'd approach it, and why."
+
+The last one is no disgrace, and it survives any follow-up. A made-up project survives about two.
+
+## Build one small thing
+
+A weekend or two gives you real numbers and real failures to talk about. Use documents you know, a few hundred is plenty.
+
+1. Write 30 questions with the right passage for each. Do this first.
+2. Build plain vector search. Measure recall@5.
+3. Add BM25 and RRF. Measure again.
+4. Add a reranker. Measure again, and time it.
+5. Add five questions with no answer in the documents. See what happens.
+6. Write down three failures and what caused them.
+
+Keep the table of results. "Hybrid took recall@5 from 61% to 78%, and the reranker added 400 milliseconds" is worth more than any list of tools, as long as the numbers are yours.
+
+## Practise out loud
+
+One question at a time, 60 seconds, then compare.
+
+<Playground id="mock-interview" />
+
+## Fundamentals, quick answers
+
+Say each answer aloud before you open it. Aim for under a minute.
+
+<Interview question="Cosine, dot product or Euclidean distance: which one?">
+
+Cosine compares direction and ignores length. The dot product counts both. Euclidean distance measures how far apart the points are.
+
+If vectors are scaled to length 1, all three give the same order, so I'd use the dot product, which is cheapest. Otherwise I'd use the one the embedding model was trained for, which its documentation names. The real mistake is an index set to a different measure than the model expects.
+
+</Interview>
+
+<Interview question="How do you choose an embedding model?">
+
+I'd list the needs first: languages, length of text, whether data may leave our systems, cost and vector size. That leaves a handful.
+
+Public leaderboards help to make that short list, but they use other people's data, and models can be tuned to them. So I'd test three on my own questions with recall@10, all with the same chunks. I'd also check details that are easy to miss. Many models want a different prefix or setting for questions and documents, and leaving it out quietly lowers quality.
+
+</Interview>
+
+<Interview question="Can you shorten a 3,072-number vector to 256?">
+
+Only if the model was trained for it. Matryoshka training puts the most important information in the first numbers, so you can cut the tail and scale the rest back to length 1. You lose a little accuracy and save twelve times the storage.
+
+With an ordinary model, the first 256 numbers are just a random part of the whole, and quality collapses. A common pattern is to search with short vectors and re-score the candidates with full ones.
+
+</Interview>
+
+<Interview question="How did you choose the chunk size?">
+
+By testing. I start with the document's own structure, so a clause or section stays whole, with a limit of around 400 tokens. Then I compare a smaller and a larger size on the golden set and look at recall and at the failures.
+
+Failures tell me which way to go. If the right chunk is found but lacks context, I add the title or return the parent section. If chunks mix topics and match nothing well, I make them smaller.
+
+</Interview>
+
+<Interview question="How many chunks do you send to the model?">
+
+Usually 5 to 10 after reranking, chosen by measuring. I plot answer quality against the number of chunks. It rises, flattens, and can fall when weak chunks start to distract the model. I stop where it flattens, because each extra chunk costs money and time.
+
+I'd also use a minimum score, so an easy question gets 3 chunks, and a question with no good evidence gets none and leads to a refusal.
+
+</Interview>
+
+<Interview question="The answer is wrong. How do you debug it?">
+
+I look at the trace and ask one question first: was the right passage in the prompt?
+
+If not, it's retrieval. Is the document in the index at all? Was it parsed properly? Was it filtered out by access rights? Was it in the 50 candidates and lost in reranking? Each has its own fix. If the passage was in the prompt, it's generation: a conflicting source, too much noise, or an unclear rule. Then I add the case to the golden set, so it stays fixed.
+
+</Interview>
+
+<Interview question="How do you evaluate retrieval without labelled data?">
+
+I make a small labelled set, because nothing replaces it. A model can draft questions from random chunks, which gives me question and source pairs. A person removes the bad ones.
+
+I know their weakness: generated questions reuse the chunk's words, so they flatter keyword search and miss how people really ask. So I add 30 to 50 real questions as soon as there are users, and take new ones from thumbs down, refusals and repeated searches.
+
+</Interview>
+
+<Interview question="When would you fine-tune the embedding model or the reranker?">
+
+After hybrid search, a stock reranker and better chunks, if tests still show the search missing things because of our own vocabulary.
+
+I'd need a few thousand pairs of question and right passage, plus hard negatives: passages that look right and are wrong, like the clause from the wrong lease. I'd start with the reranker, because changing it doesn't mean embedding 60 million chunks again. A new embedding model does.
+
+</Interview>
+
+<Interview question="How do you handle tables?">
+
+A table cut in half loses its header, and then "90" means nothing. So I parse tables separately, keep each one whole where I can, and repeat the header in every part if it must be split.
+
+For search, I'd add a short description: what the table shows and for which years. The description gets matched, and the model reads the full table. If people ask for sums or counts, the table belongs in a database, and the assistant should write a query.
+
+</Interview>
+
+<Interview question="How do you serve many customers from one index?">
+
+The main risk is one customer seeing another's text. Every chunk carries a customer id, and the search service adds that filter from the sign-in, so neither the user nor the model can change it.
+
+For a few large customers, I'd give each its own index, which makes deletion and restore simple. For thousands of small ones, a shared index split by customer id. I'd put the customer id in every cache key too, and have a test that tries to cross the line on every release.
+
+</Interview>
+
+<Interview question="How do you defend against prompt injection in documents?">
+
+I assume it will sometimes work, and limit what it can do. The assistant only sees what the user may see, and it has no tools that send data out or change things without a person's approval. Links and images in answers are limited to known sites, because leaks have gone out that way.
+
+On top of that, I mark sources clearly as data in the prompt, scan documents at ingest, and test with known attacks. Those lower the odds. The limits cap the damage.
+
+</Interview>
+
+<Interview question="How do you bring latency down?">
+
+Measure by stage first. Generation is usually the largest part, so shorter answers, fewer chunks and streaming come first. Then I'd run both searches at the same time, rerank fewer candidates, and skip the question rewrite when the question is already complete.
+
+Caching helps repeated questions, though not the slowest ones. I'd state a target for the first word and the last, at p95, and check quality after every change.
+
+</Interview>
+
+<Interview question="How do you keep the index in step with the documents?">
+
+Change events go through a queue to workers. They compare a hash and re-embed only what changed. The new version is written beside the old, then one switch makes it live. Deletes go through the same queue.
+
+Events get lost sometimes, so a nightly job compares the list of source documents with the index and repairs differences. I'd alert on the age of the oldest unprocessed change, because that's the number users feel.
+
+</Interview>
+
+## Traps, and what they test
+
+- **"So RAG solves hallucination?"** Tests honesty. It lowers it. Say how you'd measure what remains.
+- **"Why not just use a bigger model?"** Tests diagnosis. If the passage wasn't found, no model helps.
+- **"What accuracy did you get?"** Tests whether you measured. Name the metric, the number of questions, and where it was weak.
+- **"What would you do differently?"** Have one real answer ready.
+- **"Which framework did you use?"** Tests whether you know what it hides. Name it, then say what you'd write yourself.
+
+If you don't know, say what you do know and how you'd find out: "I haven't used that index. From the name I'd guess it compresses vectors. I'd check its recall against exact search."
+
+## Common mistakes
+
+- **Reciting names.** "HyDE, CRAG, RAPTOR, ColBERT" invites a follow-up on each one.
+- **Only talking about the happy path.** Failures show experience.
+- **Quoting numbers you can't explain.**
+
+## Recap
+
+Claim what you did, and no more. Build something small, so that you have numbers and failures of your own. Answer in this order: the short answer, the reason, how you'd measure it. Then stop talking and let them ask.

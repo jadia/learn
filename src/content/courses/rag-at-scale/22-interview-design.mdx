@@ -37,35 +37,36 @@ And set the goal honestly: "I can't promise zero hallucination. I'll aim for at 
 
 ## Size it
 
-<Example file="16-capacity.py" />
+<Example file="22-capacity.py" />
 
 ```text
 chunks: 60,000,000 (6 per document)
 tokens to embed: 22.5 billion
   at $0.02 per million: $450
-  at $0.13 per million: $2,925
+  at $0.12 per million: $2,700
 
-memory (HNSW links add 8 GB)
-  384 dims, float32    92 GB
-  1024 dims, int8      61 GB
-  3072 dims, float32  737 GB
-  PQ codes and ids    4.3 GB
+storage at 1024 numbers per vector
+  full, 4 bytes each  246 GB
+  1 byte each          61 GB
+  1 bit each            9 GB
+  HNSW links            8 GB
 
 questions a second: 12, at peak 58
-model cost per question: $0.018
-  per day: $18,000
-  with 40% cache hits: $10,800
+model cost per question: $0.012
+  per day: $12,000
+  with 40% cache hits: $7,200
 ```
 
 On a whiteboard, round hard:
 
 - 6 chunks each, so **60 million chunks**
-- 384 numbers x 4 bytes x 60 million is about **90 GB**, or 100 GB with HNSW links
+- 1,024 numbers x 4 bytes x 60 million is about **250 GB**. Keep that on SSD
+- One bit per number, with small corrections, is about **8.5 GB**. HNSW links add 7.7. Keep both in memory: **16 GB**
 - 1 million questions a day is **12 a second**, about **60 at peak**
 - 1% daily change is 100,000 documents, or 600,000 chunks: **7 a second**. Easy.
-- Reranking at peak: 60 questions x 60% cache misses x 50 pairs is **1,800 pairs a second**. That is all of one older GPU, so plan three.
+- Reranking at peak: 60 questions x 60% cache misses x 50 chunks is **1,800 chunks a second**. Load-test your reranker to see how many copies that takes
 
-Then say what the numbers mean: "The index fits in memory on a handful of machines. Ingestion is light after the first load. The model calls are the main cost."
+Then say what the numbers mean: "With compressed vectors, the index fits in memory on one machine, so I add copies for safety and speed, not for size. Ingestion is light after the first load. The model calls are the main cost."
 
 <Callout type="example" title="Change it and run it again">
 
@@ -157,7 +158,7 @@ Pick the parts your interviewer cares about. Have a choice, a reason and a cost 
 
 **Search: BM25 and vectors, joined with RRF at first.** Codes and reworded questions both work. It costs a second index.
 
-**Index: HNSW in shards, with two copies.** High recall and quick inserts. It costs about 200 GB of memory.
+**Index: HNSW over 1-bit codes, re-scored with full vectors from SSD.** High recall for little memory. It costs an extra read for each candidate.
 
 **Reranking: a small cross-encoder, 50 down to 10.** The best order for the money. It costs a few GPUs.
 
@@ -167,7 +168,9 @@ Pick the parts your interviewer cares about. Have a choice, a reason and a cost 
 
 **Access: filter inside the search.** The model never sees forbidden text. It makes the index work harder.
 
-For the index: 100 GB in shards of about 15 GB makes 7 shards, and 14 machines with a second copy. A question goes to all 7 shards and the results are merged. Storing numbers in 1 byte takes the vectors down to 23 GB and saves most of those machines, if recall holds up.
+For the index: codes and links come to about 16 GB, so one machine could hold them. I'd still split the library into 3 shards with 2 copies each, so a rebuild is quicker and one failure doesn't matter. A question goes to all shards and the results are merged. Without compression, the same index would need over 250 GB of memory for each copy.
+
+**Agent or fixed path?** Fixed path first. Send only questions that need several steps to an agent, with a limit on steps. Lesson 19 has the reasons.
 
 ## Talk about failure
 
@@ -196,23 +199,24 @@ The article sums up its framework as SYNCHRONIC. Now that you know the parts, it
 - **S**tandardize ingestion: lesson 3
 - **Y**ield hybrid results: lessons 5 and 6
 - **N**arrow with ANN: lesson 7
-- **C**ross-encode: lesson 8
-- **H**alt on low confidence: lesson 9
-- **R**estrict the model: lesson 10
-- **O**rigin citations: lesson 10
-- **N**ames and claims checked: lesson 11
-- **I**nspect continuously: lesson 12
-- **C**ache and invalidate: lesson 13
+- **C**ross-encode: lesson 9
+- **H**alt on low confidence: lesson 12
+- **R**estrict the model: lesson 13
+- **O**rigin citations: lesson 13
+- **N**ames and claims checked: lesson 14
+- **I**nspect continuously: lesson 15
+- **C**ache and invalidate: lesson 16
 
-Four things aren't in the word, so remember them yourself: **chunking, access control, deletes and cost.**
+Five things aren't in the word, so remember them yourself: **chunking, access control, deletes, cost, and the agent loop.**
 
 ## Common mistakes in the interview
 
 - **Drawing before asking.**
-- **Naming products instead of reasons.** Say "a graph index in memory, because recall matters and it fits", and then a product if asked.
+- **Naming products instead of reasons.** Say "a graph index over compressed vectors, because it fits in memory and I can re-score", and then a product if asked.
 - **Saying "zero hallucination".** It invites the question you can't answer.
 - **Using 10 million as the vector count.**
 - **Never mentioning evals.** It's what separates a demo from a system.
+- **Quoting old models or prices.** Say "a current small embedding model with 1,024 dimensions". If you name one, say when you last checked.
 
 ## Recap
 
@@ -234,7 +238,7 @@ Traces and a golden set sit across both paths, so every change is measured. The 
 
 <Interview question="Now make it 1 billion documents. What breaks first?">
 
-Memory. Six billion chunks at 384 dimensions is about 9 TB of vectors, before links. I'd move from HNSW in memory to compressed codes: 64 bytes each is about 400 GB, with full vectors on SSD to re-score the best few hundred.
+Memory. Six billion chunks at 1,024 dimensions is about 25 TB of full vectors. Even 1-bit codes come to about 850 GB, and HNSW links add as much again. I'd move to an index built for SSD, such as DiskANN or clusters on disk, with only small codes in memory.
 
 Then fan-out. Asking every shard makes each question as slow as the slowest one, so I'd route by customer, department or document type and search only the relevant part. The first embedding run becomes a real project: over 2 trillion tokens. And evaluation gets harder, because near-duplicates multiply, so I'd invest in removing duplicates and in metadata filters before better models. The question path keeps its shape.
 

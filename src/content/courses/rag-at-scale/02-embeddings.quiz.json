@@ -36,16 +36,16 @@
     "why": "Each model has its own map. Positions from two maps can't be compared."
   },
   {
-    "id": "emb-truncate",
-    "question": "You embed a 2,000-word chapter with `all-MiniLM-L6-v2`. What is in the vector?",
+    "id": "emb-limit",
+    "question": "Your embedding model reads at most 512 tokens. You embed a chapter of 3,000. What is in the vector?",
     "options": [
       "All of it, with less detail",
       "The most important sentences",
       "Nothing, because the call fails",
-      "Only roughly the first page"
+      "Often only the beginning"
     ],
     "answer": 3,
-    "why": "The model cuts its input at 256 word pieces and gives no error. The rest is not in the vector."
+    "why": "Many models cut the input at their limit and give no error. Check the limit, and count tokens before you embed."
   },
   {
     "id": "emb-opposite",

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-graphrag",
+    "front": "What is GraphRAG?",
+    "back": "A model pulls facts out of documents into a graph at ingest, and questions follow its links."
+  },
+  {
+    "id": "c-graph-cost",
+    "front": "The hidden cost of a knowledge graph?",
+    "back": "Extracting facts from every change, and merging names that mean the same thing."
+  },
+  {
+    "id": "c-colpali",
+    "front": "What do ColPali and ColQwen do?",
+    "back": "Embed pictures of pages, one vector per patch, compared with MaxSim. No text reading step."
+  },
+  {
+    "id": "c-long-vs-rag",
+    "front": "Four reasons to retrieve even with a million-token window?",
+    "back": "Size, cost, mix-ups between similar facts, and access rights."
+  },
+  {
+    "id": "c-long-good",
+    "front": "When is a very long prompt a good choice?",
+    "back": "One big document, or a small stable library behind a cached prefix."
+  },
+  {
+    "id": "c-bfs-graph",
+    "front": "Which algorithm finds the shortest chain of facts?",
+    "back": "Breadth-first search."
+  }
+]

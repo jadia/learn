@@ -1,0 +1,191 @@
+---
+title: "Algorithms: inside the index"
+summary: Build HNSW with two heaps, group vectors with k-means, and shrink them to one bit per number.
+minutes: 34
+objectives:
+  - Write the HNSW search loop from memory
+  - Explain k-means, product quantization and binary codes
+  - Give the cost of each in big-O terms
+---
+
+"You said you used HNSW. How does it work?"
+
+It's a favourite follow-up, because it separates people who used a library from people who understand it. This lesson and lesson 10 open up the algorithms. If you know heaps, graphs and binary search trees, you already have the parts.
+
+## HNSW search: best-first search with two heaps
+
+Forget the layers for a moment. You have a graph where each vector links to some neighbours. You start somewhere and want the `ef` closest nodes to the question.
+
+Keep two heaps:
+
+- **To visit:** closest first, so you always explore the most promising node.
+- **Best so far:** at most `ef` nodes, with the worst on top, so it's easy to throw out.
+
+Then repeat:
+
+1. Take the closest node from "to visit".
+2. If it's farther than the worst in "best so far", and that list is full, stop.
+3. Otherwise look at its neighbours. Skip those already seen.
+4. Add each promising one to both heaps. If "best so far" is over `ef`, drop its worst.
+
+It's Dijkstra's cousin: a priority queue over a graph, with an early exit.
+
+<Playground id="hnsw-steps" />
+
+Step through it once with `ef` at 1 and once at 3. With 1 it can stop at a node that looks best locally and isn't. That's why a higher `efSearch` finds more.
+
+## HNSW layers: a skip list for a graph
+
+Walking from a random start could take many steps. So a few nodes also live on upper layers, as in a skip list. Each new node draws its top layer at random, and each layer has about `M` times fewer nodes than the one below. You search the top with `ef = 1` to get near, go down, and do the careful search only on layer 0.
+
+- **Search:** about log(n) steps in practice
+- **Insert:** a search, then link to about `M` neighbours
+- **Memory:** about 2 x `M` links per vector on layer 0
+
+## HNSW links: choosing neighbours
+
+If each node links only to its closest neighbours, tight groups link to themselves and nobody can get in or out. HNSW avoids this. When choosing links, it skips a candidate that is closer to an already chosen neighbour than to the node itself. The links then point in different directions.
+
+<Example file="08-hnsw.py" />
+
+```text
+nodes per layer: [3000, 377, 42, 5, 2]
+ ef | compared | recall@10
+ 10 |     4.1% | 96.1%
+ 20 |     5.6% | 99.4%
+ 50 |     9.7% | 100.0%
+100 |    18.0% | 100.0%
+```
+
+At `ef` 20 it compares under 6% of the vectors and finds 99% of the true top 10.
+
+<Callout type="example" title="Change it and run it again">
+
+In `pick`, replace the `if all(...)` test with `if True`, so nodes take their closest neighbours. Recall at `ef` 10 falls from 96% to about 63%, and even `ef` 100 doesn't get it back. The graph has split into islands.
+
+</Callout>
+
+## k-means: how IVF makes its groups
+
+IVF needs group centres. k-means finds them:
+
+1. Pick k vectors as the first centres.
+2. Send every vector to its nearest centre.
+3. Move each centre to the average of its vectors.
+4. Repeat steps 2 and 3 until little changes.
+
+One round costs n x k comparisons, so large libraries train on a sample. A common starting point for k is around the square root of n. For 60 million vectors that's about 8,000 groups of 8,000 vectors. Searching 20 groups then reads 0.3% of the library.
+
+## Scalar quantization: 1 byte per number
+
+The next three algorithms make vectors smaller, so that more of them fit in memory. The simplest uses fewer bits per number. Store each number in 1 byte, not 4. Simple, four times smaller, and little is lost.
+
+## Product quantization (PQ): 1 byte per piece
+
+Cut a vector into pieces, say 64. For each piece, run k-means with 256 centres and store only the number of the nearest centre, which is 1 byte. A vector of 1,024 numbers goes from 4,096 bytes to 64. To compare, look up distances in a small table and add 64 values.
+
+## Binary quantization and RaBitQ: 1 bit per number
+
+Keep only the sign of each number: 1 for positive, 0 for negative. That's 32 times smaller. Comparing means counting the bits that differ, and processors do that very fast.
+
+<Diagram caption="Four numbers become four bits. The distance is the count of bits that differ.">
+<svg viewBox="0 0 400 250" role="img" aria-label="Two vectors turned into one bit per number, and the differing bits counted" font-family="inherit">
+<text x="13.3" y="43.3" font-size="14" text-anchor="start" fill="var(--text)" font-weight="600">Question</text>
+<rect x="93.3" y="16.7" width="68.3" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="127.5" y="42.5" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">+0.8</text>
+<rect x="168.3" y="16.7" width="68.3" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="202.5" y="42.5" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">-0.3</text>
+<rect x="243.3" y="16.7" width="68.3" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="277.5" y="42.5" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">+0.5</text>
+<rect x="318.3" y="16.7" width="68.3" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="352.5" y="42.5" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">-0.9</text>
+<text x="13.3" y="105" font-size="14" text-anchor="start" fill="var(--text)" font-weight="600">Chunk</text>
+<rect x="93.3" y="78.3" width="68.3" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="127.5" y="104.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">+0.6</text>
+<rect x="168.3" y="78.3" width="68.3" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="202.5" y="104.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">-0.1</text>
+<rect x="243.3" y="78.3" width="68.3" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="277.5" y="104.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">-0.2</text>
+<rect x="318.3" y="78.3" width="68.3" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="352.5" y="104.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">-0.7</text>
+<text x="13.3" y="163.3" font-size="14" text-anchor="start" fill="var(--text)" font-weight="600">Question</text>
+<text x="127.5" y="163.3" font-size="16.5" text-anchor="middle" fill="var(--text)" font-weight="600">1</text>
+<text x="202.5" y="163.3" font-size="16.5" text-anchor="middle" fill="var(--text)" font-weight="600">0</text>
+<text x="277.5" y="163.3" font-size="16.5" text-anchor="middle" fill="var(--bad)" font-weight="600">1</text>
+<text x="352.5" y="163.3" font-size="16.5" text-anchor="middle" fill="var(--text)" font-weight="600">0</text>
+<text x="13.3" y="196.7" font-size="14" text-anchor="start" fill="var(--text)" font-weight="600">Chunk</text>
+<text x="127.5" y="196.7" font-size="16.5" text-anchor="middle" fill="var(--text)" font-weight="600">1</text>
+<text x="202.5" y="196.7" font-size="16.5" text-anchor="middle" fill="var(--text)" font-weight="600">0</text>
+<text x="277.5" y="196.7" font-size="16.5" text-anchor="middle" fill="var(--bad)" font-weight="600">0</text>
+<text x="352.5" y="196.7" font-size="16.5" text-anchor="middle" fill="var(--text)" font-weight="600">0</text>
+<text x="200" y="233.3" font-size="14" text-anchor="middle" fill="var(--muted)">One bit differs, so the distance is 1.</text>
+</svg>
+</Diagram>
+
+Plain signs are rough. [RaBitQ](https://arxiv.org/html/2405.12497v1), from 2024, made one bit work well with two additions. It rotates all vectors randomly first, so every bit carries a fair share. And it stores a small correction per vector, which gives an estimate with a proven error limit. Ideas like these are behind the 1-bit options in current databases.
+
+<Example file="08-binary-codes.py" />
+
+```text
+full vectors: 41 MB
+1-bit codes : 1.3 MB
+
+fetched | recall@10 after re-scoring
+     10 | 47.4%
+     30 | 73.0%
+    100 | 93.2%
+    300 | 99.1%
+```
+
+The codes alone find under half of the true top 10. Fetch 100, re-score them with full vectors, and you're at 93%. This toy uses plain signs. Real systems add corrections and need fewer extra candidates.
+
+## DiskANN: a graph for SSDs
+
+Reading memory takes about 100 nanoseconds, and reading an SSD about 100 microseconds, a thousand times longer. HNSW jumps around too much for that. DiskANN builds one flat graph with some deliberately long links, so a search needs few hops. It stores each node next to its neighbours, so one read brings both. Compressed codes in memory decide where to go next.
+
+## All together
+
+| Method | Finds by | Weak spot |
+|---|---|---|
+| Exact | comparing all | n x d work per question |
+| HNSW | walking a graph | memory, deletes |
+| IVF | opening a few groups | misses near borders |
+| DiskANN | walking on SSD | build time |
+
+PQ and binary codes aren't on the list, because they aren't ways to search. They make vectors smaller, and you combine them with any row above.
+
+## Common mistakes
+
+- **Saying HNSW is O(log n) as a fact.** It's what people observe on real data. The worst case is worse.
+- **Mixing up `M` and `ef`.** `M` is fixed when you build. `efSearch` can change with every question.
+- **Calling PQ an index.** It's compression.
+
+## Recap
+
+HNSW search is best-first search with two heaps and an early exit, on layers like a skip list. Links must point in different directions. IVF groups with k-means. PQ and binary codes shrink vectors, and re-scoring repairs the damage. DiskANN lays a graph out for SSDs.
+
+## Interview practice
+
+<Interview question="Walk me through an HNSW search.">
+
+Start at the entry point on the top layer. Look at its neighbours and move to the closest one until no neighbour is closer. Drop one layer and repeat. The upper layers are sparse, so this covers distance quickly.
+
+On the bottom layer, do a best-first search. I keep a min-heap of nodes to visit and a max-heap of the best `ef` found so far. I pop the closest candidate, look at its unseen neighbours, and push the good ones on both heaps. I stop when the closest candidate is worse than the worst of my best. Then I return the top k. A larger `ef` explores more, so recall goes up and so does time.
+
+</Interview>
+
+<Interview question="Why are deletes hard in HNSW?">
+
+Other nodes reach their neighbours through the deleted one. Take it out, and paths break, so parts of the graph can become hard to reach.
+
+So most systems mark the node as deleted. The search still walks through it, but leaves it out of the results. That keeps recall and wastes time as dead nodes pile up. Later a clean-up relinks the neighbours or rebuilds that part of the index. I'd watch the share of dead nodes and rebuild when it passes a limit, say 10% to 20%.
+
+</Interview>
+
+<Interview question="How does binary quantization keep any accuracy?">
+
+With 1,024 dimensions you still have 1,024 yes-or-no facts about a vector's direction. If two vectors point the same way, most signs agree, so the count of differing bits follows the angle. A random rotation first makes sure no bit is wasted.
+
+It's rough for fine ordering. So I use it only to pick candidates, several times more than I need, and re-score those with the full vectors. The bits decide who gets a hearing, and the full vectors decide the winner. It works better with more dimensions. Below about 384 I'd use 1 byte per number.
+
+</Interview>

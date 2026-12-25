@@ -8,7 +8,9 @@ import unicodedata
 
 # A PDF often holds a no-break space (U+00A0) where you
 # see a normal one.
-raw = "Clause\u00a07.3  applies.\u200b\n\n\n  Area: 40 m\u00b2"
+raw = (
+    "Clause\u00a07.3  applies.\u200b\n\n\n Area: 40 m\u00b2"
+)
 
 for form in ("NFC", "NFKC"):
     text = unicodedata.normalize(form, raw)

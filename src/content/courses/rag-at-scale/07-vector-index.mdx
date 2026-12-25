@@ -1,23 +1,23 @@
 ---
 title: Finding neighbours fast
-summary: How an index searches 60 million vectors without looking at most of them, and what it costs in memory.
+summary: How an index searches 60 million vectors without looking at most of them, and why it now fits in 16 GB of memory.
 minutes: 26
 objectives:
-  - Explain HNSW and IVF-PQ with a picture
+  - Explain HNSW and IVF with a picture
   - Define recall@k and say what you trade for speed
-  - Estimate the memory for a vector index
+  - Size an index the way teams do it now, with compressed vectors
 ---
 
 To find the closest vectors to a question, the simple way is to compare it with all of them. That is exact search. How bad is it?
 
-On a small 4-core machine, I timed 1 million vectors of 384 numbers: about 50 milliseconds per question. Scale that up:
+On a small 4-core machine, I timed 1 million vectors of 1,024 numbers: about 100 milliseconds per question. Scale that up:
 
-- 10 million vectors: about half a second
-- 60 million vectors: about 3 seconds
+- 10 million vectors: about 1 second
+- 60 million vectors: about 6 seconds
 
 <Callout type="warning" title="A fix to the article">
 
-The article says brute force goes from milliseconds to minutes at this size. For one question with the vectors in memory, it is closer to seconds. The real trouble is many people at once. At 58 questions per second, 3 seconds of a whole machine each means about 170 machines. The article also counts 10 million vectors, but 10 million documents make about 60 million.
+The article says brute force goes from milliseconds to minutes at this size. For one question with the vectors in memory, it is seconds. The real trouble is many people at once. At 58 questions per second, 6 seconds of a whole machine each means about 350 machines. The article also counts 10 million vectors, but 10 million documents make about 60 million.
 
 </Callout>
 
@@ -25,7 +25,7 @@ So we give up a little accuracy for a lot of speed. This is approximate nearest 
 
 <Term name="Recall@k">Of the true k closest items, the share your search found. If it returns 9 of the true top 10, recall@10 is 90%.</Term>
 
-## HNSW: motorways, then side streets
+## The HNSW algorithm: motorways, then side streets
 
 HNSW links each vector to a handful of near neighbours, making a web you can walk through. Most vectors live only on the bottom layer. A few also appear on sparser layers above.
 
@@ -84,15 +84,15 @@ At each layer you move to whichever neighbour is closest to the question, until 
 
 Three settings matter:
 
-- `M`, links per vector. More links, better recall, more memory. The [original paper](https://arxiv.org/pdf/1603.09320) suggests 5 to 48.
+- `M`, links per vector. More links, better recall, more memory. The [original paper](https://arxiv.org/pdf/1603.09320) suggests 5 to 48. Many products start at 16.
 - `efConstruction`, how hard it works when building.
 - `efSearch`, how many candidates it keeps while searching. This is the dial you turn in production: higher is slower and more accurate.
 
-HNSW is fast and accurate, and it wants everything in memory.
+HNSW is the default in most vector databases. Lesson 8 builds it from scratch.
 
-## IVF and PQ: neighbourhoods, then shorthand
+## The IVF algorithm: neighbourhoods
 
-**IVF** sorts vectors into groups, each with a centre. For a question, find the nearest centres and search only those groups.
+IVF sorts vectors into groups, each with a centre. For a question, find the nearest centres and search only those groups.
 
 <Diagram caption="Vectors near a border can be missed, so we search several groups, not one.">
 <svg viewBox="0 0 400 258" role="img" aria-label="IVF: the question is compared with group centres, then only the nearest groups are searched" font-family="inherit">
@@ -149,11 +149,7 @@ HNSW is fast and accurate, and it wants everything in memory.
 </svg>
 </Diagram>
 
-**PQ**, product quantization, shrinks each vector. Take 384 numbers of 4 bytes: 1,536 bytes. Cut them into 64 small groups of 6, and replace each group with the number of the closest entry in a codebook of 256. Each group now takes 1 byte, so the vector takes 64 bytes. That is 24 times smaller, and only roughly right. The usual fix is to fetch extra candidates and re-score them with the full vectors.
-
-IVF-PQ is the choice when memory is what hurts. Google's [ScaNN](https://ai.googleblog.com/2020/07/announcing-scann-efficient-vector.html) works along similar lines, with a smarter way of shrinking.
-
-## See the trade
+It needs less memory than a graph, and groups can sit on disk and be read one block at a time. That made it popular again, as you'll see below.
 
 This builds a small IVF index and compares it with the exact answer.
 
@@ -169,7 +165,7 @@ groups | compared | recall@10
    200 |   100.0% | 100.0%
 ```
 
-Look at 5 groups out of 200: it compares 2.6% of the vectors and finds 95.6% of the true top 10. Going from there to 100% costs almost 40 times the work. Your numbers will differ on real data, and the curve has the same shape.
+Look at 5 groups out of 200: it compares 2.6% of the vectors and finds 95.6% of the true top 10. Going from there to 100% costs almost 40 times the work.
 
 <Callout type="example" title="Change it and run it again">
 
@@ -177,52 +173,68 @@ Change the noise `0.13` to `0.30`, so the topics blur into each other. Searching
 
 </Callout>
 
-## The memory bill
+## What changed: shrink first, check later
 
-<Callout type="example" title="60 million vectors of 384 numbers">
+For years the rule was "HNSW needs all vectors in memory". Do the sum for our library:
 
-Vectors: 60,000,000 x 384 x 4 bytes = **92 GB**.
+<Callout type="example" title="60 million vectors of 1,024 numbers">
+
+Full vectors: 60,000,000 x 1,024 x 4 bytes = **246 GB**.
 
 HNSW links with M = 16: about 32 links x 4 bytes x 60,000,000 = **8 GB** more.
 
-IVF-PQ: 60,000,000 x (64 + 8 for an id) = **4.3 GB**.
+One bit per number, plus 14 bytes of corrections: 60,000,000 x 142 bytes = **8.5 GB**.
 
 </Callout>
+
+The third line is how current systems do it:
+
+1. Keep a tiny code for each vector in memory, down to one bit per number.
+2. Search the codes to get 3 or more times as many candidates as you need.
+3. Read the full vectors of those few from SSD, and sort them properly.
+
+Memory falls from 253 GB to about 16 GB. The step at the end wins back most of the lost accuracy. Elasticsearch does this [by default](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector) for vectors of 384 numbers or more, and fetches [3 times as many](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/bbq) candidates.
 
 <Playground id="index-memory" />
 
-Switch to 3,072 dimensions and watch the memory pass 700 GB. The size of the embedding is a money decision as much as a quality one.
+Switch between "no compression" and "1 bit" and watch the first bar. Then try 3,072 dimensions.
+
+## When even that is too much
+
+With billions of vectors, the codes and links no longer fit either. Then the index itself moves to SSD:
+
+- **A graph on disk.** DiskANN keeps short codes in memory and lays the graph out so each step is one disk read. Its [authors](https://www.microsoft.com/research/publication/diskann-fast-accurate-billion-point-nearest-neighbor-search-on-a-single-node/) searched a billion vectors on one machine with 64 GB of memory, in under 3 milliseconds on average.
+- **Groups on disk.** The IVF idea with compressed vectors. Read a few groups, skip the rest. It suits storage in the cloud, and works best up to about 95% recall.
 
 ## Which product uses what
 
-- **pgvector** has both HNSW and IVF. Its HNSW index takes [up to 2,000 dimensions](https://pgxn.org/dist/vector) for normal vectors, and 4,000 with half-size numbers. So a 3,072-number embedding needs the half-size type, or shortening.
-- **FAISS** is a library with many index types, IVF-PQ among them.
-- **Weaviate** uses HNSW by default.
-- **Pinecone** is listed under HNSW in the article. Pinecone's own [description](https://www.pinecone.io/learn/slab-architecture/) tells of blocks of different sizes, searched by brute force, compact codes or IVF, with no mention of HNSW.
+Checked in December 2026. It will change, so learn the kinds, not the list.
 
-<Callout type="remember" title="Don't over-learn product facts">
+- **pgvector** (Postgres): HNSW and IVF. Indexes take [up to 2,000 dimensions](https://github.com/pgvector/pgvector), or 4,000 with half-size numbers. The add-on pgvectorscale brings a DiskANN-style index.
+- **Elasticsearch:** HNSW over 1-bit codes, or groups on disk with a paid licence.
+- **Milvus:** many kinds, including HNSW, IVF and DiskANN.
+- **Pinecone:** the article lists it under HNSW. Pinecone's own [description](https://www.pinecone.io/learn/slab-architecture/) tells of blocks searched by brute force, compact codes or IVF, with no mention of HNSW.
 
-Products change their insides. In an interview, name the kind of index and why it fits. It ages better than "product X uses Y".
-
-</Callout>
+If your documents already live in Postgres or Elasticsearch, start there. Millions of vectors are no longer a reason to add a new database.
 
 ## Common mistakes
 
 - **Never measuring recall.** An ANN index doesn't tell you what it missed. Take 1,000 questions, run exact search as well, and compare.
 - **Mixing up two recalls.** ANN recall asks "did we find the true nearest vectors?" Retrieval recall asks "did we find the chunk that answers?" You can have 99% of the first and little of the second.
+- **Compressing without re-scoring.** One-bit codes alone lose a lot. Fetch extra and check with the full vectors.
 - **Quoting a benchmark at another depth.** The article gives a time for the top 100 and a recall for the top 10. If the reranker reads 100, measure recall@100.
 
 ## Recap
 
-Exact search is simple and becomes too expensive under load. HNSW walks a web of neighbours: quick, accurate, hungry for memory. IVF-PQ searches a few groups of shrunken vectors: small and a bit less accurate. Pick a point on the recall and speed curve by measuring it.
+Exact search is simple and becomes too expensive under load. HNSW walks a web of neighbours. IVF searches a few groups. Current systems keep tiny codes in memory and full vectors on SSD, then re-score. Pick a point on the recall and speed curve by measuring it.
 
 ## Interview practice
 
-<Interview question="HNSW or IVF-PQ for 60 million vectors?">
+<Interview question="Which index would you use for 60 million vectors?">
 
-It comes down to memory, updates and the recall we need. At 384 dimensions, HNSW needs about 100 GB. That fits on one large machine, or a few smaller shards. It gives high recall at low latency and takes inserts well. Deletes are awkward, because removed nodes hold the web together, so they get marked and cleaned up by rebuilding.
+HNSW over compressed vectors. At 1,024 dimensions the full vectors are about 250 GB, so I'd keep one bit per number in memory, about 8 GB, plus about 8 GB of links. I'd fetch several times more candidates than I need and re-score them with full vectors from SSD.
 
-If we had 3,072 dimensions or a billion vectors, HNSW memory would be hundreds of gigabytes or more, and I'd go for IVF-PQ with a re-scoring step from disk. For this system I'd start with HNSW over 1-byte numbers. That cuts the vectors from 92 to 23 GB, and I'd check the recall loss before trusting it.
+That fits on one machine, so I'd add copies for safety and traffic. I'd measure recall against exact search on real questions, and raise `efSearch` or fetch more if it's low. If the library grew to billions, or we needed the cheapest storage and could accept about 95% recall, I'd move to an index on disk. If it were under a million vectors, I'd use plain Postgres and spend my time on chunking.
 
 </Interview>
 
@@ -230,6 +242,6 @@ If we had 3,072 dimensions or a billion vectors, HNSW memory would be hundreds o
 
 First, what changed: data size, traffic, filters or settings. Then I'd split the time by stage, to be sure it's the vector search and not the embedding call.
 
-If it is, my first suspect is memory. If the index grew past RAM, some steps now read from disk, and that shows in p99 long before p50. Next, deleted rows that haven't been cleaned up, since the search still walks through them. Then a new filter that matches few rows and forces it to look further. Depending on the cause I'd shard, compress, rebuild the index, or lower `efSearch` after checking what that does to recall.
+If it is, my first suspect is memory. If the codes and links grew past RAM, some steps now read from disk, and that shows in p99 long before p50. Next, deleted rows that haven't been cleaned up, since the search still walks through them. Then a new filter that matches few rows and forces it to look further. Depending on the cause I'd shard, compress more, rebuild the index, or lower `efSearch` after checking what that does to recall.
 
 </Interview>

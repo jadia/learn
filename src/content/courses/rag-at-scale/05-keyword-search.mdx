@@ -20,7 +20,7 @@ BM25 scores a chunk for a question using three ideas:
 2. **Repeats help, but less each time.** A chunk with the word five times is not five times better.
 3. **Long chunks get a handicap.** They contain more words by chance.
 
-## The formula, one part at a time
+## The BM25 algorithm, one part at a time
 
 ```text
 score = sum over the question's words of
@@ -85,7 +85,7 @@ Our toy library has 4 chunks with an average length of 10 words. The Fernhill ch
 
 The Oakridge chunk has the same shape but lacks "Fernhill", so it gets (0.69 + 0.36) x 0.96 = 1.01. The rare word did the work.
 
-## Why it is fast
+## The inverted index: why it is fast
 
 BM25 doesn't read every chunk. At ingest we build an inverted index: for each word, the list of chunks that hold it.
 
@@ -117,7 +117,7 @@ BM25 doesn't read every chunk. At ingest we build an inverted index: for each wo
 </svg>
 </Diagram>
 
-A question for `E-4417` opens one short list. That is why keyword search stays quick over millions of chunks.
+A question for `E-4417` opens one short list. That is why keyword search stays quick over millions of chunks. Lesson 10 shows how it then picks the top 10 without sorting everything.
 
 ## Try it
 
@@ -158,9 +158,15 @@ The rule that splits text into words is called a tokenizer or analyzer. If it sp
 
 The same analyzer must run on the chunks and on the question. Test it on your own codes before you index 60 million chunks, because changing it later means indexing again.
 
+## Learned sparse search: a smarter cousin
+
+What if a model could add the missing words? Learned sparse models, such as SPLADE and Elastic's ELSER, read a chunk and store extra related words with weights. A chunk about ending a lease also gets "terminate" and "contract".
+
+It still uses an inverted index, so it stays fast and you can see why something matched. Elastic reported [about 17% better ranking than BM25](https://www.elastic.co/search-labs/blog/may-2023-launch-information-retrieval-elasticsearch-ai-model) on average over 12 test sets. The cost is running a model over every chunk. Know the name for interviews. Most teams start with BM25.
+
 ## Common mistakes
 
-- **Calling it old-fashioned.** In [BEIR](https://arxiv.org/abs/2104.08663v4), a well-known test over many kinds of search tasks, BM25 was a robust baseline that dense retrievers often failed to beat on data they weren't trained on.
+- **Calling it old-fashioned.** In a [2026 test](https://arxiv.org/abs/2604.01733) on 7,318 financial documents, BM25 put the right one in the top 5 for 64% of questions. Vector search with `text-embedding-3-large` managed 59%. Coding agents also lean on plain text search, as lesson 19 shows.
 - **Comparing BM25 scores between questions.** A long question adds more terms, so its scores run higher. Only the order within one question means something.
 - **Tuning k1 and b first.** Fix the analyzer and the chunks. The defaults are fine for a long time.
 

@@ -1,0 +1,138 @@
+---
+title: Fix the question before you search
+summary: Rewrite, split or route a question, and find out when that makes things worse.
+minutes: 24
+objectives:
+  - Name five ways to change a question before searching
+  - Say when each helps and when it hurts
+  - Design a cascade that spends money only when needed
+---
+
+People don't type good questions. They type "and oakridge?", "that lease thing", or "compare all our warehouses on notice and cost". The search takes the words as they come and does its best.
+
+<Callout type="idea" title="Beyond the article">
+
+The article sends the question to the search as typed. Most current systems have a step in between.
+
+</Callout>
+
+## Rewriting, multi-query, HyDE: five ways to change a question
+
+**1. Rewrite it.** Turn "and Oakridge?" into "How much notice do we give to leave the Oakridge warehouse?" In a chat, you need this one. A small, cheap model does it well.
+
+**2. Split it.** "Compare Fernhill and Oakridge on notice" becomes two searches. Each finds its own chunk, and the model compares them at the end.
+
+**3. Ask it several ways.** Write three versions, search with all, and join the lists with RRF. This is called multi-query.
+
+**4. Search with a made-up answer.** Have a model write a likely answer, then search for text that looks like it. This is HyDE. An answer often resembles the document more than the question does.
+
+**5. Send it to the right place.** "How many leases end this year?" is a job for a database query, not for text search. This is routing. Pulling out filters belongs here too: "2024 contracts" becomes `year = 2024`.
+
+## Do they help? Measure it
+
+These sound so sensible that many teams switch all of them on. Two 2026 studies suggest caution.
+
+On [financial reports](https://arxiv.org/abs/2604.01733), this is how often the right document was in the top 5:
+
+- **Plain vector search:** 59%
+- **HyDE:** 54%, worse than doing nothing
+- **Keyword search:** 64%
+- **Multi-query:** 64%, no gain over keywords
+- **Hybrid plus reranker:** 82%
+
+The made-up answers contained made-up numbers, and those pulled the search the wrong way.
+
+On a [live encyclopedia](https://arxiv.org/html/2605.27220v1) with real users, plain hybrid search already found sources for 72% of questions. The test questions the team had generated themselves suggested that over 90% would need a model's help. Real questions were easier than invented ones.
+
+## The cascade
+
+So start cheap, and spend only when the cheap way fails.
+
+<Diagram caption="Most questions stop at the first step.">
+<svg viewBox="0 0 400 367" role="img" aria-label="The cascade: cheap search first, a rewrite only if it is weak, then a refusal" font-family="inherit">
+<rect x="16.7" y="11.7" width="208.3" height="51.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="120.8" y="35" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Hybrid search</text>
+<text x="120.8" y="51.7" font-size="14" text-anchor="middle" fill="var(--muted)">no model call</text>
+<rect x="16.7" y="125" width="208.3" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="120.8" y="148.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Rewrite, search again</text>
+<text x="120.8" y="165" font-size="14" text-anchor="middle" fill="var(--muted)">one small model call</text>
+<rect x="16.7" y="238.3" width="208.3" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="120.8" y="261.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Split or use an agent</text>
+<text x="120.8" y="278.3" font-size="14" text-anchor="middle" fill="var(--muted)">several calls</text>
+<rect x="300" y="68.3" width="88.3" height="170" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="344.2" y="159.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Answer</text>
+<line x1="120.8" y1="63.3" x2="120.8" y2="117.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="120.8,125 116.7,117.5 125,117.5" fill="var(--muted)" />
+<text x="127.5" y="98.3" font-size="14" text-anchor="start" fill="var(--muted)">weak</text>
+<line x1="120.8" y1="176.7" x2="120.8" y2="230.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="120.8,238.3 116.7,230.8 125,230.8" fill="var(--muted)" />
+<text x="127.5" y="211.7" font-size="14" text-anchor="start" fill="var(--muted)">still weak</text>
+<line x1="225" y1="37.5" x2="293.9" y2="87.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,91.7 291.5,90.7 296.3,83.9" fill="var(--muted)" />
+<text x="265" y="51.7" font-size="14" text-anchor="start" fill="var(--muted)">good</text>
+<line x1="225" y1="150.8" x2="292.5" y2="150.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,150.8 292.5,155 292.5,146.7" fill="var(--muted)" />
+<text x="243.3" y="143.3" font-size="14" text-anchor="start" fill="var(--muted)">good</text>
+<line x1="225" y1="264.2" x2="293.6" y2="222.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,218.3 295.8,225.8 291.4,218.7" fill="var(--muted)" />
+<text x="265" y="263.3" font-size="14" text-anchor="start" fill="var(--muted)">good</text>
+<line x1="120.8" y1="290" x2="120.8" y2="312.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="120.8,320 116.7,312.5 125,312.5" fill="var(--muted)" />
+<rect x="16.7" y="320" width="208.3" height="36.7" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="120.8" y="344.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Refuse and log it</text>
+</svg>
+</Diagram>
+
+The encyclopedia team did this and got better answers in a third less time than with HyDE on every question. They also tried to predict from the question alone which ones would need help. None of four methods worked. Whether a search succeeds depends on what's in the library, so the simplest test is to search and look.
+
+<Example file="11-query-cascade.py" />
+
+```text
+Fernhill notice period?
+  cheap search: ['fern-7.3', 'oak-7.3']
+And Oakridge?
+  cheap search: ['oak-7.3']
+Compare Fernhill and Oakridge on leaving early
+  after a rewrite: ['fern-7.3', 'oak-7.3']
+How long before we can walk away from Fernhill?
+  after a rewrite: ['fern-7.3']
+
+model calls: 2 for 4 questions
+```
+
+The first two questions needed no model. "Walk away from" shares no words with the lease, so the cheap search came back empty and a rewrite saved it. Look closely at the first answer, too: the Oakridge chunk came along, because it holds two of the three words. That's work for the reranker.
+
+<Callout type="example" title="Change it and run it again">
+
+Raise `need` from 0.6 to 0.7. The first question no longer brings Oakridge along. Now "Fernhill notice time?" finds nothing without a rewrite. A stricter test for "good enough" means more calls to the model.
+
+</Callout>
+
+## Common mistakes
+
+- **Rewriting every question.** "E-4417" is already perfect. A helpful model may turn it into "error code meaning", and lose the code.
+- **Hiding the rewrite.** Log both versions, and show the user what you searched for if the result is odd.
+- **Letting a rewrite drop a limit.** "Not Fernhill" and "before 2024" have to survive.
+- **Testing with invented questions only.** Use real ones as soon as you have any.
+
+## Recap
+
+You can rewrite, split, multiply, imagine or route a question. In a chat, rewriting follow-ups is a must. The others need proof on your own data. Try the cheap search first, and add model calls only when it comes back weak.
+
+## Interview practice
+
+<Interview question="What is HyDE, and would you use it?">
+
+HyDE has a model write a hypothetical answer to the question, embeds that, and searches with it. The idea is that an answer looks more like the document than the question does. It can help with short, vague questions in a field the model knows well.
+
+I wouldn't switch it on by default. It adds a model call to every question. If the model doesn't know the field, it invents names and numbers that pull the search away, and a 2026 test on financial reports found it worse than plain vector search. I'd try hybrid search and a reranker first, then test HyDE only on the questions that still fail.
+
+</Interview>
+
+<Interview question="A user asks something that needs three documents. How do you handle it?">
+
+If the parts are clear from the question, I'd split it into sub-questions, search for each at the same time, and give the model all the evidence. "Compare Fernhill and Oakridge" is like that.
+
+If the second search depends on the first result, splitting up front can't work. "Who manages the owner of the Fernhill building?" needs the owner's name first. For that I'd use a loop: search, read, decide the next search, with a limit on steps. I'd send only such questions there, because it's slower and costs more. And I'd check that every part was found, since a missing one usually leads to a confident answer with a hole in it.
+
+</Interview>

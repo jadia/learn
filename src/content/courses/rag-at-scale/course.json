@@ -1,7 +1,7 @@
 {
   "title": "RAG for 10 million documents",
   "topic": "AI systems",
-  "summary": "Build a question-answering system over a huge document library, one part at a time: search, ranking, honest answers, checks, cost. No RAG knowledge needed.",
+  "summary": "Build a question-answering system over a huge document library, one part at a time: search, ranking, the algorithms inside, honest answers, checks, agents and cost. Checked against how teams work at the end of 2026. No RAG knowledge needed.",
   "level": "Beginner to interview-ready",
   "prerequisites": [
     "Basic Python",
@@ -44,11 +44,6 @@
       "url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"
     },
     {
-      "title": "Embeddings guide",
-      "author": "OpenAI",
-      "url": "https://developers.openai.com/api/docs/guides/embeddings.md"
-    },
-    {
       "title": "Text Embeddings Reveal (Almost) As Much As Text",
       "author": "Morris et al.",
       "url": "https://arxiv.org/abs/2310.06816v1"
@@ -67,11 +62,6 @@
       "title": "BM25Similarity documentation",
       "author": "Apache Lucene",
       "url": "https://lucene.apache.org/core/10_4_0/core/org/apache/lucene/search/similarities/BM25Similarity.html"
-    },
-    {
-      "title": "BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
-      "author": "Thakur et al.",
-      "url": "https://arxiv.org/abs/2104.08663v4"
     },
     {
       "title": "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods",
@@ -94,16 +84,6 @@
       "url": "https://arxiv.org/pdf/2401.08281v4"
     },
     {
-      "title": "Announcing ScaNN",
-      "author": "Google Research",
-      "url": "https://ai.googleblog.com/2020/07/announcing-scann-efficient-vector.html"
-    },
-    {
-      "title": "pgvector documentation",
-      "author": "pgvector",
-      "url": "https://pgxn.org/dist/vector"
-    },
-    {
       "title": "Slab architecture",
       "author": "Pinecone",
       "url": "https://www.pinecone.io/learn/slab-architecture/"
@@ -112,16 +92,6 @@
       "title": "pgvector filtering guide",
       "author": "pgEdge",
       "url": "https://docs.pgedge.com/pgvector/v0-8-5/filtering/"
-    },
-    {
-      "title": "text-embedding-3-large model page",
-      "author": "OpenAI",
-      "url": "https://developers.openai.com/api/docs/models/text-embedding-3-large.md"
-    },
-    {
-      "title": "ms-marco-MiniLM-L6-v2 model card",
-      "author": "Sentence Transformers",
-      "url": "https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2"
     },
     {
       "title": "Defeating Nondeterminism in LLM Inference",
@@ -139,11 +109,6 @@
       "url": "https://arxiv.org/abs/2304.09848"
     },
     {
-      "title": "LLM01:2025 Prompt Injection",
-      "author": "OWASP",
-      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
-    },
-    {
       "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
       "author": "Es et al.",
       "url": "https://arxiv.org/html/2309.15217v2"
@@ -152,6 +117,176 @@
       "title": "vCache: Verified Semantic Prompt Caching",
       "author": "Schroeder et al.",
       "url": "https://arxiv.org/abs/2502.03771v4"
+    },
+    {
+      "title": "From BM25 to Corrective RAG: Benchmarking Retrieval Strategies for Text-and-Table Documents",
+      "author": "Akarsu et al.",
+      "url": "https://arxiv.org/abs/2604.01733"
+    },
+    {
+      "title": "Beyond Chunk-Then-Embed: Document Chunking Strategies for Information Retrieval",
+      "author": "Zhou et al.",
+      "url": "https://arxiv.org/pdf/2602.16974"
+    },
+    {
+      "title": "Best embedding models, 2026",
+      "author": "getaight.ai",
+      "url": "https://getaight.ai/blog/best-embedding-models/"
+    },
+    {
+      "title": "voyage-4 model page",
+      "author": "Vercel AI Gateway",
+      "url": "https://vercel.com/ai-gateway/models/voyage-4.md"
+    },
+    {
+      "title": "Learned sparse retrieval in Elasticsearch",
+      "author": "Elastic",
+      "url": "https://www.elastic.co/search-labs/blog/may-2023-launch-information-retrieval-elasticsearch-ai-model"
+    },
+    {
+      "title": "Dense vector field type",
+      "author": "Elastic documentation",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector"
+    },
+    {
+      "title": "Better Binary Quantization",
+      "author": "Elastic documentation",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/bbq"
+    },
+    {
+      "title": "RaBitQ: Quantizing High-Dimensional Vectors with a Theoretical Error Bound",
+      "author": "Gao and Long",
+      "url": "https://arxiv.org/html/2405.12497v1"
+    },
+    {
+      "title": "DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node",
+      "author": "Microsoft Research",
+      "url": "https://www.microsoft.com/research/publication/diskann-fast-accurate-billion-point-nearest-neighbor-search-on-a-single-node/"
+    },
+    {
+      "title": "pgvector",
+      "author": "pgvector on GitHub",
+      "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+      "title": "Installing pgvector 1.0",
+      "author": "Computing for Geeks",
+      "url": "https://computingforgeeks.com/install-pgvector-postgresql-linux/"
+    },
+    {
+      "title": "Reranker comparison",
+      "author": "Agentset",
+      "url": "https://agentset.ai/rerankers"
+    },
+    {
+      "title": "Qwen3-Reranker-0.6B model card",
+      "author": "Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B"
+    },
+    {
+      "title": "Faster retrieval of top hits with block-max WAND",
+      "author": "Elastic",
+      "url": "https://www.elastic.co/blog/faster-retrieval-of-top-hits-in-elasticsearch-with-block-max-wand"
+    },
+    {
+      "title": "The Coverage Illusion: From Pre-retrieval Routing Failure to Post-retrieval Cascades",
+      "author": "Hussain and Nielbo",
+      "url": "https://arxiv.org/html/2605.27220v1"
+    },
+    {
+      "title": "Predictable Failure in Multi-Hop Retrieval",
+      "author": "arXiv, 2026",
+      "url": "https://arxiv.org/html/2609.22056v1"
+    },
+    {
+      "title": "One year and one million messages later",
+      "author": "Elastic",
+      "url": "https://www.elastic.co/blog/building-ai-agents-elasticsearch-platform"
+    },
+    {
+      "title": "Citations",
+      "author": "Claude developer documentation",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    },
+    {
+      "title": "GPT-5 removed parameters: logprob, top-p, temperature",
+      "author": "OpenAI developer community",
+      "url": "https://community.openai.com/t/gpt-5-removed-parameters-logprob-top-p-temperature/1345768"
+    },
+    {
+      "title": "Top 10 for LLM applications, 2026",
+      "author": "OWASP",
+      "url": "https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md"
+    },
+    {
+      "title": "EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit",
+      "author": "Reddy and Gujral",
+      "url": "https://arxiv.org/html/2509.10540v1"
+    },
+    {
+      "title": "LLM as judge: best practices, 2026",
+      "author": "Future AGI",
+      "url": "https://futureagi.com/blog/llm-as-judge-best-practices-2026/"
+    },
+    {
+      "title": "LLM API pricing, December 2026",
+      "author": "iotdigitaltwinplm.com",
+      "url": "https://iotdigitaltwinplm.com/llm-api-pricing-december-2026-gpt-claude-gemini-grok-deepseek-ergo/"
+    },
+    {
+      "title": "Retrieval Augmented Generation (RAG) for Fintech: Agentic Design and Evaluation",
+      "author": "arXiv, 2025",
+      "url": "https://arxiv.org/html/2510.25518v1"
+    },
+    {
+      "title": "Is Grep All You Need?",
+      "author": "arXiv, 2026",
+      "url": "https://arxiv.org/abs/2605.15184"
+    },
+    {
+      "title": "Improving agents with semantic search",
+      "author": "Cursor",
+      "url": "https://cursor.com/blog/semsearch"
+    },
+    {
+      "title": "Effective context engineering for AI agents",
+      "author": "Anthropic",
+      "url": "https://anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "MCP specification, July 2026",
+      "author": "Model Context Protocol",
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
+    },
+    {
+      "title": "Knowledge graphs, MCP and DSPy in Dash",
+      "author": "Dropbox",
+      "url": "https://dropbox.tech/machine-learning/vp-josh-clemm-knowledge-graphs-mcp-and-dspy-dash"
+    },
+    {
+      "title": "Enhanced agentic RAG",
+      "author": "Uber",
+      "url": "https://www.uber.com/en-gb/blog/enhanced-agentic-rag/"
+    },
+    {
+      "title": "When to use Graphs in RAG",
+      "author": "Xiang et al.",
+      "url": "https://arxiv.org/html/2506.05690v3"
+    },
+    {
+      "title": "Advances in Visual Document Retrieval: Architectures, Benchmarks, and Challenges",
+      "author": "Chaurasia et al.",
+      "url": "https://arxiv.org/html/2612.31527v1"
+    },
+    {
+      "title": "How well models use 1 million tokens",
+      "author": "CodingFleet",
+      "url": "https://codingfleet.com/blog/context-window-lie-how-well-ai-models-use-1m-tokens-2026/"
+    },
+    {
+      "title": "Why hybrid retrieval intent tripled",
+      "author": "VentureBeat",
+      "url": "https://venturebeat.com/data/the-retrieval-rebuild-why-hybrid-retrieval-intent-tripled-as-enterprise-rag-programs-hit-the-scale-wall"
     }
   ],
   "updated": "2026-12-25"

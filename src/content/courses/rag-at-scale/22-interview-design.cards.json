@@ -5,9 +5,9 @@
     "back": "Ask, size, draw, go deep, talk about failure, roll out."
   },
   {
-    "id": "c-iv-sizes",
+    "id": "c-iv-numbers",
     "front": "Four numbers for 10 million documents?",
-    "back": "60 million chunks, about 100 GB with HNSW, 12 questions a second (58 at peak), about 7 changed chunks a second."
+    "back": "60 million chunks, 250 GB of full vectors, about 16 GB in memory as codes and links, 12 questions a second (58 at peak)."
   },
   {
     "id": "c-iv-paths",
@@ -21,8 +21,8 @@
   },
   {
     "id": "c-iv-missing",
-    "front": "What four things does SYNCHRONIC leave out?",
-    "back": "Chunking, access control, deletes and cost."
+    "front": "What does SYNCHRONIC leave out?",
+    "back": "Chunking, access control, deletes, cost, and the agent loop."
   },
   {
     "id": "c-iv-synchronic",

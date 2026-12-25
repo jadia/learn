@@ -93,9 +93,18 @@ What to do in practice:
 
 - **Few allowed rows:** skip the index and compare exactly. A few thousand vectors take a millisecond or so.
 - **Clear big groups**, such as one customer each: a separate partition or index per group. It's the safest too.
-- **Everything else:** a database that filters while it walks the index, or keeps scanning until it has enough.
+- **Everything else:** a database that filters while it walks the index, or keeps scanning until it has enough. pgvector does the second by default [since version 1.0](https://computingforgeeks.com/install-pgvector-postgresql-linux/). It fixes the empty places and makes strict filters slower.
 
 Access also changes. If someone leaves the legal team at noon, when does the assistant know? Look up the person's groups at question time instead of copying them somewhere. For a document's own groups, send changes through the same event stream as edits, ahead of ordinary work. For very sensitive files, ask the source system once more just before generating.
+
+## Copy the documents, or ask each app?
+
+Some companies don't build one index. They ask each app's own search when a question arrives, often through MCP, a standard way for assistants to call tools. That is federated search.
+
+- **Your own index:** fast, one ranking for everything, and you must copy documents, permissions and deletes correctly.
+- **Asking each app:** always fresh, and the app checks permissions itself. But it is slow, and each app ranks in its own way.
+
+Dropbox [chose its own index](https://dropbox.tech/machine-learning/vp-josh-clemm-knowledge-graphs-mcp-and-dspy-dash) for its assistant. Some questions took up to 45 seconds through separate tools, against a few seconds with the index. Many companies do both: index what is asked about often, and ask live for the rest.
 
 ## Updating without a mix
 
@@ -123,7 +132,7 @@ The amendment changes, and its 6 chunks must be replaced. If you delete the old 
 
 Write the new chunks under a new version number, where search can't see them. When all are in, move the pointer that says which version is live. Clean up the old ones later. Data engineers will know this as an atomic table swap.
 
-<Example file="14-access-and-deletes.py" />
+<Example file="17-access-and-deletes.py" />
 
 ```text
 wanted 10 results

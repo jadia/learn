@@ -81,7 +81,7 @@ Timing matters as well. The article runs the check in the background and shows t
 
 ## Try it
 
-<Example file="11-check-answer.py" />
+<Example file="14-check-answer.py" />
 
 ```text
 pass
@@ -109,7 +109,7 @@ Your turn. Write an answer that is wrong and still passes.
 
 <Playground id="fact-check" />
 
-So looking up facts is a cheap first filter. For meaning, use a model trained for entailment: does this source support this sentence, contradict it, or neither? Or ask a second LLM the same question. Both understand "not". Both also make mistakes and cost time, so many teams run the cheap check on everything and the careful one on risky topics and a sample.
+So looking up facts is a cheap first filter. For meaning, use a model trained for entailment: does this source support this sentence, contradict it, or neither? Or ask a second LLM the same question, which has become the usual choice. Both understand "not". Both also make mistakes and cost time, so many teams run the cheap check on everything and the careful one on risky topics and a sample.
 
 <Callout type="warning" title="Never fuzzy-match numbers">
 

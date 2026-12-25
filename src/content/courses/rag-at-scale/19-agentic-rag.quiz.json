@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ag-what",
+    "question": "What makes RAG \"agentic\"?",
+    "options": [
+      "It uses a larger model with a longer context window",
+      "The model decides the next step in a loop",
+      "It has more than one index",
+      "It runs without a user"
+    ],
+    "answer": 1,
+    "why": "In a fixed pipeline your code decides the steps. In an agent loop the model does, within your limits."
+  },
+  {
+    "id": "ag-tokens",
+    "question": "Each step adds 3,000 tokens. About how much does a 10-step loop read in all?",
+    "options": [
+      "30,000",
+      "60,000",
+      "300,000",
+      "165,000"
+    ],
+    "answer": 3,
+    "why": "3,000 x (1 + 2 + ... + 10) = 3,000 x 55 = 165,000."
+  },
+  {
+    "id": "ag-identity",
+    "question": "Where does the user's identity come from in a tool call?",
+    "options": [
+      "The model fills it in from the conversation",
+      "The question",
+      "Your code, from the sign-in",
+      "The system prompt"
+    ],
+    "answer": 2,
+    "why": "Anything the model fills in can be talked into something else."
+  },
+  {
+    "id": "ag-default",
+    "question": "Which question should go to the agent?",
+    "options": [
+      "Which leases need more notice than Oakridge?",
+      "What does E-4417 mean on the forklift display?",
+      "What is the notice period at Fernhill?",
+      "Where is clause 7.3?"
+    ],
+    "answer": 0,
+    "why": "It needs one lookup, then many others, then a comparison. The rest are one search."
+  },
+  {
+    "id": "ag-mcp",
+    "question": "What does MCP give you?",
+    "options": [
+      "Better ranking of the results that a search returns",
+      "A standard way to offer tools to AI apps",
+      "Access control",
+      "A vector index"
+    ],
+    "answer": 1,
+    "why": "It is the plug. The quality and safety of the search are still up to you."
+  }
+]

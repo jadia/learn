@@ -1,5 +1,4 @@
-"""BM25 in about 15 lines, scored over a tiny corpus.
-"""
+"""BM25 in about 15 lines, scored over a tiny corpus."""
 
 import math
 import re

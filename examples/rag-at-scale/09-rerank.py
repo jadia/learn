@@ -71,8 +71,8 @@ for score, name in sorted(scored, reverse=True):
 print()
 
 # What a real cross-encoder costs: one model run per pair.
-# published figure for MiniLM-L6 on one V100 GPU
-PAIRS_PER_SECOND = 1_800
+# About 50 chunks in 0.3 s. Measure your own.
+PAIRS_PER_SECOND = 170
 for n in (50, 1_000, 60_000_000):
     print(
         f"{n:>11,} pairs: {n / PAIRS_PER_SECOND:>10,.2f} s"

@@ -84,24 +84,30 @@ Say a Brindlecove document averages 2,000 tokens. Then:
 
 At full size, one call sees about one part in 20,000 at best. Something has to choose which part, and that chooser is the retriever. If it picks the wrong pages, the best model in the world answers from the wrong pages.
 
-If your whole library is small, you may not need any of this. [Anthropic suggests](https://anthropic.com/news/contextual-retrieval) simply putting everything in the prompt when it is under about 200,000 tokens, or roughly 500 pages.
+If your whole library is small, you may not need any of this. Most leading models now read 1 million tokens, and a few hundred pages fit with room to spare.
+
+Fitting is not the same as finding, though. In [one 2026 comparison](https://codingfleet.com/blog/context-window-lie-how-well-ai-models-use-1m-tokens-2026/), models had to pick the right one of eight similar facts out of 512,000 to 1 million tokens. Three leading models managed it 26%, 32% and 74% of the time. Lesson 20 comes back to this.
 
 ## What breaks as you grow
 
 The article this course is based on makes a useful point: the simple version works at a thousand documents, struggles at a million and is the wrong design at ten million. Here is what goes wrong, and where we deal with it.
 
 - **Search gets slow** when every question is compared with every passage. Lesson 7.
-- **Search gets less precise**, because ten million documents hold many near-misses, like the lease for a different warehouse. Lessons 5 to 8.
-- **Documents change**, and the index has to keep up. Lessons 3 and 14.
-- **Nobody notices** when answers get worse. Lessons 12 and 15.
+- **Search gets less precise**, because ten million documents hold many near-misses, like the lease for a different warehouse. Lessons 5 to 9.
+- **Documents change**, and the index has to keep up. Lessons 3 and 17.
+- **Nobody notices** when answers get worse. Lessons 15 and 18.
 
-The article groups its ten steps under a memory word, SYNCHRONIC. You will meet the whole list in the last lesson, when each letter will mean something to you.
+Two lessons are only about the algorithms, because interviewers ask about them: lesson 8 for the index and lesson 10 for the ranking. Lessons 19 to 21 cover what changed most recently, such as agents that search for themselves.
+
+The article groups its ten steps under a memory word, SYNCHRONIC. You will meet the whole list in lesson 22, when each letter will mean something to you.
 
 ## Does this give zero hallucination?
 
 The article's title promises "zero hallucination". Treat that as a direction to walk in, not a place you arrive.
 
-Stanford researchers tested legal research tools built on retrieval, some sold with words like "hallucination-free". The tools still made things up in [between 17% and 33% of answers](https://arxiv.org/abs/2405.20362v1). That was better than a general chatbot, and a long way from zero.
+In 2024, Stanford researchers tested legal research tools built on retrieval, some sold with words like "hallucination-free". The tools still made things up in [between 17% and 33% of answers](https://arxiv.org/abs/2405.20362v1). That was better than a general chatbot, and a long way from zero.
+
+Models have improved since. But a [2026 test](https://arxiv.org/abs/2604.01733) on financial reports shows the limit is still there. With the best search method, a strong model gave the exact right number for about 35% of questions. Handed the correct page every time, it reached 40%.
 
 Bad retrieval can even hurt. In [a Google study](https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/), one small model, Gemma, answered wrongly 10.2% of the time with no documents, and 66.1% of the time with documents that did not hold the answer. Text that looks relevant made it more willing to guess.
 
@@ -111,7 +117,13 @@ You cannot promise zero. You can make wrong answers rare, catch many of the rest
 
 </Callout>
 
-The article also says that five good passages with an older model beat a stronger model with poor passages. It gives no measurement, so don't quote it as a fact. The direction is sensible, though: fix retrieval before you pay for a bigger model.
+The article also says that five good passages with an older model beat a stronger model with poor passages. It names GPT-3.5 and GPT-4, both long replaced, and gives no measurement, so don't quote it. The direction is sensible, though: fix retrieval before you pay for a bigger model.
+
+<Callout type="idea" title="What changed since RAG was new">
+
+In 2023, RAG meant one fixed search before every answer. In 2026 the search is often a tool that the model decides to use, sometimes several times. The parts in lessons 2 to 18 are the same either way, so learn those first. Lessons 19 to 21 cover how teams run it now.
+
+</Callout>
 
 ## Try it
 

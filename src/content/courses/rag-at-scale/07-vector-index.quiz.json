@@ -24,28 +24,28 @@
     "why": "`efSearch` only affects the search. The others are fixed when the index is built."
   },
   {
-    "id": "ann-memory",
-    "question": "60 million vectors of 384 numbers, 4 bytes each. How much memory for the vectors alone?",
+    "id": "ann-full-size",
+    "question": "60 million vectors of 1,024 numbers, 4 bytes each. How big are the full vectors?",
     "options": [
-      "About 9 GB",
-      "About 23 GB",
-      "About 920 GB",
-      "About 92 GB"
+      "About 25 GB",
+      "About 61 GB",
+      "About 2,460 GB",
+      "About 246 GB"
     ],
     "answer": 3,
-    "why": "60,000,000 x 384 x 4 = 92,160,000,000 bytes."
+    "why": "60,000,000 x 1,024 x 4 = 245,760,000,000 bytes."
   },
   {
-    "id": "ann-pq",
-    "question": "What does product quantization give up?",
+    "id": "ann-rescore",
+    "question": "The index keeps one bit per number in memory. How does it win back accuracy?",
     "options": [
-      "The ability to add vectors",
-      "Some accuracy, in return for much less memory",
-      "The need for groups",
-      "All use of the original vectors"
+      "It adds more links to each vector",
+      "It re-scores extra candidates with full vectors",
+      "It asks a language model",
+      "It searches twice with the same codes"
     ],
     "answer": 1,
-    "why": "Each vector becomes a short code that is roughly right. Re-scoring with full vectors wins back accuracy."
+    "why": "The codes pick several times more candidates than needed. The full vectors on SSD put those in the right order."
   },
   {
     "id": "ann-two-recalls",

@@ -61,7 +61,7 @@ Vector scores sit between 0 and 1. BM25 scores have no upper limit. Add them and
 
 There are two good ways out.
 
-## Way 1: rescale, then weight
+## Way 1: the weighted sum algorithm
 
 Stretch each list so its best is 1 and its worst is 0. Then mix with a weight called alpha:
 
@@ -85,7 +85,7 @@ The article suggests 0.3 for legal text, which leans on exact words, and 0.7 for
 
 Try to find a weight where all three questions get the right chunk first. There isn't one. The error code needs keywords and the question about the dog needs meaning. That is why the weight should come from measurement, and why a reranker follows.
 
-## Way 2: use positions, not scores
+## Way 2: the RRF algorithm
 
 Reciprocal rank fusion, or RRF, ignores scores. Each list gives a chunk 1 / (60 + its position), and you add them up. The 60 comes from [the 2009 paper](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) that introduced it, and stops first place from counting for too much.
 
@@ -98,6 +98,13 @@ The handbook is 1st by vector and 3rd by keyword: 1/61 + 1/63 = **0.0323**.
 </Callout>
 
 Fernhill wins by a hair. RRF needs no rescaling and no tuning to get going, which makes it a popular default. It also throws away how much better first place was. [One careful comparison](https://arxiv.org/abs/2210.11934) found that a weighted sum beat RRF, and that RRF is more sensitive to its settings than people assume.
+
+Does joining them pay off? In the [2026 financial test](https://arxiv.org/abs/2604.01733), the right document was in the top 5 this often:
+
+- **Vectors only:** 59%
+- **BM25 only:** 64%
+- **Both, joined with RRF:** 70%
+- **Both, then a reranker:** 82%
 
 A sensible path: start with RRF. When you have labelled questions, tune a weighted sum and keep it if it wins.
 
@@ -150,7 +157,7 @@ Set `k=1` in `rrf`. Fernhill now leads the handbook by 0.833 to 0.750, not by a 
 - **Running the searches one after the other.** You pay for both waits.
 - **Reading "missing" as "bad".** A chunk absent from the keyword list only fell outside the top 30. It gets 0, which can be harsh, so fetch deep enough.
 - **One outlier.** Min-max rescaling depends on the best and worst score. One freak score squeezes all the others together.
-- **Setting the weight by feel.** Ten questions you happen to remember are not a test set. Lesson 12 fixes that.
+- **Setting the weight by feel.** Ten questions you happen to remember are not a test set. Lesson 15 fixes that.
 
 ## Recap
 

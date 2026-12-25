@@ -12,7 +12,7 @@ Someone asks, "What is the notice period for the Larkmoor warehouse?" Brindlecov
 
 If those chunks go to the model, there is a good chance it answers "30 days".
 
-Remember the Google study from lesson 1: poor context can make wrong answers more likely than no context. So before generating, we ask whether this evidence is good enough. This is step 4 in the article.
+Remember the Google study from lesson 1: poor context can make wrong answers more likely than no context. It's still true. Elastic graded a year of conversations with its own assistants and found that answers built on [half-right results scored lower](https://www.elastic.co/blog/building-ai-agents-elasticsearch-platform) than answers built on none. And in a [2026 study of questions that need several documents](https://arxiv.org/html/2609.22056v1), 39.5% of searches missed part of the evidence. So before generating, we ask whether this evidence is good enough. This is step 4 in the article.
 
 ## Four signals
 
@@ -91,7 +91,7 @@ A cut-off only means something for one set of models, weights and documents. A r
 
 ## Try it
 
-<Example file="09-confidence-gate.py" />
+<Example file="12-confidence-gate.py" />
 
 ```text
 0.90  amendment, 1 year old
@@ -128,6 +128,10 @@ It passes. A fresh, official document about the wrong thing is still about the w
 **Old is not the same as out of date.** The first Fernhill lease, seven years old, scores 0.77 and passes too. But it says 60 days, and the amendment replaced it. Meanwhile a twenty-year-old safety rule may be fully in force. Age is a guess. If your metadata can say "replaced by document X", use that and drop the replaced version from the search.
 
 Agreement deserves the same suspicion. Five copies of one wrong page agree perfectly. Remove duplicates before you count votes.
+
+## Refuse, or try again?
+
+Refusing doesn't have to be the first reaction. Many current systems treat weak evidence as a signal to search again: rewrite the question, look in another source, and score the new results. This is the idea behind corrective RAG, which grades what came back before using it. Lesson 11 covers rewriting. Set a limit, one or two extra tries, and then refuse.
 
 ## Common mistakes
 

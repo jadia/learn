@@ -1,0 +1,149 @@
+---
+title: Graphs, page images and very long prompts
+summary: Three alternatives to searching text chunks, what each is good at, and what it costs.
+minutes: 26
+objectives:
+  - Say which questions a knowledge graph helps with
+  - Explain how page images can be searched without reading out their text
+  - Argue for or against putting everything in the prompt
+---
+
+"Who do we call about the vaccine pallets?"
+
+One document says the pallets are at Fernhill. Another says Fernhill belongs to Marrow Estates. A third gives their contact, Dana Iver. No chunk holds the answer, and no chunk looks much like the question. This lesson covers three ideas for when text chunks aren't enough.
+
+## 1. GraphRAG: follow the links
+
+A knowledge graph stores facts as points and links: Fernhill, *leased from*, Marrow Estates. GraphRAG has a model pull such facts out of documents at ingest, and walks along them when a question comes in.
+
+<Diagram caption="Three documents, one path. Each hop is a fact from a different file.">
+<svg viewBox="0 0 400 333" role="img" aria-label="Three facts from three documents form a path from vaccine pallets to Dana Iver" font-family="inherit">
+<rect x="16.7" y="11.7" width="166.7" height="43.3" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="100" y="39.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Vaccine pallets</text>
+<rect x="16.7" y="101.7" width="166.7" height="43.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="100" y="129.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Fernhill</text>
+<rect x="16.7" y="191.7" width="166.7" height="43.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="100" y="219.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Marrow Estates</text>
+<rect x="16.7" y="281.7" width="166.7" height="43.3" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="100" y="309.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Dana Iver</text>
+<line x1="100" y1="55" x2="100" y2="94.2" stroke="var(--accent)" stroke-width="2" />
+<polygon points="100,101.7 95.8,94.2 104.2,94.2" fill="var(--accent)" />
+<text x="113.3" y="83.3" font-size="14" text-anchor="start" fill="var(--text)" font-weight="600">stored at</text>
+<text x="241.7" y="83.3" font-size="14" text-anchor="start" fill="var(--muted)">from the stock report</text>
+<line x1="100" y1="145" x2="100" y2="184.2" stroke="var(--accent)" stroke-width="2" />
+<polygon points="100,191.7 95.8,184.2 104.2,184.2" fill="var(--accent)" />
+<text x="113.3" y="173.3" font-size="14" text-anchor="start" fill="var(--text)" font-weight="600">leased from</text>
+<text x="241.7" y="173.3" font-size="14" text-anchor="start" fill="var(--muted)">from the lease</text>
+<line x1="100" y1="235" x2="100" y2="274.2" stroke="var(--accent)" stroke-width="2" />
+<polygon points="100,281.7 95.8,274.2 104.2,274.2" fill="var(--accent)" />
+<text x="113.3" y="263.3" font-size="14" text-anchor="start" fill="var(--text)" font-weight="600">contact</text>
+<text x="241.7" y="263.3" font-size="14" text-anchor="start" fill="var(--muted)">from the email</text>
+</svg>
+</Diagram>
+
+<Example file="20-graph-walk.py" />
+
+```text
+Who do we call about vaccine pallets?
+  stores (back): Fernhill
+  leased from: Marrow Estates
+  contact: Dana Iver
+
+Everything that depends on Marrow Estates
+  leased from (back): Fernhill
+  leased from (back): Larkspur
+  contact: Dana Iver
+
+single facts that hold the whole answer: 0
+```
+
+It's breadth-first search, the same one you practise for coding interviews.
+
+Does it pay off? A [benchmark from 2026](https://arxiv.org/html/2506.05690v3) compared them on a collection of novels. Scores for correct answers:
+
+| Method | Simple fact | Reasoning |
+|---|---|---|
+| Plain RAG, reranked | 61% | 43% |
+| Microsoft GraphRAG | 49% | 51% |
+| HippoRAG 2 | 60% | 53% |
+
+So graphs help when an answer must be put together from several places, and can hurt on simple lookups. The price differs wildly too. Microsoft's version put about 39,000 tokens in each prompt, HippoRAG 2 about 1,000, and plain RAG about 900.
+
+And someone has to keep the graph right. "Marrow Estates" and "Marrow Estates Ltd" must become one point. Dropbox [tried a graph database](https://dropbox.tech/machine-learning/vp-josh-clemm-knowledge-graphs-mcp-and-dspy-dash) and ran into slow queries. They now build the relations ahead of time and store them as short summaries in the normal index.
+
+Try this order: metadata filters, then an agent that searches twice, and a graph only if the questions still fail.
+
+<Callout type="example" title="Change it and run it again">
+
+Remove the fact that links Marrow Estates to Dana Iver. `path` now returns nothing and the loop crashes. A graph is only as good as the facts someone extracted, so a missing link needs a fallback to normal search.
+
+</Callout>
+
+## 2. Page images: skip the reading step
+
+Our pipeline turns a page into text, and that step loses things. Tables fall apart, charts vanish, scans are misread. Visual retrieval takes a picture of the page and embeds the picture.
+
+Models such as ColPali and ColQwen cut the page into small patches and store one vector for each. The question is compared word by word, with the MaxSim rule from lesson 10. "Notice" can then match the part of the page where the notice period is printed.
+
+A [2026 survey](https://arxiv.org/html/2612.31527v1) of the field shows the trade:
+
+- **Speed of indexing:** 0.4 seconds per page, against 7.2 for a pipeline that reads out the text
+- **Storage:** about 258 KB per page, against 9 KB for a single text vector
+
+Thirty times the storage hurts at our size, so people compress the vectors and use them only to rerank. Good candidates are slides, forms, scans and drawings. For plain contracts, text is cheaper and works well. You also need text to quote a sentence or check a number.
+
+## 3. Long context: put it all in
+
+Most leading models now accept 1 million tokens. Why search at all?
+
+Because accepting isn't the same as using. This test hides eight similar facts in a long text and asks for a specific one.
+
+<Playground id="context-length" />
+
+Both models are nearly perfect at a few thousand tokens. At the far end one drops to 74% and the other to 37%, according to [figures collected in 2026](https://codingfleet.com/blog/context-window-lie-how-well-ai-models-use-1m-tokens-2026/).
+
+Cost points the same way. At $2 per million tokens, a full window costs $2 per question. Our 4,500-token prompt costs about a cent.
+
+Long prompts do have their place:
+
+- **One big document,** such as a 200-page contract, read as a whole
+- **A small, stable library** behind a cached prefix
+- **Whole sections in place of scraps:** find with small chunks, then send the full chapter
+
+Search picks the right documents, and a long window lets you be generous with them. They work together.
+
+## Which one, when?
+
+- **A fact in one place:** hybrid search and a reranker
+- **Two or three steps:** an agent that searches again
+- **Relations everywhere,** such as ownership or suppliers: a graph
+- **The meaning is in the layout:** page images
+- **"What are the main themes in all 5,000 reports?"** Neither search nor a long prompt. Summarise each report ahead of time, group the summaries and search those. Microsoft's GraphRAG was built for such questions.
+
+## Common mistakes
+
+- **Starting with a graph** because it sounds advanced. It's the most work to build and maintain.
+- **Judging long context by the size on the label.** Test with facts that look alike.
+- **Sending page images to search but having no text to cite.** Keep both.
+
+## Recap
+
+Graphs help with answers spread over several documents, and cost upkeep. Page images keep tables and charts, and cost storage. Long prompts are simple, and get dearer and less reliable as they grow. Hybrid search with a reranker stays the base, and these are additions for the questions it can't answer.
+
+## Interview practice
+
+<Interview question="Models read a million tokens now. Is RAG dead?">
+
+No, though the bar for building it is higher. If the whole library is a few hundred pages and changes rarely, I'd put it in the prompt with a cached prefix and skip the search.
+
+At 10 million documents, 20 billion tokens, it can't fit. Even when it fits, there are four reasons to search first. Cost: a full window can cost dollars per question. Speed: reading a million tokens takes a while. Accuracy: models still mix up similar facts in very long prompts. And access: each person may see a different set of documents. What did change is that I can send whole sections, not tiny scraps, so finding the right document matters more than cutting it perfectly.
+
+</Interview>
+
+<Interview question="When would you choose GraphRAG over vector search?">
+
+When questions are about relations and the answer is spread out. "Which suppliers depend on this port?" or "who owns the owner of this building?" Text search finds pieces that look like the question, and here no piece does.
+
+I wouldn't start there. Building the graph means paying a model to extract facts from every document, merging names that mean the same thing, and repeating it for every change. On simple fact questions it can do worse than plain RAG. So first I'd try metadata, since much of that structure already sits in a database, and then an agent that searches in steps. If test questions still fail because of missing links, I'd build a small graph for that one area and compare.
+
+</Interview>

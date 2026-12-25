@@ -1,0 +1,42 @@
+[
+  {
+    "id": "c-hnsw-loop",
+    "front": "Describe the HNSW search loop.",
+    "back": "Pop the closest node to visit, look at its unseen neighbours, push good ones on both heaps. Stop when the next node is worse than the worst of the best."
+  },
+  {
+    "id": "c-hnsw-layers",
+    "front": "Why does HNSW have layers?",
+    "back": "As in a skip list: few nodes on top for long jumps, all nodes at the bottom for precision."
+  },
+  {
+    "id": "c-hnsw-diversity",
+    "front": "What is the rule for choosing HNSW neighbours?",
+    "back": "Skip a candidate that is closer to an already chosen neighbour than to the node. Links then point in different directions."
+  },
+  {
+    "id": "c-kmeans",
+    "front": "The steps of k-means?",
+    "back": "Pick centres, send each vector to its nearest centre, move centres to the average, repeat."
+  },
+  {
+    "id": "c-pq-steps",
+    "front": "How does product quantization work?",
+    "back": "Cut the vector into parts and store, for each part, the number of its nearest centre: 1 byte per part."
+  },
+  {
+    "id": "c-binary-codes",
+    "front": "What is binary quantization?",
+    "back": "Keep only the sign of each number, 1 bit. 32 times smaller. Compare by counting the bits that differ, then re-score."
+  },
+  {
+    "id": "c-diskann",
+    "front": "What makes DiskANN suit an SSD?",
+    "back": "A flat graph with some long links, so few hops, and each node stored next to its neighbours, so one read per hop."
+  },
+  {
+    "id": "c-hnsw-delete",
+    "front": "Why are HNSW deletes hard?",
+    "back": "Other paths run through the node. It gets marked, still walked through, and cleaned up later."
+  }
+]

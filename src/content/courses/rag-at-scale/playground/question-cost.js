@@ -13,8 +13,8 @@ export default function mount(el) {
       <label>${l}: <output data-o="${k}"></output>
         <input data-i="${k}" type="range" min="${a}" max="${b}" step="${s}" value="${v}" style="width:100%"></label>`).join('')}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <label>$ per million in <input data-i="inPrice" type="number" inputmode="decimal" min="0" step="0.1" value="3" style="width:100%;box-sizing:border-box;font-size:16px"></label>
-        <label>$ per million out <input data-i="outPrice" type="number" inputmode="decimal" min="0" step="0.1" value="15" style="width:100%;box-sizing:border-box;font-size:16px"></label></div>
+        <label>$ per million in <input data-i="inPrice" type="number" inputmode="decimal" min="0" step="0.1" value="2" style="width:100%;box-sizing:border-box;font-size:16px"></label>
+        <label>$ per million out <input data-i="outPrice" type="number" inputmode="decimal" min="0" step="0.1" value="10" style="width:100%;box-sizing:border-box;font-size:16px"></label></div>
       <p data-s aria-live="polite" style="margin:0;font-weight:600"></p>
       <p style="margin:0;color:var(--muted)">For 1 million questions a day, plus 500 tokens of rules and question each time.</p></div>`;
   const inputs = [...el.querySelectorAll('[data-i]')];

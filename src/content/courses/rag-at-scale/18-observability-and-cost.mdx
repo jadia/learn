@@ -58,6 +58,8 @@ For each question, as the article advises:
 
 I'd add the versions of the prompt, model, index and settings. Without them you can't replay the question.
 
+If an agent does the searching, record each step it took, each tool it called and why it stopped. One question can become ten calls.
+
 Then make traces searchable by document, user session, question and time. "Show every answer that used the old Fernhill lease" should take seconds.
 
 The usual tools: OpenTelemetry for traces, Prometheus and Grafana for numbers over time, and a log store such as Elasticsearch or Loki.
@@ -72,7 +74,7 @@ A full prompt contains the text of confidential documents. Give trace storage th
 
 An average hides pain. Use percentiles instead. If p95 is 2.4 seconds, then 95 of 100 questions finish within that and 5 take longer.
 
-<Example file="15-latency.py" />
+<Example file="18-latency.py" />
 
 ```text
                    p50    p95    p99
@@ -101,25 +103,25 @@ Raise `HIT_RATE` to 0.60. The p50 drops to 5 ms, because more than half of all q
 
 ## What a question costs
 
-Suppose we send 10 chunks of 400 tokens plus 500 tokens of rules and question, and get 300 tokens back. The prices here are an assumption, so put in today's: $3 per million tokens in, $15 out.
+Suppose we send 10 chunks of 400 tokens plus 500 tokens of rules and question, and get 300 tokens back. In [December 2026](https://iotdigitaltwinplm.com/llm-api-pricing-december-2026-gpt-claude-gemini-grok-deepseek-ergo/), middle-size models cost about $2 per million tokens in and $10 out. Prices move often, so check before you quote them.
 
 ```text
-in:   4,500 tokens x $3  = $0.0135
-out:    300 tokens x $15 = $0.0045
+in:   4,500 tokens x $2  = $0.009
+out:    300 tokens x $10 = $0.003
       (prices per million tokens)
-total per question       = $0.018
+total per question       = $0.012
 ```
 
-At a million questions a day that is $18,000 a day. Three quarters of it is input: the chunks we send. So the levers are:
+At a million questions a day that is $12,000 a day. Three quarters of it is input: the chunks we send. So the levers are:
 
 1. **Fewer chunks.** Going from 10 to 5 saves a third of the total. A good reranker makes that safe.
-2. **A smaller model** for easy questions.
+2. **A small model for easy questions.** The cheapest ones cost about $0.10 in and $0.50 out, a twentieth. If they can take 7 in 10 questions, the bill falls by two thirds.
 3. **A cache.** 40% hits save 40%.
 4. **Cached prompt prefixes**, if your provider offers a lower price for repeated beginnings.
 
 <Playground id="question-cost" />
 
-Embedding everything once is cheap next to that. 60 million chunks are 22.5 billion tokens. At [$0.13 per million](https://developers.openai.com/api/docs/models/text-embedding-3-large.md) that's about $2,900.
+Embedding everything once is cheap next to that. 60 million chunks are 22.5 billion tokens. At $0.02 to $0.12 per million, that's $450 to $2,700.
 
 ## What should wake someone up
 

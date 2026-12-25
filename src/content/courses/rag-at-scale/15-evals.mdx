@@ -10,7 +10,7 @@ objectives:
 
 A teammate switches the search from vector only to hybrid. They try three questions, it feels better, they release it. A week later the staff office complains that overtime questions got worse.
 
-"It feels better" isn't a measurement. This is step 8 in the article, and I'd build it much earlier than eighth. You need it to tune lessons 4 to 11.
+"It feels better" isn't a measurement. This is step 8 in the article, and I'd build it much earlier than eighth. You need it to tune lessons 4 to 14.
 
 ## The golden set
 
@@ -43,7 +43,7 @@ Recall@3 is 1.0 in both. The reciprocal rank goes from 1.0 to 0.5. nDCG goes fro
 
 Move a single right answer from position 1 to 2, then from 7 to 8. The first move costs a lot and the second almost nothing. Then put it just outside the top k and watch recall fall to 0.
 
-<Example file="12-evals.py" />
+<Example file="15-evals.py" />
 
 ```text
              recall@3  MRR   nDCG@3
@@ -51,7 +51,7 @@ vector only     0.75   0.58    0.62
 hybrid          1.00   0.88    0.89
 
 Where hybrid got worse (MRR):
-  who approves overtime: 1.00 -> 0.50
+  overtime: 1.00 -> 0.50
 ```
 
 Hybrid is better on average on all three. It is also worse on the overtime question. Always print the questions that got worse. That list would have saved the release.
@@ -97,7 +97,14 @@ The article scores relevance as the share of the question's words that appear in
 
 </Callout>
 
-A model that judges needs checking too. Label 50 answers by hand and see how often the judge agrees with you. Judges are known to favour long answers, and whichever answer they see first.
+## Using a model as the judge
+
+Most teams in 2026 grade answers with a language model, because people are slow. Uber cut its evaluation time [from weeks to minutes](https://www.uber.com/en-gb/blog/enhanced-agentic-rag/) that way. But a judge is a measuring tool, so check it first:
+
+- **Compare it with people.** Have two people label about 50 answers. Then measure agreement with Cohen's kappa, which takes out agreement by luck. Below about [0.6](https://futureagi.com/blog/llm-as-judge-best-practices-2026/), fix the judge before you believe it.
+- **One question at a time.** "Is this claim supported, yes or no?" beats "rate this answer from 1 to 10".
+- **Know its habits.** Judges tend to favour long answers, whichever answer comes first, and text from their own model family. Swap the order, and use a different model as judge.
+- **Check again** every month or so, and whenever the judge's model changes.
 
 ## Before release and after
 

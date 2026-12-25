@@ -22,12 +22,12 @@ The article counts chunks but says little about how to make them. It is one of t
 
 <Term name="Chunk">A piece of a document that is embedded, searched and shown to the model as one unit.</Term>
 
-## Small or large?
+## Fixed-size chunking: small or large?
 
 - **Small chunks**, around 100 tokens, are precise. Each is about one thing, so its vector is sharp. But they lose what surrounds them. "The notice period is 90 days" is no use if you can't tell which lease it is from.
 - **Large chunks**, around 1,000 tokens, keep the surroundings. But several topics blur into one vector, and each one takes more room in the prompt.
 
-There is no best size. [One study](https://arxiv.org/html/2505.21700v2) tried sizes from 64 to 1,024 tokens on several question sets. Short factual questions tended to do best with small chunks, and questions whose answers were spread out did best with large ones. The winner also changed with the embedding model.
+There is no best size. [One study](https://arxiv.org/html/2505.21700v2) tried 64 to 1,024 tokens on several question sets. Short factual questions tended to do best with small chunks, and questions with spread-out answers did best with large ones.
 
 A common starting point is 300 to 500 tokens with 10% to 15% overlap. Then measure with your own questions.
 
@@ -39,9 +39,11 @@ Overlap repeats the end of one chunk at the start of the next, so a sentence nea
 
 Set the overlap to 0 and move the size slowly. The rule about notice flips between whole and cut. A little overlap repairs many of those cases, though not all.
 
-## Cut where the author cut
+## Structure-aware chunking: cut where the author cut
 
-Documents already have seams: headings, clauses, paragraphs, table rows. Cutting there usually beats counting words.
+Documents already have seams: headings, clauses, paragraphs, table rows. Cutting there is simple and hard to beat.
+
+A [February 2026 study](https://arxiv.org/pdf/2602.16974) compared six ways to cut, on six search tests. Plain paragraphs came first with three of four embedding models. Having a language model split text into single statements came last, and cost the most. When you only search inside one long document, the picture changed, and cuts chosen by a language model won.
 
 <Diagram caption="The same text, cut by length and cut by clause.">
 <svg viewBox="0 0 400 250" role="img" aria-label="Fixed-size chunks cut a clause in two, clause-shaped chunks keep it whole" font-family="inherit">
@@ -72,9 +74,15 @@ Two habits make chunks much better:
 - **Put the title path in the chunk.** Begin with "Fernhill lease > 7.3 Ending the lease". Now the chunk says what it is about, and both kinds of search can use it.
 - **Keep tables with their header.** If a table must be split, repeat the header row in every piece.
 
-You can go one step further and have a model write a sentence or two of context for each chunk before it is indexed. In [Anthropic's tests](https://anthropic.com/news/contextual-retrieval), doing this for both vector and keyword search cut failed retrievals by 49%, and by 67% with reranking added. It costs one model call per chunk, which matters at 60 million chunks.
+## Contextual retrieval and late chunking
 
-## Search small, read large
+Two methods go further than a title.
+
+**Contextual retrieval.** A small model writes a sentence or two about where the chunk fits, and you index that with it. In [Anthropic's tests](https://anthropic.com/news/contextual-retrieval) this cut failed searches by 49%, and by 67% with reranking. A [2026 test](https://arxiv.org/abs/2604.01733) by others found a smaller, steady gain: 2 to 3 more right pages in every 100 questions. It costs one model call per chunk, so weigh it at 60 million chunks.
+
+**Late chunking.** Run the whole document through the embedding model first, and cut the result into chunks afterwards. Each chunk's vector has then seen the text around it, with no extra model calls. In the 2026 study above it helped when searching a whole library, and hurt when searching inside one document.
+
+## Parent and child chunks: search small, read large
 
 You don't have to use the same piece for searching and for reading. Search over small child chunks, because they match sharply. When one hits, give the model the larger parent section it came from.
 
@@ -156,7 +164,7 @@ Every size and cost estimate from here on uses 60 million, not 10 million.
 
 ## Common mistakes
 
-- **Chunks longer than the embedding model can read.** The extra text is dropped silently. Remember the 256 word piece limit from lesson 2.
+- **Paying for clever chunking first.** Start with headings and paragraphs. Move on only if your own questions show a gain.
 - **Losing the way back.** Store the document id, page and character position with every chunk.
 - **Changing the chunk size without measuring.** It means re-embedding everything, so test on a sample first.
 

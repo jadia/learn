@@ -1,7 +1,7 @@
 // Say the whole design aloud in ten minutes, one step at a time.
 export const STEPS = [
   [60, 'Ask', 'Documents, change rate, access, traffic, cost of a wrong answer'],
-  [90, 'Size', '60 million chunks, about 100 GB, 12 questions a second, 58 at peak'],
+  [90, 'Size', '60 million chunks, 250 GB on SSD, about 16 GB in memory, 12 questions a second, 58 at peak'],
   [90, 'Ingest path', 'Events, clean, hash, chunk by headings, embed, index with version and access'],
   [150, 'Question path', 'Identify, cache, rewrite, hybrid search, rerank, evidence check, generate, verify'],
   [90, 'Two deep dives', 'Pick two: index choice, access filter, cut-off, updates'],

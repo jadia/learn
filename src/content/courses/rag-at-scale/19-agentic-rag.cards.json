@@ -1,0 +1,42 @@
+[
+  {
+    "id": "c-agentic",
+    "front": "What is agentic RAG?",
+    "back": "Search as a tool in a loop. The model decides what to look for and when it has enough."
+  },
+  {
+    "id": "c-agent-limits",
+    "front": "Which limits belong in code, not in the prompt?",
+    "back": "Steps, tokens, seconds, and access rights."
+  },
+  {
+    "id": "c-agent-cost",
+    "front": "Why does an agent's cost grow faster than its steps?",
+    "back": "Every step sends the whole conversation again."
+  },
+  {
+    "id": "c-crag",
+    "front": "What is corrective RAG?",
+    "back": "Grade the search results. If they're poor, rewrite the question or search elsewhere."
+  },
+  {
+    "id": "c-self-rag",
+    "front": "What is Self-RAG?",
+    "back": "A model trained to judge whether it needs a search and whether its answer is supported."
+  },
+  {
+    "id": "c-mcp",
+    "front": "What is MCP?",
+    "back": "An open standard for offering tools and data to AI applications. Since July 2026 each request stands alone, with no session."
+  },
+  {
+    "id": "c-context-eng",
+    "front": "Three habits of context engineering?",
+    "back": "Return pointers and load late, summarise old steps, give big reading jobs to a helper."
+  },
+  {
+    "id": "c-grep-vector",
+    "front": "grep or vectors for an agent?",
+    "back": "grep for exact names, as in code. Meaning search for reworded questions. Often both."
+  }
+]

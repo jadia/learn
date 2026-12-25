@@ -80,7 +80,7 @@ Three defences, and you want at least two:
 
 Here is the danger:
 
-<Example file="13-cache.py" />
+<Example file="16-cache.py" />
 
 ```text
 MISS  60 days
@@ -108,13 +108,17 @@ Before reusing an answer, pull the names, numbers and codes out of both question
 
 The article sets a target of 40% cache hits. Whether that's possible depends on how often your users repeat themselves. A public help page might reach it. An analyst tool where each question is new won't, and loosening the cut-off to hit the target will only serve wrong answers faster.
 
-You can also cache smaller parts with less risk: the embedding of a question, or a long prompt prefix that your model provider can reuse.
-
 <Callout type="example" title="Change it and run it again">
 
 Take `sorted(groups)` out of the key. The warehouse group now gets a HIT on the legal team's answer. That is the leak, in one line.
 
 </Callout>
+
+## The safest cache: the prompt prefix
+
+Model services can remember the beginning of a prompt and charge much less when it repeats. In December 2026, reused input usually cost [a tenth of the normal price or less](https://iotdigitaltwinplm.com/llm-api-pricing-december-2026-gpt-claude-gemini-grok-deepseek-ergo/).
+
+It can't return a wrong answer, because the model still writes a new one. To use it, put what never changes first: rules, examples, tool descriptions. Put the chunks and the question last. One changed word near the top spoils the match for everything after it.
 
 ## Memory within a conversation
 

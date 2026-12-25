@@ -1,0 +1,62 @@
+[
+  {
+    "id": "fu-metric",
+    "question": "All vectors have length 1. How do cosine, dot product and Euclidean distance compare?",
+    "options": [
+      "Cosine is the most accurate",
+      "They give the same order",
+      "Euclidean finds other neighbours",
+      "The dot product ignores direction"
+    ],
+    "answer": 1,
+    "why": "With equal lengths they rank the same, so use the cheapest one."
+  },
+  {
+    "id": "fu-matryoshka",
+    "question": "When may you cut a 3,072-number vector down to 256?",
+    "options": [
+      "Always, since the first numbers hold the most",
+      "When the text is short",
+      "Never",
+      "When the model was trained for it"
+    ],
+    "answer": 3,
+    "why": "Matryoshka training puts the important information first. Other models fall apart when cut."
+  },
+  {
+    "id": "fu-debug",
+    "question": "What is the first question when an answer is wrong?",
+    "options": [
+      "Was the right passage in the prompt?",
+      "Is there a newer or larger model we could use?",
+      "Is the temperature 0?",
+      "How long is the document?"
+    ],
+    "answer": 0,
+    "why": "It tells you whether to look at retrieval or at generation."
+  },
+  {
+    "id": "fu-honest",
+    "question": "You studied RAG and never ran it at work. What is the best sentence?",
+    "options": [
+      "I led a RAG platform used by the whole company",
+      "I know RAG from many projects",
+      "I built one on my own and measured it",
+      "RAG is easy, I can learn it"
+    ],
+    "answer": 2,
+    "why": "It is true, if you did it, and it survives every follow-up question."
+  },
+  {
+    "id": "fu-negatives",
+    "question": "What is a hard negative?",
+    "options": [
+      "A question that no document in the library can answer",
+      "A passage that looks right and is wrong",
+      "A deleted document",
+      "A rude user"
+    ],
+    "answer": 1,
+    "why": "Like the notice clause from the wrong lease. These teach a reranker the difference that matters."
+  }
+]

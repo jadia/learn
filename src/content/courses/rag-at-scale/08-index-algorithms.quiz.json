@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ia-heaps",
+    "question": "Which two lists does an HNSW search keep on the bottom layer?",
+    "options": [
+      "Nodes already seen, and nodes marked as deleted",
+      "Nodes to visit, and the best so far",
+      "Group centres and codes",
+      "Top layer and bottom layer"
+    ],
+    "answer": 1,
+    "why": "Both are heaps. One gives the next node to visit, the other gives the worst of the best, so you know when to stop."
+  },
+  {
+    "id": "ia-stop",
+    "question": "When can the search stop?",
+    "options": [
+      "When every node on the layer was visited once",
+      "After M steps",
+      "When the next node is worse than all of the best list",
+      "When two scores are equal"
+    ],
+    "answer": 2,
+    "why": "If the closest node left is farther than the worst one you keep, its neighbours are unlikely to help."
+  },
+  {
+    "id": "ia-links",
+    "question": "Why doesn't HNSW simply link each node to its nearest neighbours?",
+    "options": [
+      "Groups would become islands",
+      "It would use more memory",
+      "Distances would be wrong",
+      "Inserts would be impossible"
+    ],
+    "answer": 0,
+    "why": "Tight groups would only link inside themselves. Links in different directions keep the graph connected."
+  },
+  {
+    "id": "ia-pq-size",
+    "question": "A vector is cut into 64 parts, and each part becomes one of 256 centres. How big is the code?",
+    "options": [
+      "256 bytes",
+      "64 bits",
+      "1,024 bytes",
+      "64 bytes"
+    ],
+    "answer": 3,
+    "why": "A number from 0 to 255 fits in 1 byte, and there are 64 of them."
+  },
+  {
+    "id": "ia-binary",
+    "question": "One-bit codes alone find 47% of the true top 10. What do you do?",
+    "options": [
+      "Give up on compression",
+      "Raise M and rebuild",
+      "Fetch 100 to 300 and re-score with full vectors",
+      "Switch to shorter vectors and embed all the documents again"
+    ],
+    "answer": 2,
+    "why": "In our script that lifts recall to 93% and 99%, for a few hundred extra reads."
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "td-base",
+    "question": "What is the common base of a RAG system at the end of 2026?",
+    "options": [
+      "Vector search alone",
+      "A graph database",
+      "Hybrid search and a reranker",
+      "A model with a very long prompt"
+    ],
+    "answer": 2,
+    "why": "Agents and other parts sit on top of that base."
+  },
+  {
+    "id": "td-partial",
+    "question": "What did Elastic see when search results were only partly right?",
+    "options": [
+      "Lower scores than with no search",
+      "The best scores of all",
+      "No difference",
+      "Faster answers"
+    ],
+    "answer": 0,
+    "why": "So they prefer an empty result to a weak one, and read each gap as a missing document."
+  },
+  {
+    "id": "td-dropbox",
+    "question": "Why did Dropbox build its own index?",
+    "options": [
+      "To avoid keyword search",
+      "To train a model",
+      "Because agents can't use tools",
+      "Live queries across apps were slow"
+    ],
+    "answer": 3,
+    "why": "Some took up to 45 seconds. An index answers in seconds and can be ranked, at the price of building connectors."
+  },
+  {
+    "id": "td-stat",
+    "question": "A page says \"RAG cuts errors by 71%\" with no source. In an interview you should",
+    "options": [
+      "quote it with confidence",
+      "leave it out",
+      "round it to 70%",
+      "say it's from a large study"
+    ],
+    "answer": 1,
+    "why": "If you can't say who measured what, it can only hurt you."
+  },
+  {
+    "id": "td-same",
+    "question": "Which of these has NOT gone out of date?",
+    "options": [
+      "Fixed 512-character chunks",
+      "Vector search alone",
+      "Filtering by access inside the search",
+      "Temperature 0 against hallucination"
+    ],
+    "answer": 2,
+    "why": "Access control is as important as it was, whatever the model."
+  }
+]

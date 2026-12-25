@@ -1,0 +1,62 @@
+[
+  {
+    "id": "qu-chat",
+    "question": "In a chat, a user types \"and Oakridge?\". Which step is a must?",
+    "options": [
+      "HyDE",
+      "Multi-query",
+      "Rewriting it into a full question",
+      "Routing it to a database"
+    ],
+    "answer": 2,
+    "why": "Without the topic from the conversation, there is nothing sensible to search for."
+  },
+  {
+    "id": "qu-hyde",
+    "question": "Why can HyDE make results worse?",
+    "options": [
+      "The made-up answer holds wrong names and numbers",
+      "It is too short for the model to embed properly",
+      "It only works in English",
+      "It removes the keyword search"
+    ],
+    "answer": 0,
+    "why": "The search then looks for text that resembles the invention."
+  },
+  {
+    "id": "qu-split",
+    "question": "\"Compare Fernhill and Oakridge on notice.\" What fits best?",
+    "options": [
+      "One search with a higher top k",
+      "A longer prompt",
+      "A made-up answer for both warehouses, then one search",
+      "Two searches, one per warehouse"
+    ],
+    "answer": 3,
+    "why": "Each part has its own chunk. Both searches can run at the same time."
+  },
+  {
+    "id": "qu-cascade",
+    "question": "What does a cascade save?",
+    "options": [
+      "Storage for vectors, since fewer chunks have to be kept in the index",
+      "Model calls on questions the cheap search can answer",
+      "The need for a reranker",
+      "The golden set"
+    ],
+    "answer": 1,
+    "why": "In the encyclopedia study, 72% of real questions needed no help."
+  },
+  {
+    "id": "qu-code",
+    "question": "Which question should you not rewrite?",
+    "options": [
+      "E-4417",
+      "that lease thing",
+      "and the other one?",
+      "how long before we can go"
+    ],
+    "answer": 0,
+    "why": "It is already exact. A rewrite can only lose the code."
+  }
+]

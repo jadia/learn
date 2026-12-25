@@ -18,7 +18,7 @@ BM25 = {
 
 
 def min_max(scores):
-    """Stretch scores to 0..1 so the two lists can be added."""
+    """Stretch scores to 0..1 so lists can be added."""
     lo, hi = min(scores.values()), max(scores.values())
     return {
         d: (s - lo) / (hi - lo) for d, s in scores.items()

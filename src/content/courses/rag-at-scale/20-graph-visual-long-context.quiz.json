@@ -1,0 +1,62 @@
+[
+  {
+    "id": "gv-graph",
+    "question": "Which question suits a knowledge graph?",
+    "options": [
+      "What does E-4417 mean?",
+      "What is the canteen menu?",
+      "Who owns the firms that lease to us?",
+      "How do I reset a scanner?"
+    ],
+    "answer": 2,
+    "why": "It follows relations across documents. The others are one lookup."
+  },
+  {
+    "id": "gv-simple",
+    "question": "In the 2026 benchmark, how did Microsoft's GraphRAG do on simple facts against plain RAG?",
+    "options": [
+      "Worse",
+      "The same",
+      "Much better",
+      "It was not tested"
+    ],
+    "answer": 0,
+    "why": "49% against 61%. It did better on questions that need reasoning, 51% against 43%."
+  },
+  {
+    "id": "gv-image",
+    "question": "What is the main cost of searching page images?",
+    "options": [
+      "Slow indexing",
+      "It can't handle tables",
+      "It needs a graph",
+      "Storage for many vectors per page"
+    ],
+    "answer": 3,
+    "why": "About 258 KB per page against 9 KB in one comparison. Indexing was faster, in fact."
+  },
+  {
+    "id": "gv-long",
+    "question": "A model accepts 1 million tokens. What does that tell you about accuracy at that length?",
+    "options": [
+      "It is the same as at 8,000",
+      "Nothing, so test it",
+      "It is always above 90%",
+      "It is always near zero"
+    ],
+    "answer": 1,
+    "why": "One model fell from 98% to 74% and another from 97% to 37%. The limit says what fits, not what works."
+  },
+  {
+    "id": "gv-themes",
+    "question": "\"What are the main themes in 5,000 reports?\" What works?",
+    "options": [
+      "Top 10 chunks by similarity",
+      "All reports in one prompt",
+      "Summaries made ahead of time, then searched",
+      "A stricter cut-off"
+    ],
+    "answer": 2,
+    "why": "No small set of chunks holds the answer, so prepare summaries at ingest."
+  }
+]

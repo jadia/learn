@@ -22,8 +22,19 @@ An embedding is a sentence's position on that map.
 
 Our toy map has three directions: about leaving, about buildings, about machines. Real ones have hundreds or thousands, and nobody names them. The model learns them from data.
 
-- `all-MiniLM-L6-v2`, a small free model, gives [384 numbers](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
-- OpenAI's `text-embedding-3-large` gives [3,072 numbers](https://developers.openai.com/api/docs/guides/embeddings.md) and costs money per token.
+Some models worth knowing at the end of 2026:
+
+- **Qwen3-Embedding**, free to run yourself. The small one gives 1,024 numbers.
+- **voyage-4** and **Cohere embed-v5**, paid services that do well on retrieval tests.
+- **gemini-embedding-2**, which also places images, audio and PDF pages on the map.
+
+Prices run from [$0.02 to $0.20 per million tokens](https://getaight.ai/blog/best-embedding-models/). From here on, our examples use 1,024 numbers per vector.
+
+<Callout type="warning" title="Out of date in many tutorials">
+
+The article uses `all-MiniLM-L6-v2`, from 2021, and `text-embedding-3-large`, from January 2024. Both still run. Neither is where you would start today: in a November 2026 list, the second one ranked 41st on a retrieval test.
+
+</Callout>
 
 <Diagram caption="Two of the three toy directions. The two lease sentences point almost the same way. Forklift text points off the page, along the third direction.">
 <svg viewBox="0 0 400 275" role="img" aria-label="A map where texts about ending leases sit together and forklift text sits far away" font-family="inherit">
@@ -44,7 +55,7 @@ Our toy map has three directions: about leaving, about buildings, about machines
 </svg>
 </Diagram>
 
-## Comparing two embeddings
+## Cosine similarity: comparing two embeddings
 
 We compare the direction two vectors point in. Same direction means same topic. The measure is cosine similarity: 1 for the same direction, 0 for unrelated.
 
@@ -73,9 +84,17 @@ Averaging has a cost. Put ten topics in one passage and the average lands in the
 
 ## Two encoders, one map
 
-The question and the passages go through the same model, separately. So all passages can be embedded once, ahead of time, and stored. When a question arrives we embed only the question. This separate design is called a bi-encoder, and it returns in lesson 8.
+The question and the passages go through the same model, separately. So all passages can be embedded once, ahead of time, and stored. When a question arrives we embed only the question. This separate design is called a bi-encoder, and it returns in lesson 9.
 
-It also means you can never mix models. Vectors from two models live on different maps. Change the model and you must embed every document again.
+It also means you can't mix models. Vectors from two models live on different maps. Change the model and you must embed every document again.
+
+## Three newer ideas
+
+**Vectors you can shorten.** Many current models put the most important information in the first numbers. You can keep the first 256 of 1,024 and still search well. These are called Matryoshka embeddings, after the nested dolls. Scale a shortened vector back to length 1.
+
+**A shared map on purpose.** The exception to "don't mix models". The [voyage-4 family](https://vercel.com/ai-gateway/models/voyage-4.md) places all its models on one map. You embed documents once with the large, careful model, and questions with the small, fast one.
+
+**Telling the model its job.** Many models want to know if a text is a question or a document, through a setting or a short prefix. Leave it out and results get worse without any error. Check the model card.
 
 ## Try it
 
@@ -101,7 +120,7 @@ Set the query to "forklift in the building". Guess the order first. "Forklift pr
 
 - **Codes, names and clause numbers.** "Clause 7.3" and "clause 7.4" look nearly the same.
 - **Opposites.** "You may end the lease" and "you may not end the lease" share a topic, so they sit close together.
-- **Long text.** `all-MiniLM-L6-v2` ignores everything after 256 word pieces, without an error. The end of a long passage simply isn't in the vector.
+- **Long text.** Older small models read [only 256 word pieces](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) and drop the rest without an error. Current ones read 8,000 to 32,000 tokens. But one vector for 30 pages is still a blur.
 
 <Callout type="warning" title="Beyond the article: vectors are not anonymous">
 
@@ -125,7 +144,7 @@ An embedding is a position on a map of meaning. Compare two with the cosine, whi
 
 I'd start with a test set of real questions from our users, with the right passages marked, and measure recall at the depth we use. Public leaderboards only give me a shortlist.
 
-Then I'd look at the limits that hurt at scale. Dimensions decide memory: 3,072 numbers take eight times the space of 384. The maximum input length has to fit my chunks. I'd check languages, cost to embed everything once, speed for a single question, and whether the data may leave our network. If two models score about the same, I'd take the smaller one.
+Then I'd look at the limits that hurt at scale. Dimensions decide memory, so I'd prefer a model whose vectors can be shortened and test 256, 512 and 1,024. The maximum input length has to fit my chunks. I'd check languages, cost to embed everything once, speed for a single question, and whether the data may leave our network. If two models score about the same, I'd take the smaller one.
 
 </Interview>
 
