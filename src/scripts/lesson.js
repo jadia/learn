@@ -5,7 +5,7 @@ import { tieLabels } from '../lib/labels.js';
 
 const article = document.querySelector('article[data-lesson-key]');
 const { course, lessonKey } = article.dataset;
-markSeen(lessonKey);
+if (window === window.top) markSeen(lessonKey); // not from the phone check's frame
 
 // ---------- progress at the top: the current segment fills as you read ----------
 const now = document.querySelector('.segs .now b');

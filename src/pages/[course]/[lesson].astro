@@ -27,7 +27,7 @@ const toc = [
 <Base title={`${lesson.title} | ${course.title}`} description={lesson.summary} page="lesson">
   <div class="lesson-bar" slot="under-header" data-hue={topicOf(course).hue}>
     <a href={course.url}>{course.title}</a>
-    <div class="segs" aria-hidden="true">{course.lessons.map((l) => <i data-lesson={l.key} class:list={{ now: l.key === lesson.key }}><b></b></i>)}</div>
+    <div class:list={["segs", { many: course.lessons.length > 8 }]} aria-hidden="true">{course.lessons.map((l) => <i data-lesson={l.key} class:list={{ now: l.key === lesson.key }}><b></b></i>)}</div>
     <span class="count">{lesson.number} of {course.lessons.length}</span>
   </div>
 
