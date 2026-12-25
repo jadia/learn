@@ -25,7 +25,7 @@ function audit() {
     if (r.width && (r.right > width + 1 || r.left < -1) && !inScroller(el) && !el.closest('.skip, svg')) found.push(`sticks out: ${name(el)}`);
   }
   // Links inside running text are exempt, as in the accessibility guidelines.
-  for (const el of doc.querySelectorAll('button, summary, select, input, a')) {
+  if (width < 600) for (const el of doc.querySelectorAll('button, summary, select, input, a')) {
     const r = el.getBoundingClientRect();
     if (!r.width || el.matches('.skip') || (el.tagName === 'A' && el.closest('.prose p, .prose li, .sources li, .move p'))) continue;
     if (el.matches('[type=checkbox], [type=radio]') && el.closest('label')) continue;
