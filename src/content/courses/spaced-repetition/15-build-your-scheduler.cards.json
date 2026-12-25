@@ -1,0 +1,8 @@
+[
+  { "id": "event-log-def", "front": "What is an event log?", "back": "A list of what happened, in order, that's only ever added to. The state can be worked out from it." },
+  { "id": "two-reasons-log", "front": "Give two reasons to store every rating in a review app and not only the card's state.", "back": "You can change the scheduler and replay, and you can join ratings from two devices without losing any." },
+  { "id": "last-write-wins-risk", "front": "What's the risk of \"the later state wins\" when two devices sync?", "back": "Whatever happened on the other device is silently lost." },
+  { "id": "idempotent-rating", "front": "How do you make it safe for an app to send the same rating twice?", "back": "Give each rating its own id on the device. The server ignores an id it has seen." },
+  { "id": "due-index", "front": "Which index does \"cards for this user due by today\" need?", "back": "`(user_id, due_date)`: jump to the user, then read the due rows in order." },
+  { "id": "shard-key-reviews", "front": "By which key do you split the data of a flashcard app, and why?", "back": "By user id. Nearly every query is about one user." }
+]

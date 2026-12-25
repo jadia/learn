@@ -1,0 +1,83 @@
+---
+title: Test yourself first
+summary: Why pulling an answer out of your head beats reading it again, and when it doesn't.
+minutes: 18
+objectives:
+  - Explain why recalling beats reading again after a week
+  - Turn any page into a recall exercise in two minutes
+  - Name the case where testing yourself doesn't help
+---
+
+You have twenty minutes for the article on consistent hashing. You could read it four times. Or you could read it once, close it, and write down what you remember, then check. Which leaves more in your head next week?
+
+Guess before you go on. Guessing first is part of the lesson.
+
+<Playground id="predict" />
+
+## What the study found
+
+Henry Roediger and Jeffrey Karpicke gave students short texts. In one experiment, one group kept reading. In the time they had, they got through the text about 14 times. The other group read it about 3 times and then wrote down everything they could recall, three times, without checking.
+
+| Tested after | Kept reading | Recalled |
+| --- | --- | --- |
+| 5 minutes | 83% | 71% |
+| 1 week | 40% | 61% |
+
+Reading wins if the exam is in five minutes. A week later it loses badly.
+
+The students were also asked how well they would remember. The readers were the most confident. That's the trap: reading again makes a page **look familiar**, and familiar feels like known.
+
+<Term name="Retrieval practice">Trying to produce an answer from memory, before you look. Also called the testing effect. The attempt itself strengthens the memory.</Term>
+
+It isn't one lucky study. A 2014 analysis combined many experiments and found a clear, medium-sized advantage for testing over restudy. In 2013 a large review compared ten study methods. Only two got its top rating: practice tests, and spreading study over time. Rereading and highlighting were rated low.
+
+## Pull it out, don't push it in
+
+<Callout type="idea">
+
+**Recall is the exercise.** Looking at the answer only tells you how the exercise went.
+
+</Callout>
+
+You don't need a tool. After any page:
+
+1. Close it.
+2. Say or write the main idea, and how it works, in your own words.
+3. Open it and mark what you missed or got wrong.
+4. Close it again and say only the missed parts.
+
+<Callout type="example" title="With an API you just learned">
+  Close the docs and write the call yourself. Then open the docs and compare. The argument you got wrong is the one worth a card.
+</Callout>
+
+For three to twenty small facts, let a script ask you. This one puts a missed question back in the line, two places later, so you have to recall it and not just echo it.
+
+<Example file="02-quiz-yourself.py" />
+
+The line that does the work is the `insert`. A miss that comes back **immediately** only tests your ears.
+
+## When it doesn't help
+
+Three limits are worth knowing.
+
+- **You get almost nothing right and never check.** In studies without feedback, where people recalled half or less, the advantage was close to zero. So always check, and go back to the text if you draw a blank.
+- **You need it in five minutes.** Then read it again.
+- **You haven't understood it yet.** Recalling words you don't understand gives you words. [Understand it first](../understand-first/) covers what to do before you test yourself.
+
+Researchers also argue about very complex material. One group says the benefit shrinks when many parts depend on each other. Another answered that the studies behind that claim were weak, and that recall works with complex texts too. Later experiments that varied the complexity still found the benefit. The practical answer is the same: recall in parts, and check.
+
+<Interview question="How do you get up to speed on a system you've never worked with?">
+
+I read less than people expect and check myself more. I start with one request that matters, say "customer places an order", and follow it through the code and the diagrams once.
+
+Then I close everything and draw it from memory: the services, the data stores, what is synchronous and what isn't. The gaps in my drawing tell me what to read next. I repeat that on day two and again at the end of the week, without looking first.
+
+I do it that way because reading again feels productive but mostly makes things familiar. In one well-known study, people who recalled a text remembered about 60% after a week, and people who kept rereading about 40%.
+
+By the end of the first week I ask someone on the team to pull my drawing apart. That's the feedback step, and without it I might be practising a wrong picture.
+
+</Interview>
+
+<Callout type="remember">
+  Test yourself first, then look. The effort of trying is what makes it last, and the check keeps you from practising mistakes.
+</Callout>

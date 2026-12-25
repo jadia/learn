@@ -1,0 +1,79 @@
+---
+title: When to review
+summary: How long to wait before you look at something again, when you know the date you need it.
+minutes: 16
+objectives:
+  - Choose a gap from the date you need the knowledge
+  - Explain why cramming feels better than it works
+  - Say when growing gaps are useful and when they aren't needed
+---
+
+You have to explain consistent hashing in a design discussion in 30 days. You can spare one more session on it. Tonight, next week, or the evening before?
+
+Tonight feels best, because everything still flows. It's also the weakest choice.
+
+## The gap depends on the date
+
+Nicholas Cepeda and colleagues had more than 1,350 people learn 32 odd facts, such as who invented snow golf. Each person reviewed once, after a gap of 0 to 105 days, and was tested 7 to 350 days after that. The study shows a clear pattern.
+
+| Tested after | Best gap tried | Gain over no gap |
+| --- | --- | --- |
+| 7 days | 1 day | 10% |
+| 35 days | 11 days | 59% |
+| 70 days | 21 days | 111% |
+| 350 days | 21 days | 77% |
+
+The further away the test, the longer the best gap. But the share shrinks. The authors put it at about 20 to 40% of the wait for a week, and 5 to 10% for a year.
+
+<Term name="Spacing effect">Study time spread over several days leaves more than the same time in one block.</Term>
+
+Two details matter in practice:
+
+- **Too long is safer than too short.** Going from no gap to the best gap helped a lot. Going past the best gap cost only a little.
+- **The gaps they tried were far apart**, such as 21 and 35 days. So "21" means "somewhere around there".
+
+## Find your gap
+
+Move the slider to the day you need it.
+
+<Playground id="when" />
+
+The same sum in Python, for your own dates:
+
+<Example file="03-plan-for-a-date.py" />
+
+It has only two real data points, the week and the year. Everything between is filled in with a smooth line. That's good enough to choose between Tuesday and next Tuesday, and no better.
+
+## Why cramming fools you
+
+In 2009 Nate Kornell had people learn words with flashcards, either in one big spaced pile or crammed in small piles. Spacing worked better for 90% of them. After studying, 72% said cramming had worked better.
+
+It's the same trap as rereading. In a crammed session you get faster by the minute, and you take that speed for learning. After a break you stumble, and take that for failure. The stumble is where the gain comes from.
+
+<Callout type="example" title="One hour on consistent hashing">
+  In one block: 60 minutes on Monday. Spread out: 30 minutes on Monday, 15 the next Monday, 15 two weeks later. It costs the same hour, and only the second still holds in a month.
+</Callout>
+
+## And if there is no date?
+
+Mostly you want to keep things, not pass a test on day 30. Then you have to repeat the review, and each time you can wait longer. That's what flashcard programs do.
+
+You'll often read that gaps **must** grow for the method to work. The evidence for that is weak. In one set of experiments, growing gaps won after ten minutes and even gaps won after two days. An analysis of many studies found almost no difference overall.
+
+So why does every program grow them? Because it saves work. If you still knew it after 13 days, asking again after 13 more is mostly a waste. Growing gaps get you years of memory for a handful of reviews.
+
+<Interview question="You have two weeks to prepare for an exam on six topics. How do you plan it?">
+
+I'd give each topic at least two sessions, some days apart, and I wouldn't finish one topic before starting the next.
+
+For a test two weeks away, a gap of two to five days fits the research. So days 1 to 6 are one new topic a day. From day 4, each day also starts with fifteen minutes of recall on the topic from three days before. That covers every topic twice by day 9.
+
+Days 10 to 13 are practice exams with the topics mixed, because the exam won't tell me which topic a question belongs to. What I miss gets another short session.
+
+The night before is for a light look at weak spots and for sleep. The plan feels worse than one day per topic, because I keep meeting things I've half forgotten. That's expected, and I'd watch the practice exam scores, not the feeling.
+
+</Interview>
+
+<Callout type="remember">
+  Wait until it's a bit hard, and wait longer the later you need it. About a week for something a month away.
+</Callout>

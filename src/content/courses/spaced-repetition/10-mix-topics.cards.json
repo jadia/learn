@@ -1,0 +1,9 @@
+[
+  { "id": "interleaving-def", "front": "What is interleaving?", "back": "Mixing types of problem in one session, so that you have to work out what each one needs." },
+  { "id": "why-mixing-works", "front": "Why do mixed problems prepare you better for an interview?", "back": "You practise choosing the method. In a chapter of one type, the title has chosen it for you." },
+  { "id": "mixing-looks-bad", "front": "What should you expect from your scores when you start mixing?", "back": "They drop during practice, and are higher on a later test." },
+  { "id": "when-not-to-mix", "front": "When is one topic at a time better than mixing?", "back": "When the type is brand new, and for plain lists such as words." },
+  { "id": "clue-sorted-boundary", "front": "A problem has sorted data, or \"if this size works, every bigger one does\". Which pattern?", "back": "Binary search. You're looking for a boundary." },
+  { "id": "clue-longest-run", "front": "A problem asks for the longest or shortest run of neighbours that meets a rule. Which pattern?", "back": "Sliding window." },
+  { "id": "clue-fewest-steps", "front": "A problem asks for the fewest steps, and every step costs the same. Which pattern?", "back": "Breadth-first search." }
+]

@@ -1,1 +1,0 @@
-[ { "id": "forgot", "question": "What happens to a card you rate **Forgot**?", "options": ["It's deleted", "It comes back this session and starts again", "It waits a week"], "answer": 1, "why": "A miss sets the gap back to the start, and you see the card again before you finish." } ]

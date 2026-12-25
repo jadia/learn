@@ -1,0 +1,132 @@
+---
+title: Schedulers that model your memory
+summary: How FSRS replaces a recipe with an estimate of how likely you are to remember each card today.
+minutes: 20
+objectives:
+  - Explain stability, difficulty and recall chance with an example
+  - Say what "aim for 90%" costs and gains
+  - Compare the ease rule and a memory model fairly
+---
+
+Two cards are due today. You last saw both 20 days ago. One you've known for a year. The other you learned last month. The ease rule treats the date alike: due is due.
+
+But you are far more likely to have lost the second. If you have time for only one card, which should it be? To answer that, a scheduler has to estimate **how likely you are to remember** each card right now.
+
+## FSRS: ask a different question
+
+The ease rule asks: how many days until the next review? A memory model asks: on which day will the chance of recalling this fall to 90%? Then it schedules the card for that day.
+
+The best known one is FSRS, short for Free Spaced Repetition Scheduler. Anki offers it next to its older method, which grew from SM-2. This lesson uses FSRS-6, the version that Anki 26.09 ships.
+
+It keeps two numbers per card and works out a third.
+
+<Term name="Stability">The number of days until your chance of recalling the card falls to 90%. Stability 11 means: in 11 days you'd still know it nine times out of ten.</Term>
+
+<Term name="Recall chance">How likely you are to know the card today. It starts at 100% after a review and falls with time. FSRS calls it retrievability.</Term>
+
+<Term name="Difficulty">How hard this card is for you, from 1 to 10. A miss pushes it up. Hard cards gain less stability from each review.</Term>
+
+<Diagram caption="The card comes back on the day its line reaches your target. After each review the line falls more slowly.">
+  <svg viewBox="0 0 360 260" role="img" aria-label="Recall chance falls from 100 percent to the 90 percent target. After each review the fall takes longer: 2 days, then 11, then 46.">
+    <path d="M46 20V190H348" fill="none" stroke="var(--border)" stroke-width="2" />
+    <path d="M46 130H348" stroke="var(--good)" stroke-width="2" stroke-dasharray="6 6" />
+    <path d="M46 40Q58 96 72 130V40Q104 100 154 130V40Q230 106 336 130" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" />
+    <g fill="var(--surface)" stroke="var(--accent)" stroke-width="3">
+      <circle cx="72" cy="130" r="6" />
+      <circle cx="154" cy="130" r="6" />
+      <circle cx="336" cy="130" r="6" />
+    </g>
+    <g font-size="15" fill="var(--muted)">
+      <text x="40" y="45" text-anchor="end">100</text>
+      <text x="40" y="135" text-anchor="end">90</text>
+      <text x="62" y="214" text-anchor="middle">2 days</text>
+      <text x="126" y="214" text-anchor="middle">11 days</text>
+      <text x="262" y="214" text-anchor="middle">46 days</text>
+    </g>
+    <text x="348" y="156" text-anchor="end" font-size="15" fill="var(--good)">your target: 90%</text>
+    <text x="46" y="246" font-size="15" fill="var(--muted)">Time, not to scale</text>
+  </svg>
+</Diagram>
+
+## One card, by the numbers
+
+A new card you rate Good starts with a stability of about 2.3 days. So it comes back after 2.
+
+You know it again. Its stability jumps to about 11. Next time, to 46, then 163. The gaps grow faster than with the ease rule, because the published settings come from many real reviews, and most cards stick better than an ease of 2.5 assumes.
+
+How much stability grows depends on three things:
+
+- **The harder the card, the less it gains.**
+- **The more stable it already is, the less it gains**, in proportion.
+- **The closer you were to forgetting, the more it gains.** This is the spacing effect, written as a formula.
+
+<Example file="06-memory-model.py" />
+
+You don't need to remember the 21 weights. They were fitted to real review histories, and Anki can refit them to yours. The shape is what matters: `recall_chance` falls with time, `gap_for` turns it around to find the day, and `review` updates the two numbers.
+
+This code gives the same gaps as the project's own Python package when same-day steps and random spread are switched off. It was compared over 2,655 reviews.
+
+**What it costs:** one rating is still O(1), with two numbers per card. Fitting the weights is the heavy part. It runs over your whole history, now and then, not while you review.
+
+## The dial that matters
+
+You choose one thing: how much you want to recall. The script prints the gaps for three targets, with every answer Good:
+
+```text
+aim for 80% recall: gaps [8, 75, 521, 2762, 11761]
+aim for 90% recall: gaps [2, 11, 46, 163, 497]
+aim for 95% recall: gaps [1, 3, 8, 19, 43]
+```
+
+Going from 90% to 95% sounds small. It halves your misses, and it cuts the gaps to a fraction. Anki's manual warns that the work rises steeply above 90% and advises staying below 97%.
+
+Compare the two schedulers on the same answers. Move the target, and tap a review to turn it into a miss.
+
+<Playground id="two-schedules" />
+
+After a miss the two behave quite alike. When all goes well, the model asks less often.
+
+## Is it better?
+
+On nearly 10,000 Anki collections, FSRS-6 predicted recall better than Anki's older method for 99.6% of users. That's impressive, with three catches:
+
+1. The older method was never meant to predict a chance. One had to be worked out from its gaps, so the race wasn't level. The author of the comparison says so himself.
+2. Better prediction isn't the same as better exam results. It means fewer reviews for the same recall.
+3. With 50 cards, you won't notice any of it.
+
+| | Ease rule | Memory model |
+| --- | --- | --- |
+| You can explain it | In a minute | In twenty |
+| Reviews needed | More | Fewer |
+| Late reviews | Ignored | Counted |
+| Needs history | No | To fit to you |
+
+## What's coming: FSRS-7
+
+As of December 2026 there's a newer version, and Anki's release notes don't mention it yet. FSRS-7 gives each card two memory traces instead of one, a fast and a slow one, and uses 34 weights. It can also predict recall within the same day, which FSRS-6 does poorly.
+
+On the project's own benchmark it predicts a little better than FSRS-6 when same-day reviews are left out, and clearly better when they count. The idea stays the same: estimate the chance, and schedule for the day it reaches your target.
+
+## If an interviewer digs deeper
+
+- **Why not wait until recall is at 50%?** Gaps would be very long, but you'd miss half of the cards, and each miss costs a new start.
+- **How do you know that the model is right?** Compare its predicted chance with what happened, on reviews it wasn't fitted on.
+- **What about a new user with no history?** Use the published weights, and fit once there are enough ratings.
+
+<Interview question="We have an ease-based scheduler in production. How would you move to a model-based one without upsetting users?">
+
+First I'd check that we have the raw ratings, because the model needs history to start from. If we only stored the latest state, I'd begin logging ratings now and wait.
+
+Then I'd run the model in shadow. For every review we predict the chance of recall before the answer comes in, and record both. After a few weeks I can check calibration: when it says 90%, are people right about 90% of the time? That's a test on our users and not on someone else's data.
+
+For the switch, I'd replay each user's log to get the starting state, and keep due dates that already exist. Only the next rating uses the new rule. So nobody wakes up to 400 due cards.
+
+I'd roll out to a small share, compare reviews per day and recall at the due date, and keep the old state so that we can go back. The rule sits behind one function with a version number, stored with each card.
+
+The trade-off I'd state: fewer reviews, in exchange for a system that's harder to explain when a user asks why a card came back.
+
+</Interview>
+
+<Callout type="remember">
+  Stability is how many days until recall falls to 90%. A model schedules the card for that day. Aim for about 90%, since every point above it costs a lot more reviews.
+</Callout>

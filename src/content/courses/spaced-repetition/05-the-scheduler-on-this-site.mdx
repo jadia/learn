@@ -1,0 +1,102 @@
+---
+title: How this site picks your cards
+summary: What Forgot, Hard, Good and Easy do to a card on the Review page, rule by rule.
+minutes: 18
+objectives:
+  - Predict the next gap after each of the four ratings
+  - Rate your own cards honestly and know why it matters
+  - Name three choices in this scheduler that you could argue about
+---
+
+You've finished a lesson, and the Review page shows a card with four buttons. Under each is a time: this session, 1 day, 2 days, 5 days. Where do they come from?
+
+This lesson opens the box. The whole scheduler is about 60 lines, and you'll have a copy in Python that behaves the same.
+
+## Four numbers
+
+For each card, your browser keeps this:
+
+| Name | Meaning |
+| --- | --- |
+| Gap | Days until it comes back |
+| Ease | How fast the gap grows |
+| Streak | Good answers in a row |
+| Lapses | Times you lost it after knowing it |
+
+Plus the date it's due. Nothing leaves your browser.
+
+## What each rating does
+
+| Rating | Streak is 0 | Later |
+| --- | --- | --- |
+| Forgot | This session | This session, starts again |
+| Hard | 1 day | Gap × 1.2 |
+| Good | 2 days | Gap × ease |
+| Easy | 5 days | Gap × ease × 1.3 |
+
+The ease moves too, but only on a card you already knew:
+
+- **Forgot** takes off 0.20.
+- **Hard** takes off 0.15.
+- **Good** leaves it alone.
+- **Easy** adds 0.15.
+
+It never goes below 1.3. A gap never goes above 365 days.
+
+Press the buttons and watch the numbers. Try Good four times, then Forgot, then Good twice.
+
+<Playground id="ratings" />
+
+Did you see what a miss costs? A card with a gap of 33 days goes back to "this session", then 2 days, then 5. The ease stays lower, so it climbs more slowly than the first time.
+
+## The same rules in Python
+
+<Example file="05-site-scheduler.py" />
+
+Three lines deserve a second look.
+
+1. **`max(card.gap + 1, ...)`** makes sure that every gap grows by at least a day. Without it, a card with a gap of 2 marked Hard would stay at 2 forever, because 2 × 1.2 rounds to 2.
+2. **`hard`, `good` and `easy` build on each other**, so that Easy is always later than Good, and Good later than Hard.
+3. **`if knew`**: missing a card you never knew doesn't count against it. New things are allowed to be new.
+
+This copy was compared with the site's own code on 5,600 ratings, and every gap was the same. It covers cards that you rate on the day they are due. The site has one rule for the other days: if you practise a card early, only a miss counts. Otherwise you could push a card a year away by rating it six times in one evening.
+
+## Rate honestly
+
+The scheduler believes you. That makes the rating the weakest part of the system.
+
+- **Forgot** if you didn't have it, even if it was "on the tip of your tongue". Also when you had only half.
+- **Hard** if you got it right but had to dig.
+- **Good** for a normal right answer. This should be most of them.
+- **Easy** only if it came at once and you're bored of it.
+
+<Callout type="warning" title="Don't press Hard when you mean Forgot">
+  Hard makes the gap **longer**. A card you forgot and marked Hard goes further away, and comes back when even less is left.
+</Callout>
+
+## Choices you could argue about
+
+Every scheduler makes choices. These are this site's:
+
+- **The first gap after Good is 2 days.** SM-2 used 1 and then 6. Two days lets you forget a little, without losing much.
+- **A miss starts the card over.** Hard on you if you slipped once on a card you've known for a year. Some programs keep part of the old gap.
+- **Late reviews earn no bonus.** If you recall a card after 20 days that was due after 5, you clearly know it better than planned. This site ignores that. Anki takes it into account.
+- **Nothing is spread out.** Ten cards learned together come back together, until your ratings pull them apart.
+
+Each is a trade between simple code and fewer reviews. Being able to say that is worth more than knowing the constants.
+
+<Interview question="A user rates cards while offline in two time zones on the same day. What can go wrong with due dates, and what would you store?">
+
+The risk is in the word "day". If I store the due time as an exact moment, a card rated at 11 at night in one zone can become due in the middle of the next afternoon, or a day early after a flight.
+
+People think in days, so I'd store the due date as a plain calendar date, like 2027-01-10, in the user's local time. A card is due when its date is today or earlier on the device in front of the user. If they fly west, a card may wait a few hours longer. Nobody minds that.
+
+For the history, I'd store the exact moment in UTC, along with the local date. The moment puts ratings from two devices in the right order. The local date tells me what the user saw.
+
+The failure I'd test for is the double count: one evening's review saved under two dates because one device had already passed midnight. Every rating gets its own id, so sending it twice does no harm.
+
+</Interview>
+
+<Callout type="remember">
+  Good multiplies the gap by the ease. Forgot sends the card back to the start and slows it down. The dates are only as good as your ratings.
+</Callout>

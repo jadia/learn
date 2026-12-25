@@ -1,0 +1,9 @@
+[
+  { "id": "why-gaps-grow", "front": "Why can the gap between reviews grow?", "back": "After each good recall the memory fades more slowly." },
+  { "id": "ease-meaning", "front": "In spaced repetition, what is a card's `ease`?", "back": "The number the gap is multiplied by after a good answer." },
+  { "id": "leitner-rule", "front": "What are the two moves in the Leitner system?", "back": "Know it: one box on, reviewed less often. Miss it: back to box 1." },
+  { "id": "first-year-cost", "front": "Roughly how many reviews does a card cost in its first year if you always know it?", "back": "About 6, with a first gap of 2 days and an ease of 2.5." },
+  { "id": "round-half", "front": "Why can the same scheduling formula give different days in Python and JavaScript?", "back": "`round(12.5)` is 12 in Python, which sends halves to the even number. `Math.round(12.5)` is 13." },
+  { "id": "pure-scheduler", "front": "Why write a scheduler as a pure function of state and grade?", "back": "It needs no clock or database, so it's easy to test, and you can replay old ratings through a new rule." },
+  { "id": "sm2-original-gaps", "front": "In SM-2 as published, what are the first two gaps, and what comes after?", "back": "1 day, then 6 days. After that, the last gap times the ease." }
+]

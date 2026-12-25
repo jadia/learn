@@ -1,0 +1,8 @@
+[
+  { "id": "one-answer", "front": "Why should a flashcard have only one answer?", "back": "You can rate it honestly, and each piece gets its own gap." },
+  { "id": "no-yes-no", "front": "What's wrong with a yes or no flashcard?", "back": "You can guess it, so a right answer proves nothing." },
+  { "id": "engineer-card-kinds", "front": "Which kind of card tests whether you'd use a tool wisely, not just know it?", "back": "\"When not\": when does this make things worse?" },
+  { "id": "leech-first-question", "front": "You keep missing one card. What do you ask first?", "back": "Do I understand it? If not, go back to the lesson before rewriting the card." },
+  { "id": "interference-fix", "front": "You keep mixing up two similar cards. What do you add?", "back": "A card that asks for the difference, with both names in it." },
+  { "id": "not-on-a-card", "front": "Name something that doesn't belong on a flashcard.", "back": "What you don't understand yet, what you can look up and rarely need, or a whole algorithm." }
+]

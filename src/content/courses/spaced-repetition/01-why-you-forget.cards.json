@@ -1,5 +1,7 @@
 [
-  { "id": "forgetting-curve", "front": "What does the forgetting curve show?", "back": "Recall drops fast at first, then levels off, unless you review." },
-  { "id": "recall-vs-reread", "front": "Why does recalling beat reading again?", "back": "Pulling an answer out of memory strengthens it. Reading again only makes it look familiar." },
-  { "id": "ease-meaning", "front": "In spaced repetition, what is a card's `ease`?", "back": "The number the gap is multiplied by after a good answer." }
+  { "id": "forgetting-curve", "front": "What does the forgetting curve show?", "back": "What is left of a memory drops fast at first, then levels off, unless you review." },
+  { "id": "ebbinghaus-measure", "front": "What did Ebbinghaus actually measure with his lists of syllables?", "back": "Savings: how much less time it took to learn the same list again." },
+  { "id": "retrieval-vs-storage", "front": "What is the difference between retrieval strength and storage strength?", "back": "Retrieval is how easily it comes to mind now. Storage is how firmly it is built in." },
+  { "id": "why-some-forgetting-helps", "front": "Why is a little forgetting before a review useful?", "back": "Recalling something that has become a bit hard strengthens it more than recalling it while it's fresh." },
+  { "id": "curve-myth", "front": "Why is \"people forget 70% in a day\" a poor claim?", "back": "It comes from one man learning meaningless syllables, and he measured relearning time, not recall." }
 ]

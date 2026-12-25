@@ -1,0 +1,8 @@
+[
+  { "id": "seconds-in-day", "front": "How many seconds are in a day, for an estimate in your head?", "back": "About 100,000. Exactly, it's 86,400." },
+  { "id": "million-a-day", "front": "One million requests a day is about how many a second?", "back": "About 12." },
+  { "id": "blank-page-method", "front": "How do you practise a system design you've studied?", "back": "Close everything, draw it on a blank page, then mark in red what you missed. Repeat after some days." },
+  { "id": "design-card-kinds", "front": "Which kinds of design cards carry over to other designs?", "back": "Reasons, failures and trade-offs. Not the list of boxes." },
+  { "id": "queue-reason", "front": "Why put a queue between placing an order and sending the email?", "back": "A slow or failing email service no longer slows down or breaks the order. The messages wait." },
+  { "id": "bend-the-design", "front": "You can recite a design. How do you keep learning from it?", "back": "Change one condition, such as ten times the users, and say what changes and what stays." }
+]

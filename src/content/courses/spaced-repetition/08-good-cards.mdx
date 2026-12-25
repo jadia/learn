@@ -1,0 +1,100 @@
+---
+title: Cards worth keeping
+summary: How to write a flashcard you can answer in five seconds, and spot the ones that will waste your time.
+minutes: 18
+objectives:
+  - Split a crowded card into cards with one answer each
+  - Fix a card that you keep forgetting
+  - Decide what doesn't belong on a card at all
+---
+
+Here is a card people really write:
+
+> **Explain consistent hashing**
+
+The back holds six lines. You recall four of the six. Is that Good or Forgot? You press Good, and the two you missed are gone for a month. Next time you recall a different four.
+
+The schedule can't rescue this card. The question is broken.
+
+## One card, one answer
+
+The best known advice comes from Piotr Wozniak, who also wrote SM-2. It's experience from decades of flashcards and not a controlled study, but it fits what we know about recall: you strengthen what you pull out, so each card should pull out one thing.
+
+<Term name="Minimum information principle">Make each card as small as it can be. One question, one short answer. Small cards are easy to rate and can be scheduled one by one.</Term>
+
+The crowded card becomes four:
+
+| Front | Back |
+| --- | --- |
+| Where does a key live on a hash ring? | On the first server clockwise |
+| Which keys move when a server joins the ring? | Those between it and the server before |
+| Why give a server many points on the ring? | To even out the load |
+| When isn't a hash ring worth it? | When servers rarely change |
+
+Four cards sounds like four times the work. It's often less, because the three you know drift off to long gaps, and only the hard one keeps coming back.
+
+## Five faults and their fixes
+
+1. **Several answers.** Split it. If you need a list, ask for one item at a time: "What comes after the *prepare* step in two-phase commit?"
+2. **Yes or no.** You can guess it. Ask why, when, or what goes wrong.
+3. **"It" and "this".** In three weeks there's no lesson around the card. Name the thing.
+4. **Too open.** "Explain", "describe". Ask a question that has one right answer.
+5. **A twin.** Two cards so alike that you mix them up. Put the difference into the question, or ask for the difference itself.
+
+Type one of your own and see. The buttons load a weak card and a better one.
+
+<Playground id="card-check" />
+
+The same checks for a whole file, plus a search for twins:
+
+<Example file="08-check-your-cards.py" />
+
+These are rules of thumb. A card can pass them all and still be useless, for example when it asks something you'll never need.
+
+## Cards for engineers
+
+Facts are the easy part. These four kinds hold understanding:
+
+- **Why:** "Why does a write-ahead log come before the data page?"
+- **When not:** "When does adding an index make things worse?"
+- **What breaks:** "What happens to a cache when a thousand keys expire in the same second?"
+- **The clue:** "A problem asks for the *longest run* that meets a rule. Which pattern?"
+
+<Callout type="example" title="From a page to three cards">
+  Take one page and ask: what would I want to know at a whiteboard in three months? Usually it's two or three things. Write those and let the rest go. You can always look it up.
+</Callout>
+
+What to leave off:
+
+- What you can look up in ten seconds and use twice a year, such as flags of a command.
+- What you don't understand yet. Wozniak's first rule is not to learn what you don't understand.
+- A whole algorithm. You'd learn to recite it. Solve the problem again instead, as [Coding problems](../coding-problems/) shows.
+
+## Fix a leech in two minutes
+
+You've missed the same card five times. Ask in this order:
+
+1. **Do I understand it?** If not, go back to the lesson.
+2. **Do I confuse it with another card?** Put both names in the question.
+3. **Is it two cards?** Split it.
+4. **Do I need it?** If not, delete it.
+
+The cards on this site are written for you, and that has a price: they fit the lesson, not your work. Add your own for the things you meet on the job. The [last lesson](../build-your-scheduler/) gives you a tool for them.
+
+<Interview question="How would you design automatic checks for the quality of cards that users write?">
+
+I'd start with what the review data already tells us, since it's more honest than any rule about wording. A card with many lapses, or one that takes most people twenty seconds, is a bad card whatever it says. For shared decks, a card that 40% of people keep missing is a stronger signal than one person's trouble.
+
+On top of that I'd add cheap checks while typing: a long answer, a yes or no question, a front that says "it" with nothing to refer to, and a near-copy of an existing card. Each is a hint with a suggestion, and never blocks saving. Rules like these are often wrong.
+
+For near-copies I'd compare embeddings within the user's own deck, because two similar cards get mixed up even when the words differ.
+
+I'd measure whether it works by lapses per card in the month after a hint was accepted, against hints that were ignored. People who accept hints may be more careful anyway, so to be sure I'd hide the hints from a random share.
+
+The trade-off is annoyance. One hint per card at most, and I'd drop any check that people ignore nine times out of ten.
+
+</Interview>
+
+<Callout type="remember">
+  One question, one answer, five seconds. If you keep missing a card, change the card.
+</Callout>

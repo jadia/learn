@@ -1,0 +1,123 @@
+---
+title: Coding problems that stick
+summary: A routine for one problem, from the first attempt to solving it again two weeks later.
+minutes: 20
+objectives:
+  - Run one problem as attempt, study, rebuild and return
+  - Decide when a problem comes back from how far you got
+  - Write the one card that a problem deserves
+---
+
+You solved 120 problems in spring. In autumn you open number 14, and it could be new. You remember that you solved it, and nothing else.
+
+The hours weren't wasted, but they went into meeting problems, not into keeping them. A smaller number, solved again at the right time, gets you further.
+
+## What you want to keep
+
+Not the code. You want three things:
+
+1. **The clue:** what in the wording points to the method.
+2. **The idea:** one or two sentences you could say out loud.
+3. **The trap:** the detail you got wrong.
+
+If you have those, you can write the code again. That's a skill, and it needs solving, not cards. An analysis of 67 papers on testing found that the benefit carries over well to some new tasks, and poorly to problem solving learned from worked examples. So cards help you **choose** the method. Only solving trains you to **carry it out**.
+
+## One problem, four steps
+
+<Diagram caption="The third step is the one most people skip.">
+  <svg viewBox="0 0 360 330" role="img" aria-label="Four steps from top to bottom: attempt for 25 to 45 minutes, study the solution, rebuild it from an empty file, come back after days. A line leads from the last step back to the first.">
+    <defs>
+      <marker id="cp-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)" /></marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--accent)" stroke-width="2">
+      <rect x="12" y="10" width="290" height="58" rx="8" />
+      <rect x="12" y="92" width="290" height="58" rx="8" />
+      <rect x="12" y="174" width="290" height="58" rx="8" stroke-width="4" />
+      <rect x="12" y="256" width="290" height="58" rx="8" />
+    </g>
+    <g font-size="16" font-weight="600" fill="currentColor">
+      <text x="26" y="35">1. Attempt</text>
+      <text x="26" y="117">2. Study</text>
+      <text x="26" y="199">3. Rebuild</text>
+      <text x="26" y="281">4. Come back</text>
+    </g>
+    <g font-size="14" fill="var(--muted)">
+      <text x="26" y="56">Say your plan out loud, then code</text>
+      <text x="26" y="138">Only if stuck. Find the first gap</text>
+      <text x="26" y="220">Empty file, solution closed</text>
+      <text x="26" y="302">On the day your result gives you</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2.500" fill="none">
+      <path d="M156 69V89" marker-end="url(#cp-a)" />
+      <path d="M156 151V171" marker-end="url(#cp-a)" />
+      <path d="M156 233V253" marker-end="url(#cp-a)" />
+      <path d="M303 285H336V39H306" marker-end="url(#cp-a)" />
+    </g>
+  </svg>
+</Diagram>
+
+**Attempt.** Give it 25 to 45 minutes. Say the simplest solution first, with its cost, before you look for a better one. If you have no idea after 15 minutes and the type is new to you, go to step 2 now. [Understand it first](../understand-first/) explains why.
+
+**Study.** Don't read the solution from top to bottom. Read until you find the first idea you were missing, stop, and go on by yourself.
+
+**Rebuild.** Close the solution and write it in an empty file. This turns reading into recall. If you can't, you haven't understood it yet, and it's good to know that today.
+
+**Come back.** Solve it again from nothing, on another day.
+
+<Callout type="idea" title="It takes as long as it takes">
+  A hard problem with all four steps can fill two hours. That's a normal session, not a slow one. One problem done this way beats four that you half read.
+</Callout>
+
+## How far did you get?
+
+Your result decides when it comes back. Think of the last problem you did.
+
+<Playground id="attempt" />
+
+This log does the counting for you. It uses the scheduler from [lesson 5](../the-scheduler-on-this-site/), so a problem you keep solving drifts away, and one you had to read is back tomorrow.
+
+<Example file="11-problem-log.py" />
+
+```text
+$ python3 11-problem-log.py done "Two Sum" solved
+Two Sum: solve it again on Sun 27 Dec
+```
+
+A problem takes a hundred times as long as a card, so keep the list short. Drop a problem for good once you've solved it cleanly three times.
+
+## The card
+
+One problem gives one or two cards. Compare:
+
+| Weak | Better |
+| --- | --- |
+| How do you solve "Koko eating bananas"? | "What's the smallest speed that finishes in time?" Which pattern, and why? |
+| Write the code for a sliding window | When does the left edge of a sliding window move? |
+
+The better ones use words that will turn up in **other** problems. The name of the problem never will.
+
+## When you know the solution by heart
+
+Sometimes you recognise the problem and type the answer without thinking. Then it has stopped teaching you. Change something:
+
+- Return the positions, not the length.
+- The input no longer fits in memory.
+- Solve a different problem of the same type, with other words.
+
+<Interview question="Walk me through how you approach a problem you haven't seen before.">
+
+First I say it back in my own words and ask about the limits: how big the input is, whether it's sorted, whether there are duplicates, and what to return when there's no answer.
+
+Then I give the simplest solution that works, and its cost. For "longest run of requests from at most two users", that's checking every start and end, which is quadratic. It gives us something correct to improve.
+
+Next I look for clues. A run of neighbours with a rule, and a rule that stays broken when I make the run longer, points to a sliding window. I say why I think so, since if I'm wrong, that's the moment to hear it.
+
+Before coding I walk through a small example by hand. While coding I keep the names plain. Then I test an empty input, one element, and a case where the window has to shrink several times.
+
+Last I state the cost: each request enters and leaves the window once, so it's linear in time, and memory stays at two or three counters.
+
+</Interview>
+
+<Callout type="remember">
+  Rebuild it from an empty file, then solve it again on another day. Put the clue on a card, never the code.
+</Callout>

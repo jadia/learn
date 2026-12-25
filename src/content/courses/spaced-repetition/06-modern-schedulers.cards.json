@@ -1,0 +1,8 @@
+[
+  { "id": "stability-def", "front": "What is a card's stability in FSRS?", "back": "The number of days until your chance of recalling it falls to 90%." },
+  { "id": "model-question", "front": "Which question does a memory-model scheduler ask that the ease rule doesn't?", "back": "On which day will the chance of recalling this card fall to my target?" },
+  { "id": "stability-growth", "front": "When does a review raise stability the most?", "back": "When you recall the card although you were close to forgetting it." },
+  { "id": "retention-cost", "front": "What does raising the recall target from 90% to 95% cost?", "back": "Far more reviews. The gaps shrink to a fraction, in return for half as many misses." },
+  { "id": "shadow-mode", "front": "How do you test a new prediction model on real users without risk?", "back": "Run it in shadow: record its prediction next to the real result, and act on it only once it holds up." },
+  { "id": "calibration-check", "front": "What does it mean that a recall model is well calibrated?", "back": "When it says 90%, people are right about 90% of the time." }
+]

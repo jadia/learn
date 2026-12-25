@@ -1,0 +1,8 @@
+[
+  { "id": "four-numbers", "front": "Which four numbers does this site's scheduler keep for a card, besides the due date?", "back": "Gap, ease, streak and lapses." },
+  { "id": "good-vs-easy", "front": "How do Good and Easy differ in this site's scheduler once a card has a streak?", "back": "Good: gap × ease. Easy: that × 1.3, and the ease goes up by 0.15." },
+  { "id": "hard-is-success", "front": "Why shouldn't you press Hard on a card you forgot?", "back": "Hard counts as a success and makes the gap longer." },
+  { "id": "early-review-rule", "front": "Why should a review before the due date not stretch the gap?", "back": "You had little time to forget, so a right answer proves little. Only a miss is news." },
+  { "id": "due-as-date", "front": "Why store a card's due date as a calendar date and not as an exact moment?", "back": "People review by day. A moment can make a card due mid-afternoon, or a day early after a flight." },
+  { "id": "late-review-info", "front": "You recall a card long after it was due. What does that tell a scheduler?", "back": "The memory was firmer than expected. Anki takes it into account, a simple ease rule ignores it." }
+]

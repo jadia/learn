@@ -1,0 +1,110 @@
+---
+title: Understand it first
+summary: What to do with something too new to recall, from studying a worked example to writing it yourself.
+minutes: 18
+objectives:
+  - Learn a new technique from a worked example, then fade it
+  - Use questions that make you explain and not just nod
+  - Notice when examples stop helping
+---
+
+You open a hard problem you've never seen the pattern of. After 40 minutes you have nothing. "Struggle is good for you", you tell yourself, and go on for another hour.
+
+Testing yourself strengthens what's there. Here, nothing is there yet. You need a different first step.
+
+## Study a solution first
+
+A beginner's head is full just from following the parts. Solving a problem with no idea of the method uses up all the room, and little is left for learning.
+
+<Term name="Worked example">A complete solution with every step shown, studied before you try such a problem yourself.</Term>
+
+An analysis of 55 studies in mathematics found that students who studied worked examples did clearly better than those who only solved problems.
+
+The catch comes later. The more you know, the less examples help. In the end they hold you back, and solving problems works better.
+
+<Term name="Expertise reversal">Help that speeds up a beginner stops working, or gets in the way, once you know the subject.</Term>
+
+So the question isn't "example or problem?" but "how much help do I need **today**?" The answer should go down every time.
+
+## Fade the example: binary search
+
+Here is binary search for the first number that is at least the target. It's short, and people get it wrong for years.
+
+Read all of it once with nothing hidden. Then hide two lines, say what belongs there, and tap to check. Work your way up to seven.
+
+<Playground id="fade" />
+
+The order in which lines disappear isn't random. The two lines that move `low` and `high` go first, since that's where the bugs live. Why is it `mid + 1` in one and `mid` in the other? If you can say that, you know the algorithm. It halves what's left at each step, so a million numbers take 20 steps: O(log n) time, and no extra memory.
+
+Fade your own solutions with this:
+
+<Example file="09-fade-a-solution.py" />
+
+Save a solution today and run it with 2 lines hidden. Tomorrow use 4. When all are hidden, you're writing from memory.
+
+## Explain it to yourself
+
+Two people read the same example. One nods. The other stops at each step and asks why. The second learns more.
+
+An analysis of 69 comparisons found a solid benefit when people were asked to explain things to themselves. Questions about ideas and reasons worked best. "How well am I understanding this?" did very little.
+
+Good questions while you read:
+
+- Why this step, and not the obvious other one?
+- What would break without it?
+- When would I not do this?
+
+<Callout type="warning" title="The evidence isn't tidy">
+  In the analysis of worked examples, adding prompts to explain made the examples work **less** well. Explaining may be too much while you're still busy following. So follow first, explain second.
+</Callout>
+
+## The five-minute test
+
+You think you know how consistent hashing works. Try explaining it, step by step, to someone who will ask questions. Most people find holes within a minute.
+
+Leonid Rozenblit and Frank Keil showed this with zips, locks and toilets. People rated how well they understood them, then wrote out how they work, then rated again. The second rating dropped sharply.
+
+Use that on purpose. After a lesson, write six lines that a colleague could follow. Every place where you write "basically" or "somehow" is a hole.
+
+<Diagram caption="Give yourself less help each time. Go up one step when you get stuck.">
+  <svg viewBox="0 0 360 268" role="img" aria-label="Five steps from much help to no help: read a full example, explain each step, fill in missing lines, solve with a hint, solve alone.">
+    <g fill="var(--surface)" stroke="var(--accent)" stroke-width="2">
+      <rect x="10" y="10" width="220" height="38" rx="6" />
+      <rect x="35" y="62" width="220" height="38" rx="6" />
+      <rect x="60" y="114" width="220" height="38" rx="6" />
+      <rect x="85" y="166" width="220" height="38" rx="6" />
+      <rect x="110" y="218" width="220" height="38" rx="6" />
+    </g>
+    <g font-size="15" fill="currentColor">
+      <text x="22" y="34">1. Read a full example</text>
+      <text x="47" y="86">2. Explain every step</text>
+      <text x="72" y="138">3. Fill in missing lines</text>
+      <text x="97" y="190">4. Solve it with a hint</text>
+      <text x="122" y="242">5. Solve it alone</text>
+    </g>
+    <text x="350" y="34" text-anchor="end" font-size="15" fill="var(--muted)">much help</text>
+    <text x="10" y="242" font-size="15" fill="var(--muted)">no help</text>
+  </svg>
+</Diagram>
+
+## Drawing or recalling?
+
+Many people make a diagram or a mind map with the text open in front of them. In one study, students who instead read, put the text away and recalled it did better later, even on questions that needed reasoning, and even when the final test was to draw a map.
+
+So draw. But close the page first.
+
+<Interview question="How would you bring a new engineer up to speed on a complicated part of our code?">
+
+I'd begin with complete examples, not tasks. I'd pick two or three past changes of the kind they'll make, and walk through one from ticket to deploy, saying why each step is there.
+
+Next, they do a similar change with parts already in place: the test is written, the file is named, and two decisions are left to them. After that they get a small task with a hint, and then one alone. The help goes down as fast as they can take it.
+
+At each stage I'd ask them to explain it back, for example why we write to the outbox table and not straight to the queue. It shows me what's missing much sooner than "any questions?" does.
+
+What I'd avoid is both ends. A big ticket on day one mostly teaches someone to feel lost. Three weeks of reading documents gives familiarity with no practice. And with an experienced engineer I'd skip most of the examples, since for them the extra explanation is in the way.
+
+</Interview>
+
+<Callout type="remember">
+  New to you: study a full example. Then take help away a little at a time, until you do it alone.
+</Callout>

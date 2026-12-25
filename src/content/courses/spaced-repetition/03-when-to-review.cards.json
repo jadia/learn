@@ -1,0 +1,7 @@
+[
+  { "id": "spacing-effect", "front": "What is the spacing effect?", "back": "The same study time leaves more when it's spread over several days than in one block." },
+  { "id": "gap-rule", "front": "How does the best gap change with how far away you need the knowledge?", "back": "Later need, longer gap. But as a share of the wait it shrinks: 20 to 40% for a week, 5 to 10% for a year." },
+  { "id": "gap-doubt", "front": "Unsure between a shorter and a longer gap: which one, and why?", "back": "The longer one. Results rise steeply up to the best gap and fall slowly after it." },
+  { "id": "cramming-feels-good", "front": "Why does cramming feel like it works?", "back": "You get faster within the session. That speed is about now, not about next week." },
+  { "id": "growing-vs-even", "front": "Do growing gaps give better memory than even gaps?", "back": "Hardly any difference in studies. They are used because they save reviews." }
+]

@@ -1,0 +1,85 @@
+---
+title: How many cards you can afford
+summary: Why a few new cards a day grow into a pile of reviews, and how to pick a number you can keep up.
+minutes: 16
+objectives:
+  - Estimate your daily reviews from your new cards per day
+  - Recognise the warning signs of too many cards
+  - Clear a backlog without giving up
+---
+
+You find a deck with 600 system design cards and decide on 30 new ones a day. The first week is fun. In week five, more than 100 reviews wait every evening, on top of the new cards. You skip two days. On Thursday it's over 300, and you never open it again.
+
+This is the most common way that people stop. It can be predicted on day one.
+
+## Every new card is a promise
+
+A new card isn't one card. You promise to look at it again after 2, 5, 13, 33 and 83 days. When you add 10 a day, the promises from all earlier days pile up on today.
+
+<Term name="Review load">The number of cards that come back on an average day. It depends on how many new cards you add a day, and on how often you forget.</Term>
+
+Anki's manual gives a rule of thumb: with 20 new cards a day, expect roughly **200 reviews a day**. That's ten times as many.
+
+This script plays out a year with this site's own scheduler, which it loads from the script of [lesson 5](../the-scheduler-on-this-site/).
+
+<Example file="07-review-load.py" />
+
+With 20 new cards a day and 10% forgotten, it gives:
+
+```text
+  day  30: about 76 reviews a day
+  day  90: about 106 reviews a day
+  day 180: about 149 reviews a day
+  day 365: about 184 reviews a day
+```
+
+It climbs for the whole year. That's why the first month feels easy.
+
+## Find your number
+
+Set the new cards, then ask yourself whether you'd do that many minutes on a bad day in month six.
+
+<Playground id="load" />
+
+Now move **Share you forget** from 10% to 25% and leave the rest. After a year, the load is almost three times as high. Better cards save more time than a better scheduler.
+
+<Callout type="idea" title="Work backwards">
+
+Start from the time you have, not from the size of the deck. Ten minutes a day at 12 seconds a card is 50 cards. At ten reviews per new card, that's **about 4 or 5 new cards a day**. That sounds small, and it's over 1,500 cards a year.
+
+</Callout>
+
+## When hard cards take over
+
+There's a slower problem. Each miss lowers a card's ease, and a low ease means more reviews. A handful of bad cards can eat half your time.
+
+<Term name="Leech">A card you keep forgetting. Anki sets a card aside after 8 lapses by default, because repeating it once more rarely helps.</Term>
+
+A leech is a message about the card, not about you. Rewrite it, split it, or delete it. The [next lesson](../good-cards/) shows how.
+
+## Coming back after a break
+
+You were away for two weeks, and 180 cards are due. Don't do them all tonight.
+
+1. **Stop adding new cards** until the pile is gone.
+2. **Do a fixed amount a day**, such as 40. The pile shrinks as long as you do more than comes in.
+3. **Rate honestly.** Many will be Forgot. That's the system finding out what's left.
+4. **Delete without guilt.** If you'd no longer pick a card today, drop it.
+
+The late cards you still know are a bonus. You waited longer than planned, and they held.
+
+<Interview question="Our flashcard app loses many users in week five. What would you look at, and what would you change?">
+
+Week five fits the maths of review load. New cards are added at a steady rate, but their reviews keep piling up, so the daily work is still climbing long after the excitement has gone.
+
+I'd check that before building anything. I'd group users by new cards per day in week one and look at two curves: reviews due per day, and the share still active. If people who start with 30 a day leave more often than people who start with 8, and the drop follows the first day with a large backlog, the cause is load.
+
+Then I'd change three things. The default number of new cards goes down, and the setting shows what it means in minutes a day after a month. If someone comes back to a big pile, the app shows today's 40 and not "312 overdue". And new cards pause by themselves while there's a backlog.
+
+I'd test it with an experiment and measure how many are active in week ten. The risk is that heavy users feel held back, so the limit stays a default they can change.
+
+</Interview>
+
+<Callout type="remember">
+  Expect up to ten reviews a day for each new card a day. Pick the number you can do on a bad day in month six.
+</Callout>

@@ -1,0 +1,8 @@
+[
+  { "id": "worked-example-when", "front": "When should you study a full solution before trying a problem?", "back": "When the method is new to you and you have nothing to recall yet." },
+  { "id": "expertise-reversal", "front": "What is the expertise reversal effect?", "back": "Help that speeds up beginners stops helping, or gets in the way, once you know the subject." },
+  { "id": "fading", "front": "What does it mean to fade a worked example?", "back": "Hide more of its steps each time, until you write the whole thing yourself." },
+  { "id": "high-equals-mid", "front": "Finding the first number that is at least the target: why `high = mid` but `low = mid + 1`?", "back": "`mid` may be the answer when it's big enough, so keep it. When it's too small, it's ruled out." },
+  { "id": "good-self-question", "front": "Which kind of question to yourself helps most while reading?", "back": "Why this step, and what would break without it?" },
+  { "id": "explaining-reveals", "front": "What happens to your confidence when you write out step by step how something works?", "back": "It usually drops, because you find holes. That's the point of doing it." }
+]

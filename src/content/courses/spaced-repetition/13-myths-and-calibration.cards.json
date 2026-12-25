@@ -1,0 +1,8 @@
+[
+  { "id": "calibration-def", "front": "What does it mean to be well calibrated?", "back": "Your confidence fits your results. When you say 90%, you're right about nine times out of ten." },
+  { "id": "learning-styles-verdict", "front": "What does research say about matching teaching to learning styles?", "back": "People have preferences, but matching them hasn't been shown to improve learning." },
+  { "id": "cone-myth", "front": "What's wrong with \"we remember 10% of what we read and 90% of what we do\"?", "back": "No study behind the numbers has ever been found." },
+  { "id": "sure-wrong-priority", "front": "Why study the answers you were sure about and got wrong first?", "back": "You'd never have checked them by yourself." },
+  { "id": "brier-def", "front": "What is a Brier score, and what do you get by always saying 50%?", "back": "The average squared distance between confidence and result. 0 is perfect, always saying 50% gives 0.25." },
+  { "id": "useful-difficulty", "front": "How do you tell a useful difficulty from plain friction?", "back": "It makes you recall or decide something, and you manage it at least about half of the time." }
+]

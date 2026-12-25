@@ -1,78 +1,107 @@
 ---
 title: Why you forget
-summary: Most of a new lesson is gone within a day unless you do one small thing about it.
-minutes: 5
+summary: What happens to a lesson in the days after you read it, and the one thing that slows the loss.
+minutes: 16
 objectives:
-  - Say what the forgetting curve shows
-  - Explain why testing yourself beats reading again
+  - Say what the forgetting curve measures, and what it doesn't
+  - Tell "I can recall it now" apart from "I have learned it"
+  - Show how a few reviews change what is left after a month
 ---
 
-You read a clear article on Monday. It all makes sense. On Thursday someone asks you about it, and you can only say that it was good. Nothing went wrong with your reading. Memory lets go of what it isn't asked for.
+You read a clear article on Monday about **consistent hashing**, a way to spread data over many servers. It all makes sense. On Thursday someone asks you how it works, and you can only say that it was good.
+
+Nothing went wrong with your reading. Memory lets go of what it isn't asked for. This course is about asking, at the right moments, with little effort.
+
+We'll use consistent hashing as the example all the way through. You need only this much about it:
+
+<Term name="Consistent hashing">Servers and keys are both placed on a ring by hashing their names. A key belongs to the first server you meet going clockwise. When a server joins or leaves, only the keys next to it move.</Term>
 
 ## The forgetting curve
 
-In the 1880s Hermann Ebbinghaus learned lists of made-up syllables and tested himself later. He lost a lot in the first hour, more by the next day, and then the loss slowed down.
+In the 1880s Hermann Ebbinghaus learned long lists of made-up syllables. Later he learned the same lists again and timed himself. If the second round went faster, something had stayed.
 
-<Term name="Forgetting curve">The drop in what you can recall as time passes without using it. It is steep at first and then flattens.</Term>
+After 20 minutes he saved 58% of the time. After a day he saved 34%, and after a month still 21%. The loss is steep at first and then flattens.
+
+<Term name="Forgetting curve">The drop in what is left of a memory as time passes without using it. It is steep at first and then flattens.</Term>
+
+In 2015 two researchers repeated the experiment. One of them learned lists for about 70 hours. The script draws both results.
+
+<Example file="01-forgetting-curve.py" />
+
+Run it and you get this, shortened here:
+
+```text
+Ebbinghaus, 1880s
+    20 min  58% ############
+     1 day  34% #######
+   31 days  21% ####
+Murre and Dros, 2015
+    20 min  47% #########
+     1 day  32% ######
+   31 days   4% #
+```
+
+The shape is the same. The numbers are not, and that matters.
+
+<Callout type="warning" title="What the curve doesn't say">
+
+You may have read that people forget two thirds of everything within a day. Ebbinghaus didn't show that. He measured **time saved when learning again**, not the share you can recall. He tested one person, himself, on syllables with no meaning. A lesson that makes sense to you usually lasts longer. Trust the shape, not the percentages.
+
+</Callout>
+
+## Two kinds of strength
+
+Robert and Elizabeth Bjork describe a memory with two values, and the idea explains a lot of odd experiences.
+
+| Strength | What it means | How it moves |
+| --- | --- | --- |
+| Retrieval | How easily it comes to mind now | Jumps up, falls fast |
+| Storage | How firmly it is built in | Grows slowly |
+
+Right after reading, retrieval strength is high. You could explain the ring to anyone. That feels like having learned it, but storage strength has hardly moved.
+
+The surprise is what makes storage grow. Recalling something when it has become **a little hard** builds more than recalling it while it's still fresh. So some forgetting is useful. It's what makes the next review worth doing.
 
 <Diagram caption="Each review lifts the curve back up, and the next drop is slower.">
-  <svg viewBox="0 0 640 300" role="img" aria-label="Recall over time with and without reviews">
-    <path d="M60 30V240H610" fill="none" stroke="var(--border)" stroke-width="2" />
-    <path d="M60 50C90 170 150 205 610 222" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="7 7" />
-    <path d="M60 50C75 100 100 125 140 140V54C180 95 230 115 290 125V54C360 84 460 98 600 104" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" />
-    <circle cx="140" cy="54" r="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="3" />
-    <circle cx="290" cy="54" r="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="3" />
-    <text x="154" y="42" font-size="17" fill="currentColor">Review 1</text>
-    <text x="304" y="42" font-size="17" fill="currentColor">Review 2</text>
-    <text x="470" y="205" font-size="17" fill="var(--muted)">No review</text>
-    <text x="66" y="272" font-size="17" fill="var(--muted)">Day 1</text>
-    <text x="560" y="272" font-size="17" fill="var(--muted)">Later</text>
+  <svg viewBox="0 0 360 270" role="img" aria-label="Recall over time. Without reviews it falls quickly. With two reviews it falls more slowly each time.">
+    <path d="M30 22V214H346" fill="none" stroke="var(--border)" stroke-width="2" />
+    <path d="M30 40C48 130 90 178 346 198" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="7 7" />
+    <path d="M30 40C40 80 58 104 84 116V44C108 78 136 94 172 102V44C216 68 270 80 346 86" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" />
+    <circle cx="84" cy="44" r="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="3" />
+    <circle cx="172" cy="44" r="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="3" />
+    <text x="84" y="26" text-anchor="middle" font-size="15" fill="currentColor">Review 1</text>
+    <text x="176" y="26" text-anchor="middle" font-size="15" fill="currentColor">Review 2</text>
+    <text x="346" y="62" text-anchor="end" font-size="15" fill="var(--accent)">With reviews</text>
+    <text x="346" y="178" text-anchor="end" font-size="15" fill="var(--muted)">No review</text>
+    <text x="30" y="240" font-size="15" fill="var(--muted)">Day 1</text>
+    <text x="346" y="240" text-anchor="end" font-size="15" fill="var(--muted)">Later</text>
+    <text x="30" y="262" font-size="15" fill="var(--muted)">Up means easier to recall</text>
   </svg>
 </Diagram>
 
-## Pull it out, don't push it in
+## Try it on a month
 
-Reading a page again feels like learning because the words look familiar. Trying to recall it, before you look, is what makes the memory stronger.
+This is a simple model, not a measurement. It assumes that recall halves after a fixed time, and that every review makes that time 2.5 times longer. Start with one review. Is it better early or late?
 
-<Callout type="idea">
+<Playground id="forgetting" />
 
-**Recall is the exercise.** Looking at the answer only tells you how the exercise went.
+Two things are worth finding with it:
 
-</Callout>
+1. A single review on day 1 leaves less on day 30 than a single review on day 7.
+2. Three reviews on days 4, 14 and 21 leave more than three on days 1, 2 and 4.
 
-<Callout type="example" title="With an API you just learned">
-  Close the docs and write the call yourself. Then open the docs and compare.
-</Callout>
+Now try a single review on day 21. The model likes it best of all, and here the model is wrong. It treats every review as a success. In real life, by day 21 there may be nothing left to recall, and you'd be learning it again. [When to review](../when-to-review/) looks for the point in between.
 
-<Callout type="warning">
-  Feeling fluent right after reading is a poor sign of what you'll know next week.
-</Callout>
+<Interview question="A colleague says training is pointless, because people forget 70% within a day. How do you answer?">
 
-| What you do | How it feels | What stays |
-| --- | --- | --- |
-| Read it again | Easy | Little |
-| Recall it, then check | Harder | More |
+I'd ask where the number comes from, because it's usually a misreading of Ebbinghaus. He tested himself on meaningless syllables and measured how much time he saved when he learned them again. After a day he saved about a third. That isn't "people forget 70% of a training".
 
-## Schedule it in code
+The shape does hold up. It was repeated in 2015, and the loss was again steep at first and slower later. So the useful conclusion is about what follows the training. One session with nothing after it fades. The same session with two or three short recall exercises over the next weeks lasts far longer.
 
-The scheduler on this site keeps one number per card, the gap in days, and grows it after each good answer.
-
-<Example file="01-growing-gaps.py" />
-
-The core of it is one line: `gap = round(gap * ease)`.
-
-<Playground id="gaps" />
-
-<Interview question="How would you design the review queue for a flashcard app with ten million users?">
-
-Store one row per user and card, with the due date and the gap. The main query is "cards for this user due by today", so index on `(user_id, due_date)` and shard by `user_id`.
-
-1. Reads happen once per session, so fetch a batch of about 50 cards.
-2. Ratings are small writes. Accept them offline and send them in batches.
-3. Keep the raw rating log, so that you can change the algorithm later and recompute.
+So I'd keep the training, cut it by a quarter, and spend that time on short questions one day, one week and one month later. Then I'd measure at three months, not on the last afternoon.
 
 </Interview>
 
 <Callout type="remember">
-  Test yourself first, then look. Do it again just before you'd forget.
+  Being able to say it now doesn't mean you'll have it next week. What you recall after a break is what you keep.
 </Callout>

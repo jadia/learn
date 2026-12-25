@@ -1,0 +1,133 @@
+---
+title: Gaps that grow
+summary: From five boxes of paper cards to one line of code that decides when a card comes back.
+minutes: 18
+objectives:
+  - Run a box of paper flashcards with the Leitner system
+  - Work out by hand when a card comes back
+  - Explain what the ease does, and what a miss costs
+---
+
+You now have 40 cards from a few lessons. Some you know cold. Some you miss every time. Reviewing all 40 every day wastes most of your effort on the first kind.
+
+You need a rule that asks often about shaky cards and rarely about solid ones.
+
+## The Leitner system: five boxes
+
+The simplest rule needs no computer. Sebastian Leitner described it in Germany in 1972.
+
+<Term name="Leitner system">Cards move through a row of boxes. A right answer moves a card one box on. A miss sends it back to the first box. Each box is reviewed less often than the one before.</Term>
+
+<Diagram caption="Know it: one box on. Miss it: back to box 1, from anywhere.">
+  <svg viewBox="0 0 360 318" role="img" aria-label="Five boxes from top to bottom, reviewed every 1, 2, 4, 8 and 16 days. Right answers move a card down one box, a miss moves it back to box 1.">
+    <defs>
+      <marker id="lt-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--good)" /></marker>
+      <marker id="lt-no" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bad)" /></marker>
+    </defs>
+    <g fill="var(--surface)" stroke="var(--accent)" stroke-width="2">
+      <rect x="62" y="8" width="200" height="42" rx="6" />
+      <rect x="62" y="72" width="200" height="42" rx="6" />
+      <rect x="62" y="136" width="200" height="42" rx="6" />
+      <rect x="62" y="200" width="200" height="42" rx="6" />
+      <rect x="62" y="264" width="200" height="42" rx="6" />
+    </g>
+    <g font-size="15" fill="currentColor">
+      <text x="76" y="34">Box 1: every day</text>
+      <text x="76" y="98">Box 2: every 2 days</text>
+      <text x="76" y="162">Box 3: every 4 days</text>
+      <text x="76" y="226">Box 4: every 8 days</text>
+      <text x="76" y="290">Box 5: every 16 days</text>
+    </g>
+    <g stroke="var(--good)" stroke-width="2.500" fill="none">
+      <path d="M110 51V69" marker-end="url(#lt-ok)" />
+      <path d="M110 115V133" marker-end="url(#lt-ok)" />
+      <path d="M110 179V197" marker-end="url(#lt-ok)" />
+      <path d="M110 243V261" marker-end="url(#lt-ok)" />
+    </g>
+    <path d="M264 285H300V29H267" stroke="var(--bad)" stroke-width="2.500" fill="none" marker-end="url(#lt-no)" />
+    <path d="M264 221H300M264 157H300M264 93H300" stroke="var(--bad)" stroke-width="2.500" fill="none" />
+    <text x="54" y="130" text-anchor="end" font-size="15" fill="var(--good)">know</text>
+    <text x="308" y="164" font-size="15" fill="var(--bad)">miss</text>
+  </svg>
+</Diagram>
+
+A card you always know is asked on days 1, 3, 7, 15 and 31. That's five looks in a month. A card you keep missing stays in box 1 and comes up daily.
+
+It has one weakness: every card grows at the same speed. "What does LRU stand for?" and "Why give a server many points on the ring?" both double, though one is far easier than the other.
+
+## SM-2: one number per card
+
+The next step is to give each card its own speed. That idea comes from Piotr Wozniak's SM-2 method, from the late 1980s. Many flashcard programs grew from it, and so did this site.
+
+<Term name="Ease">The number a card's gap is multiplied by after a good answer. It starts at 2.5. A card you find hard gets a lower ease, so its gaps grow more slowly.</Term>
+
+Work one through by hand. The first gap is 2 days and the ease is 2.5:
+
+- 2 × 2.5 = 5
+- 5 × 2.5 = 12.5, rounded to 13
+- 13 × 2.5 = 32.5, rounded to 33
+
+So the card comes back 2, then 5, then 13, then 33 days later. Counted from today, that is day 2, 7, 20 and 53.
+
+<Example file="04-growing-gaps.py" />
+
+The core of it is one line: `gap = gap * ease`, rounded, and at least one day more than last time.
+
+<Callout type="warning" title="A bug hiding in plain sight">
+
+Python's `round(12.5)` gives **12**, because it sends halves to the even number. JavaScript's `Math.round(12.5)` gives **13**. With plain `round`, this script would say day 49 where the site says day 53. When you move a formula between languages, check the halves.
+
+</Callout>
+
+## Change the numbers
+
+Start with the ease. Then make yourself forget the card at review 3 and see what it costs.
+
+<Playground id="gaps" />
+
+What to look for:
+
+- At ease 2.5, a card costs **6 reviews in its first year**. At 1.3 it costs 14.
+- One miss at review 3 adds three reviews. Missing the same card again and again is what costs, and that calls for [a better card](../good-cards/).
+
+## SM-2 as it was published
+
+Anki, the best known flashcard program, and this site both changed the original. If someone asks for "SM-2" by name, this is it:
+
+1. You grade each answer from 0 to 5. From 3 up, you knew it.
+2. The first gap is 1 day, the second 6 days. After that, gap × ease.
+3. After each answer the ease moves: up by 0.10 for a 5, unchanged for a 4, down by 0.14 for a 3. It never goes below 1.3.
+4. Below 3, the gaps start again from 1 day, and the ease stays as it was.
+
+With all answers at 4, that gives 1, 6, 15, 38 and 95 days. This site starts at 2 days instead of 6, has four buttons instead of six grades, and lowers the ease on a miss.
+
+## What the two cost
+
+| Rule | Good for | Weak spot |
+| --- | --- | --- |
+| Boxes | Paper, up to a few hundred cards | Same speed for all |
+| SM-2 | Any app, easy to explain | Guesses from few numbers |
+
+For a computer, both are nearly free. One rating takes a fixed number of steps, O(1), and a card needs a few numbers of storage. The work is in finding the due cards, which takes an index on the due date.
+
+Both rules share a blind spot. They don't know how likely you are to remember a card today. They only follow a recipe. [A later lesson](../modern-schedulers/) shows schedulers that estimate it.
+
+<Interview question="Design the class that schedules flashcards. What do you store and what is the interface?">
+
+I'd keep the rule separate from storage and from the clock. One pure function takes a card's state and a grade, and returns the new state. The state is the gap in days, the ease, the number of good answers in a row and the number of misses.
+
+The caller adds the gap to today's date and saves it. That makes the function easy to test: no database, no time, just numbers in and numbers out.
+
+I'd put it behind a small interface, `next(state, grade)`, because I expect the rule to change. A fixed-box version, an ease version and a model-based one can all sit behind it.
+
+And I'd store every rating as it happens, not only the latest state. If we change the rule later, we can replay the ratings and rebuild every card. Without that history, a new rule has to start from zero.
+
+If you ask for the cost: one rating is O(1) in time and storage. Finding what's due is a lookup in an index sorted by user and date, so it's O(log n) plus the cards it returns.
+
+Edge cases I'd test: the first answer, a miss right after a miss, very long gaps with a cap, and rounding.
+
+</Interview>
+
+<Callout type="remember">
+  A good answer multiplies the gap. A miss starts it again. That one line spends your time on the cards that need it.
+</Callout>

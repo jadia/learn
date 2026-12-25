@@ -1,0 +1,83 @@
+---
+title: Do you know what you know?
+summary: Ten claims about learning to judge, and a habit that shows how far you can trust your own "I know this".
+minutes: 16
+objectives:
+  - Reject four popular myths about learning, with the reason
+  - Compare how sure you are with how often you're right
+  - Use that gap to decide what to study
+---
+
+"I know this" is a guess that you make all day. You skip a card, close a chapter or tick a topic because of it. If the guess is often wrong, everything built on it is too.
+
+You can measure it. Say how sure you are **before** you see the answer. Try it on ten claims about learning. Some of them you've met in this course.
+
+<Playground id="how-sure" />
+
+<Term name="Calibration">How well your confidence fits your results. If you're right nine times out of ten when you say "I'm 90% sure", you're well calibrated.</Term>
+
+## Four myths and what's behind them
+
+**Learning styles.** Many people believe they're visual or auditory learners, and that teaching should match. People do have preferences. But when studies tested whether matching helps, it didn't. A review in 2008 found no good evidence, and one ten years later still found none. Pick the form that fits the **content**: a diagram for a ring, code for a loop.
+
+**"We remember 10% of what we read and 90% of what we do."** The numbers are too round to be true. Nobody has found the study they come from. They were attached to a picture by Edgar Dale from 1946, which had no numbers in it. Doing helps when it makes you recall and decide.
+
+**10,000 hours.** An analysis of many studies asked how much of the difference between people practice explains. In games it was about 26%, in music 21%, in education 4%, and in professions under 1%. Practice matters. It isn't a counter that turns you into an expert, and **how** you practise counts.
+
+**"If it's hard, it's working."** Half true, which makes it dangerous. Spacing, mixing and recall feel hard and work. A bad explanation, a tiny font or a problem far above your level also feel hard, and teach nothing.
+
+<Callout type="idea" title="A test for a useful difficulty">
+  Does it make you recall or decide something, and can you manage it at least half of the time? If yes, keep it. If not, it's just friction.
+</Callout>
+
+## Why the feeling is unreliable
+
+You've seen it three times now. Students who reread were the most confident and remembered the least. Most people who crammed thought it had worked better. People who rated their knowledge of a zip gave a lower number after trying to explain it.
+
+The pattern is the same. The feeling measures how easily something comes **right now**. It knows nothing about next week.
+
+## Measure your own
+
+Add one step to your practice. Before you turn a card or run your code, say a number: 50, 70 or 90%. Then note whether you were right. The script does the sums.
+
+<Example file="13-calibration.py" />
+
+```text
+Said 50%, were right 33%: too sure
+Said 70%, were right 75%: about right
+Said 90%, were right 60%: too sure
+Brier score: 0.263
+```
+
+The last line is one number for the whole list.
+
+<Term name="Brier score">The average of the squared distance between your confidence and the result, which is 1 for right and 0 for wrong. 0 is perfect. Always saying 50% gives 0.25.</Term>
+
+This person scored 0.263. They'd have done slightly better by saying 50% to everything. With twelve answers that could be chance, so collect 50 before you draw conclusions.
+
+## What to do with the gap
+
+| You were | And | Do this |
+| --- | --- | --- |
+| Sure | right | Nothing. Longer gaps |
+| Sure | wrong | Study this first |
+| Unsure | right | One more review |
+| Unsure | wrong | Learn it, as planned |
+
+The second row is the important one. You'd never have looked it up, because you were sure. Those are also the answers that go badly wrong in an interview.
+
+<Interview question="How would you tell whether a model's confidence scores can be trusted?">
+
+I'd check calibration. I take answers where we know the truth, group them by the confidence the model gave, and compare each group with how often it was right. If answers with 0.9 are right 70% of the time, the model is too sure of itself.
+
+A chart with ten groups shows it at a glance. For one number I'd use the Brier score, which is the average squared distance between confidence and result. I'd always compare it with a dull baseline that gives everyone the average rate, since a score means little alone.
+
+Two traps. Being calibrated isn't the same as being useful: a model that says 60% for everything can be perfectly calibrated and help nobody. So I'd also look at whether it ranks right answers above wrong ones. And calibration depends on the data, so I'd check it per customer group and again after each release.
+
+If it's off but ranks well, I'd correct the scores on a separate set of labelled data, without retraining. Then I'd choose the cut-off for "send this to a person" from the corrected scores.
+
+</Interview>
+
+<Callout type="remember">
+  Say how sure you are before you look. Being sure and wrong is the most useful thing you can find.
+</Callout>

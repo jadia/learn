@@ -1,0 +1,118 @@
+---
+title: System design from memory
+summary: How to practise design so that you can draw it, defend it and put numbers on it without notes.
+minutes: 20
+objectives:
+  - Practise a design with a blank page and a checklist
+  - Turn one design into cards about reasons and failures
+  - Do a capacity estimate in your head within a factor of two
+---
+
+You've watched twelve videos on designing a chat app. In the interview you draw the client, the load balancer and the database, and then the interviewer asks: "Why a queue there?" You put it there because the video did.
+
+Watching a design is like rereading. It all looks familiar, and you've practised nothing.
+
+## The blank page
+
+Take a design you've studied, such as a cache spread over many servers with consistent hashing. Close everything and take an empty page.
+
+1. **Five minutes:** what must it do, for how many users, and what may fail?
+2. **Ten minutes:** draw the boxes and the path of one request. Say it out loud.
+3. **Ten minutes:** pick the part most likely to break and go one level deeper.
+4. **Five minutes:** open your source. Mark in red what you missed and what you couldn't explain.
+
+The red marks are your study list for the next days. Do the same page again after a few days, before looking at the red one.
+
+<Callout type="example" title="What the red marks look like">
+  "Forgot what happens to keys when a cache server dies." "Said the queue is for scale, couldn't say what fills up without it." Both are better study goals than "watch the video again".
+</Callout>
+
+## Cards for a design
+
+Nobody can review "design a chat app" in five seconds. But a design holds a few things that turn up everywhere:
+
+| Kind | Example |
+| --- | --- |
+| Reason | Why put a queue between order and email? |
+| Failure | A cache server dies. Which requests hit the database? |
+| Trade | What do you lose by reading from a replica? |
+| Number | How many seconds in a day, roughly? |
+
+Three to six cards per design is plenty. Reasons and failures carry over from one design to the next. The boxes don't.
+
+## Numbers in your head
+
+You need few numbers and one habit: round hard. Try some. You're right if you're within a factor of two, since that's enough to choose a design.
+
+<Playground id="estimate" />
+
+What makes it easy:
+
+- A day has 86,400 seconds. Call it **100,000**.
+- One million requests a day is about **12 a second**.
+- Peak traffic is often a few times the average. **Say which factor you assume.**
+- A thousand million is a billion, and a billion bytes is a gigabyte.
+
+The numbers change every time on purpose. If they didn't, you'd learn the answers and not the method. The same drill for the terminal:
+
+<Example file="12-estimate-drill.py" />
+
+## Change one thing
+
+A design you can recite breaks at the first question. Bend it instead. Take last week's page and change one condition:
+
+- Ten times the users.
+- Reads must never be stale.
+- The budget is one server.
+- One region goes down.
+
+Then say what changes and what stays. That's what interviewers do, and it's what you'll do at work. Changing the conditions of practice is one of the difficulties that pay off later.
+
+<Diagram caption="One design feeds three kinds of practice.">
+  <svg viewBox="0 0 360 262" role="img" aria-label="A studied design leads to three practices: the blank page every week or two, cards every day, and a changed condition once the page is easy.">
+    <defs>
+      <marker id="sd-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)" /></marker>
+    </defs>
+    <rect x="90" y="8" width="180" height="42" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+    <text x="180" y="35" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">A studied design</text>
+    <g fill="var(--surface)" stroke="var(--accent)" stroke-width="2">
+      <rect x="60" y="72" width="290" height="50" rx="8" />
+      <rect x="60" y="136" width="290" height="50" rx="8" />
+      <rect x="60" y="200" width="290" height="50" rx="8" />
+    </g>
+    <g font-size="15" font-weight="600" fill="currentColor">
+      <text x="74" y="93">Blank page</text>
+      <text x="74" y="157">Cards</text>
+      <text x="74" y="221">Change one thing</text>
+    </g>
+    <g font-size="14" fill="var(--muted)">
+      <text x="74" y="112">every week or two, 30 minutes</text>
+      <text x="74" y="176">a few seconds, when they are due</text>
+      <text x="74" y="240">once the blank page is easy</text>
+    </g>
+    <path d="M90 29H28V225H57M28 161H57M28 97H57" fill="none" stroke="var(--accent)" stroke-width="2.500" />
+    <g fill="var(--accent)">
+      <path d="M50 92L60 97L50 102z" />
+      <path d="M50 156L60 161L50 166z" />
+      <path d="M50 220L60 225L50 230z" />
+    </g>
+  </svg>
+</Diagram>
+
+<Interview question="Estimate the storage and traffic for a service that keeps the study history of ten million learners.">
+
+I'll state my assumptions as I go. Say 10 million accounts, of which 2 million study on a given day, with 100 ratings each. That's 200 million ratings a day.
+
+Traffic: 200 million divided by roughly 100,000 seconds is 2,000 writes a second on average. People study in the evening, so I'd plan for five times that at peak, about 10,000 a second. Ratings can be sent in batches of, say, 20, which brings it down to 500 requests a second. That's modest.
+
+Storage: a rating needs a user id, a card id, a time, a grade and a few extra fields. Say 50 bytes, and 100 with indexes. 200 million times 100 bytes is 20 GB a day, or about 7 TB a year. That's too much for one comfortable machine after a few years, so I'd split by user and move old history to cheap storage.
+
+The current state is much smaller. If each user has 1,000 cards at 100 bytes, that's 100 KB a user and 1 TB in total.
+
+So the history drives the storage and the evening peak drives the servers. The first number I'd check is ratings per active user, since everything depends on it.
+
+</Interview>
+
+<Callout type="remember">
+  Draw it with everything closed, mark the gaps in red, and do it again in a week. Learn reasons and failures, not boxes.
+</Callout>

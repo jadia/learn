@@ -1,0 +1,8 @@
+[
+  { "id": "recall-vs-reread", "front": "Why does recalling beat reading again?", "back": "Pulling an answer out of memory strengthens it. Reading again only makes it look familiar." },
+  { "id": "retrieval-practice", "front": "What is retrieval practice?", "back": "Trying to produce the answer from memory before you look, then checking." },
+  { "id": "reread-wins-when", "front": "When does reading again beat testing yourself?", "back": "When you need it within minutes. After a week, recall wins." },
+  { "id": "testing-needs-feedback", "front": "When does testing yourself help very little?", "back": "When you get half or less right and never check the answers." },
+  { "id": "two-top-methods", "front": "Which two study methods got the top rating in the 2013 review of ten?", "back": "Practice testing, and spreading study over time." },
+  { "id": "fluency-trap", "front": "Why do people who reread feel so sure?", "back": "The page looks familiar, and familiar is easy to mistake for known." }
+]

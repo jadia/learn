@@ -1,0 +1,82 @@
+---
+title: Mix your topics
+summary: Why ten problems of one type teach you less than ten mixed ones, and when to keep them apart.
+minutes: 18
+objectives:
+  - Explain what mixing trains that single-topic practice doesn't
+  - Build a mixed practice set
+  - Say when one topic at a time is the better choice
+---
+
+You do fifteen sliding window problems over a weekend. By the end they take ten minutes each. On Tuesday you get a problem in a mock interview, and you stare at it. It was a sliding window. Nobody told you.
+
+All weekend, the heading on the page had answered the hardest question for you: **which method is this?**
+
+## Try both ways
+
+Read each problem and name the pattern. Don't solve it. Start with "Mixed". Then do a round of "One type" and watch what your eyes do after the first question.
+
+If some of the names are new to you, guess and read the clue. You'll have learned the clue, which is the part to keep.
+
+<Playground id="name-the-pattern" />
+
+In the second round you can stop reading after one problem. That's exactly what happens in a chapter called "Sliding window".
+
+<Term name="Interleaving">Mixing types of problem in one session, so that you have to work out what each one needs. The opposite is blocked practice: one type at a time.</Term>
+
+## What the studies say
+
+Doug Rohrer and Kelli Taylor had students learn to work out the volume of four odd shapes. One group practised shape by shape, the other all mixed.
+
+| | One type | Mixed |
+| --- | --- | --- |
+| During practice | 89% | 60% |
+| A week later | 20% | 63% |
+
+Mixing looks bad while you do it, and wins when it counts. That study was small, with 18 students. A much larger one followed: 54 school classes practised maths for about four months. On a surprise test a month later, the mixed classes got 61% right and the others 38%.
+
+One caveat from the authors: mixed homework took longer. Nobody measured by how much, so part of the gain may simply be more time.
+
+## When not to mix
+
+An analysis of 59 studies found that the benefit depends on the material.
+
+- **Paintings by different artists:** the biggest benefit.
+- **Maths:** a smaller one.
+- **Lists of words:** mixing was worse.
+
+Mixing helps when things **look alike and you must tell them apart**. That fits coding patterns and design choices very well. It doesn't help you learn 40 port numbers.
+
+And don't mix what you've just met. Do two or three of a new type in a row, until you can carry out the steps. Then throw it into the mix.
+
+<Callout type="example" title="An hour of practice">
+  Ten minutes of cards from all topics. Then one problem you've seen before from an older topic, one new problem from this week's topic, and one where you don't know the type. Not three from this week's topic.
+</Callout>
+
+## Build a mixed set: greedy by most left
+
+The script never puts two of the same type side by side, and prints the names at the end, not next to the problems.
+
+<Example file="10-mixed-set.py" />
+
+It always draws from the type with the most problems left. If it picked freely, it could use up two types early and be stuck with three of the last.
+
+The Review page on this site mixes too. It shuffles all due cards from every course, so a card on hashing can follow one on memory.
+
+<Interview question="Given a list of tasks with types, arrange them so that no two neighbours have the same type. When is it impossible?">
+
+It's a greedy problem. At each step, take a task from the type with the most tasks left, as long as it isn't the type I just placed. A heap keyed on the remaining count gives me the biggest quickly, and I hold back the last used type for one round.
+
+It's impossible when one type has too many. With n tasks, the most common type can have at most n divided by 2, rounded up. If there are 5 tasks and 4 share a type, there aren't enough others to sit between them. I'd check that first and return early.
+
+Why greedy works: the biggest group is the one that can cause trouble later, so I use it up whenever I may.
+
+With k types, each step costs O(log k), so the total is O(n log k), with O(k) extra space for the heap. For a handful of types, a plain scan for the maximum is simpler and just as fast in practice.
+
+The follow-up is often a minimum distance greater than one. Then I'd put a used type in a waiting queue, together with the step at which it may come back.
+
+</Interview>
+
+<Callout type="remember">
+  Practise choosing the method, not only using it. Learn a new type on its own, then mix it in within days.
+</Callout>

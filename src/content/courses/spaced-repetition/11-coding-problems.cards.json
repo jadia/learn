@@ -1,0 +1,8 @@
+[
+  { "id": "keep-from-problem", "front": "Which three things should you keep from a coding problem?", "back": "The clue, the idea and the trap. Not the code." },
+  { "id": "four-steps-problem", "front": "You've just studied the solution to a coding problem. What's the step most people skip?", "back": "Rebuild it from an empty file with the solution closed." },
+  { "id": "study-until-gap", "front": "How should you read a solution when you're stuck?", "back": "Only up to the first idea you were missing. Then stop and go on yourself." },
+  { "id": "cards-vs-solving", "front": "What do cards train for coding problems, and what don't they?", "back": "They train choosing the method. Only solving trains carrying it out." },
+  { "id": "retire-problem", "front": "When do you drop a coding problem from your list?", "back": "After you've solved it cleanly about three times, on different days." },
+  { "id": "clue-monotone", "front": "\"What's the smallest speed, size or number that still works?\" Which pattern, and why?", "back": "Binary search on the answer. If one value works, all bigger ones do, so there's a boundary." }
+]

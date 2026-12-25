@@ -1,0 +1,7 @@
+[
+  { "id": "ten-to-one", "front": "As a rule of thumb, how many reviews a day follow from each new card a day?", "back": "Up to about ten, once you've kept it up for months." },
+  { "id": "load-climbs", "front": "Why does a new flashcard habit feel easy in the first month?", "back": "The reviews from earlier days are still piling up. The load climbs for many months." },
+  { "id": "leech-def", "front": "What is a leech, and what do you do with it?", "back": "A card you keep forgetting. Rewrite it, split it or delete it." },
+  { "id": "backlog-steps", "front": "How do you clear a big backlog of cards?", "back": "Pause new cards and do a fixed amount a day, more than comes in." },
+  { "id": "budget-backwards", "front": "How do you choose your new cards per day?", "back": "From minutes. Minutes a day × 60 ÷ seconds per card ÷ 10 gives new cards a day." }
+]

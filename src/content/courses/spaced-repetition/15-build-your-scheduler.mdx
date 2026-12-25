@@ -1,0 +1,119 @@
+---
+title: Build your own review tool
+summary: A small program that keeps your own cards and their history, and the design questions it raises at ten million users.
+minutes: 20
+objectives:
+  - Run your own review tool from one Python file
+  - Explain why it stores every rating and not only the latest state
+  - Design the same thing for ten million users
+---
+
+The cards on this site cover its lessons. Your work brings up other things every week: why that deploy failed, what a flag does, a pattern you missed. They need a home.
+
+You've got all the parts: a scheduler, a rule for good cards, and a number of new cards you can afford. Now put them together.
+
+## Get it running
+
+Put the files `05-site-scheduler.py` and `15-my-reviews.py` in one folder. Then:
+
+```text
+python3 15-my-reviews.py add "Which keys move when a \
+server joins the ring?" "Those between it and the one before"
+python3 15-my-reviews.py review
+python3 15-my-reviews.py stats
+```
+
+<Example file="15-my-reviews.py" />
+
+It needs nothing but Python. All cards live in `reviews.db`, an SQLite file next to it. Copy that file and you have a backup.
+
+## Read it like a reviewer
+
+Four decisions are worth being able to defend:
+
+1. **Two tables.** `card` holds the latest state and answers "what's due?" fast. `review` holds every rating and is never changed.
+2. **One transaction.** The rating and the new state are saved together, or not at all. Otherwise a crash between the two leaves a card that was rated but didn't move.
+3. **An index on `due`.** The only question asked every day is "due by today". Without the index, the database reads every card to answer it.
+4. **The scheduler is somewhere else.** This file knows nothing about ease. You could put in the memory model from [lesson 6](../modern-schedulers/) and change only one function and its columns.
+
+<Term name="Event log">A list of what happened, in order, that's only ever added to. The current state can be worked out from it at any time.</Term>
+
+## Two devices, one card
+
+Say you use the tool on a phone and a laptop, both without a connection. You miss a card on the phone. Later you get it right on the laptop. Then both connect. What should the card look like?
+
+Miss it on the phone, know it on the laptop, then sync.
+
+<Playground id="sync" />
+
+"The later one wins" is simple. This site does it when you load a progress file from another device. Usually it's fine. But the miss on the phone is gone, and the card moves 13 days away although you had just forgotten it.
+
+If you keep the event log, you can put both ratings in order and replay them. Nothing is lost. That's the second reason to store every rating. The first was being able to change the rule later.
+
+## Look at your own data
+
+The Review page has a button "Save progress file". It holds your cards from this site, in the format of lesson 5. This reads it:
+
+<Example file="16-read-your-progress.py" />
+
+After a few weeks, look at "forgotten most". Those are the lessons to go back to.
+
+## Make it yours
+
+In this order, from an evening to a weekend:
+
+1. **Write ten cards** from your last week at work, with the rules from [Cards worth keeping](../good-cards/).
+2. **Set a limit** on new cards per day.
+3. **Show how sure you were.** Ask for 50, 70 or 90 before the answer and store it. Now you can measure your [calibration](../myths-and-calibration/).
+4. **Put in the memory model** and replay your log through both. How many reviews would each have asked for?
+5. **Give it a small web API** with three routes: `POST /cards`, `GET /due` and `POST /reviews`. Give each rating its own id, so that sending it twice changes nothing.
+
+<Interview question="How would you design the review queue for a flashcard app with ten million users?">
+
+First the size. Say 2 million people study on a given day, with 100 cards each. That's 200 million ratings a day, about 2,000 a second on average and perhaps 10,000 in the evening.
+
+**Data.** One row per user and card with the due date, the gap and the ease. The main query is "cards for this user due by today", so the index is on user and due date. Nearly every query names one user, so I'd split the data by user id.
+
+**Reading.** The app asks once per session and gets a batch of about 50 cards, so it works without a connection for a while.
+
+**Writing.** Each rating is a small event with its own id, made on the device. The app sends them in batches and tries again if it fails. The id means that a repeat does no harm. The server adds them to a log, works out the new state from it, and updates the row.
+
+**Two devices.** I'd order events by the time of the rating, and replay the card when a late one arrives. If I only kept the last state, a miss on the other device would be lost.
+
+**Changing the rule.** With the log, I can work out all states again with a new scheduler, compare the two, and switch over in steps.
+
+What I'd watch is reviews due per user. If that climbs, people leave, and no database fixes it.
+
+</Interview>
+
+<Interview question="A user says: I rated a card yesterday and it's due again today. How do you find out why?">
+
+I'd ask for the card, and look at its events before I look at any code. There are only a few ways this happens.
+
+One: they missed it. After a miss the next gap is short, so "again today" can be right. Then the app should have said so.
+
+Two: the rating never arrived. The app showed it as saved, and the upload failed. I'd look for the event's id on the server and in the app's log.
+
+Three: another device overwrote it. If the tablet had an older state and synced later, a rule of "the last to sync wins" brings the old date back. The events would show two devices.
+
+Four: the date. It was rated at 11 at night, stored in UTC, and compared with the local day.
+
+The event log is what makes this a ten-minute job. With only the current state, I'd see that the date is wrong and have no way to know how it got there. Once I know the cause, I'd write a test that replays exactly these events.
+
+</Interview>
+
+## Where you are now
+
+Close this page and answer, out loud:
+
+- Why does recall beat rereading, and when doesn't it?
+- How does a card's gap grow, and what does a miss do?
+- What do you do with something too new to recall?
+- When is it better not to mix?
+- How many new cards can you afford?
+
+What you can't answer tells you which lesson to open. The rest will come back by itself.
+
+<Callout type="remember">
+  Keep every rating, not only the result. It lets you change your mind later, about the rule and about what went wrong.
+</Callout>

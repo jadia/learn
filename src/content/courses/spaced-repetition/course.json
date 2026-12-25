@@ -1,11 +1,203 @@
 {
   "title": "Remember what you learn",
   "topic": "Study skills",
-  "summary": "Why a lesson fades within days, and how short, well-timed reviews keep it. This is also how the cards on this site work.",
+  "summary": "How memory works and what to do about it: test yourself, time your reviews, write good cards, and keep coding problems and system designs for months. With 16 Python scripts and something to try in every lesson.",
   "level": "Beginner",
-  "prerequisites": ["Nothing. This is a good first course."],
+  "prerequisites": [
+    "Nothing for the ideas. This is a good first course.",
+    "Basic Python, if you want to run or change the scripts"
+  ],
   "sources": [
-    { "title": "Replication and Analysis of Ebbinghaus' Forgetting Curve", "author": "Jaap Murre and Joeri Dros, 2015", "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0120644" }
+    {
+      "title": "Replication and Analysis of Ebbinghaus' Forgetting Curve",
+      "author": "Jaap Murre and Joeri Dros, 2015",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928"
+    },
+    {
+      "title": "Making things hard on yourself, but in a good way",
+      "author": "Elizabeth and Robert Bjork, 2011",
+      "url": "https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf"
+    },
+    {
+      "title": "Test-enhanced learning",
+      "author": "Henry Roediger and Jeffrey Karpicke, 2006",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16507066/"
+    },
+    {
+      "title": "The effect of testing versus restudy on retention: a meta-analytic review",
+      "author": "Christopher Rowland, 2014",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25150680/"
+    },
+    {
+      "title": "Improving students' learning with effective learning techniques",
+      "author": "John Dunlosky and others, 2013",
+      "url": "https://www.psychologicalscience.org/journals/pspi/1529100612453266/"
+    },
+    {
+      "title": "Retrieval practice produces more learning than elaborative studying with concept mapping",
+      "author": "Jeffrey Karpicke and Janell Blunt, 2011",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21252317/"
+    },
+    {
+      "title": "Transfer of test-enhanced learning: meta-analytic review and synthesis",
+      "author": "Steven Pan and Timothy Rickard, 2018",
+      "url": "https://sc-pan.github.io/pdf/PR_2018.pdf"
+    },
+    {
+      "title": "Not new, but nearly forgotten: the testing effect decreases or even disappears as the complexity of learning materials increases",
+      "author": "Tamara van Gog and John Sweller, 2015",
+      "url": "https://link.springer.com/article/10.1007/s10648-015-9310-x"
+    },
+    {
+      "title": "The testing effect is alive and well with complex materials",
+      "author": "Jeffrey Karpicke and William Aue, 2015",
+      "url": "https://link.springer.com/10.1007/s10648-015-9309-3"
+    },
+    {
+      "title": "The role of material complexity in retrieval practice effects",
+      "author": "Dissertation, Purdue University",
+      "url": "https://docs.lib.purdue.edu/dissertations/AAI10792737"
+    },
+    {
+      "title": "Spacing effects in learning: a temporal ridgeline of optimal retention",
+      "author": "Nicholas Cepeda and others, 2008",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19076480/"
+    },
+    {
+      "title": "Optimising learning using flashcards: spacing is more effective than cramming",
+      "author": "Nate Kornell, 2009",
+      "url": "https://cir.nii.ac.jp/crid/1361699994055985152"
+    },
+    {
+      "title": "Expanding retrieval practice promotes short-term retention, but equally spaced retrieval enhances long-term retention",
+      "author": "Jeffrey Karpicke and Henry Roediger, 2007",
+      "url": "https://profiles.wustl.edu/en/publications/expanding-retrieval-practice-promotes-short-term-retention-but-eq/"
+    },
+    {
+      "title": "A meta-analytic review of the benefit of spacing out retrieval practice episodes on retention",
+      "author": "Alice Latimier and others, 2021",
+      "url": "https://link.springer.com/10.1007/s10648-020-09572-8"
+    },
+    {
+      "title": "Leitner system",
+      "author": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Leitner_system"
+    },
+    {
+      "title": "The SM-2 algorithm",
+      "author": "Piotr Wozniak, SuperMemo",
+      "url": "https://www-v1.supermemo.com/archives1990-2015/english/ol/sm2"
+    },
+    {
+      "title": "What spaced repetition algorithm does Anki use?",
+      "author": "Anki FAQ",
+      "url": "https://docs.ankiweb.net/faqs/what-spaced-repetition-algorithm"
+    },
+    {
+      "title": "Deck options",
+      "author": "Anki manual",
+      "url": "https://docs.ankiweb.net/deck-options.html"
+    },
+    {
+      "title": "Leeches",
+      "author": "Anki manual",
+      "url": "https://docs.ankiweb.net/leeches.html"
+    },
+    {
+      "title": "Python package of the FSRS scheduler",
+      "author": "Open Spaced Repetition",
+      "url": "https://open-spaced-repetition.github.io/py-fsrs/fsrs.html"
+    },
+    {
+      "title": "Benchmark of spaced repetition algorithms",
+      "author": "Expertium",
+      "url": "https://expertium.github.io/Benchmark.html"
+    },
+    {
+      "title": "Benchmark for spaced repetition schedulers, with FSRS-7",
+      "author": "Open Spaced Repetition",
+      "url": "https://github.com/open-spaced-repetition/srs-benchmark"
+    },
+    {
+      "title": "FSRS-7 in Haskell, with a description of the two traces",
+      "author": "haskell-fsrs 7.1.0, 2026",
+      "url": "https://hackage-content.haskell.org/package/haskell-fsrs"
+    },
+    {
+      "title": "Anki releases",
+      "author": "Anki on GitHub",
+      "url": "https://github.com/ankitects/anki/releases"
+    },
+    {
+      "title": "Effective learning: twenty rules of formulating knowledge",
+      "author": "Piotr Wozniak, archived copy",
+      "url": "https://www.gwern.net/docs/www/www.supermemo.com/b8dff5897e857f429b8d60f585a60003b38a831d.html"
+    },
+    {
+      "title": "A meta-analysis of the worked examples effect on mathematics performance",
+      "author": "Christina Barbieri and others, 2023",
+      "url": "https://link.springer.com/content/pdf/10.1007/s10648-023-09745-1.pdf"
+    },
+    {
+      "title": "The expertise reversal effect",
+      "author": "Slava Kalyuga and others, 2003",
+      "url": "https://ro.uow.edu.au/edupapers/136"
+    },
+    {
+      "title": "Inducing self-explanation: a meta-analysis",
+      "author": "Kiran Bisra and others, 2018",
+      "url": "https://www.gwern.net/doc/psychology/spaced-repetition/2018-bisra.pdf"
+    },
+    {
+      "title": "The misunderstood limits of folk science: an illusion of explanatory depth",
+      "author": "Leonid Rozenblit and Frank Keil, 2002",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3062901"
+    },
+    {
+      "title": "The shuffling of mathematics problems improves learning",
+      "author": "Doug Rohrer and Kelli Taylor, 2007",
+      "url": "https://doi.org/10.1007/s11251-007-9015-8"
+    },
+    {
+      "title": "A randomized controlled trial of interleaved mathematics practice",
+      "author": "Doug Rohrer and others, 2020, review by the What Works Clearinghouse",
+      "url": "https://ies.ed.gov/ncee/wwc/Study/88770"
+    },
+    {
+      "title": "Similarity matters: a meta-analysis of interleaved learning and its moderators",
+      "author": "Matthias Brunmair and Tobias Richter, 2019",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31556629/"
+    },
+    {
+      "title": "Learning styles: concepts and evidence",
+      "author": "Harold Pashler and others, 2008",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26162104/"
+    },
+    {
+      "title": "The modality-specific learning style hypothesis: a mini-review",
+      "author": "Karoline Aslaksen and Håvard Lorås, 2018",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6113575/"
+    },
+    {
+      "title": "Learning to stop teaching learning myths",
+      "author": "Jonathan Jarry, McGill University, 2020",
+      "url": "https://www.mcgill.ca/oss/node/8380"
+    },
+    {
+      "title": "Deliberate practice and performance in music, games, sports, education, and professions",
+      "author": "Brooke Macnamara and others, 2014",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24986855/"
+    },
+    {
+      "title": "Exploring the planning fallacy",
+      "author": "Roger Buehler and others, 1994",
+      "url": "https://bear.warrington.ufl.edu/brenner/mar7588/Papers/buehler-et-al-1994.pdf"
+    },
+    {
+      "title": "Implementation intentions and goal achievement: a meta-analysis",
+      "author": "Peter Gollwitzer and Paschal Sheeran, 2006",
+      "url": "https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f"
+    }
   ],
   "updated": "2026-12-25"
 }

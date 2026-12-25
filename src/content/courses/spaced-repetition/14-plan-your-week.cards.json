@@ -1,0 +1,7 @@
+[
+  { "id": "planning-fallacy-def", "front": "What is the planning fallacy?", "back": "Guessing how long your own task takes by picturing it going well, whatever the past says." },
+  { "id": "fix-an-estimate", "front": "What's the simplest fix for study plans that always run over?", "back": "Multiply your guess by your real ratio of past work. With no records, by two." },
+  { "id": "if-then-plan", "front": "What makes a good if-then plan?", "back": "A moment that comes by itself, tied to one action: when I put my cup in the sink, I open my reviews." },
+  { "id": "smallest-day", "front": "What does the smallest study day consist of, and why that?", "back": "Ten minutes of reviews. They're due now and pile up. New material can wait." },
+  { "id": "session-order", "front": "In which order do you do reviews and new material in a session?", "back": "Reviews first, then one new thing, then two minutes of recall with everything closed." }
+]
