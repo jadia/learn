@@ -19,7 +19,7 @@ An experienced software engineer who is new to this topic. They read on a phone 
 5. **Write the lessons** to the teaching standard below, with quiz, cards and examples.
 6. **Run every Python example**, and run `npm run verify`. Fix every error, and read every warning.
 7. **Look at it on a phone size first**, then on a laptop, light and dark. Open `/learn/phone/` (with `npm run dev`, or on the live site after publishing) and press **Check all pages**. It shows any page 360 px wide and lists what doesn't fit. Fix everything it lists. A `note` is advice.
-8. **Publish:** commit to `main` and push. Check that the "Publish" workflow went green, then open the live page.
+8. **Publish:** commit to `main` and push. Check that the "Publish" workflow went green, then open the live page with `?fresh=1` at the end, because browsers keep a page for up to 10 minutes.
 9. **Report** the address of the course, what it covers, and any claim in the source that you corrected.
 
 Work on several lessons in parallel if you can, but have one pass over the whole course at the end so the voice, the terms and the order are consistent.

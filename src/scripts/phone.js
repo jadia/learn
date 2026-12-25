@@ -4,7 +4,7 @@ const frame = $('frame');
 
 const open = (url) => new Promise((done) => {
   frame.onload = () => setTimeout(done, 350); // time for fonts, cards and playgrounds
-  frame.src = url;
+  frame.src = `${url}?fresh=${Date.now()}`; // GitHub Pages lets browsers keep a page for 10 minutes
 });
 
 const name = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/)[0]}` : ''} "${(el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
@@ -45,7 +45,7 @@ function audit() {
 }
 
 $('page').addEventListener('change', async () => { await open($('page').value); $('report').textContent = audit().join('\n') || 'Nothing to fix on this page.'; });
-$('width').addEventListener('change', () => { frame.width = $('width').value; if (frame.src) $('page').dispatchEvent(new Event('change')); });
+$('width').addEventListener('change', () => { frame.width = $('width').value; if (frame.getAttribute('src')) $('page').dispatchEvent(new Event('change')); });
 $('all').addEventListener('click', async () => {
   const lines = [];
   const pages = [...$('page').options].map((o) => o.value);
