@@ -1,0 +1,37 @@
+[
+  {
+    "id": "c-golden",
+    "front": "What is a golden set?",
+    "back": "Real questions with the chunks that answer them and a correct reply. Run it on every change."
+  },
+  {
+    "id": "c-recall-k",
+    "front": "What does recall@k ask?",
+    "back": "Of the right chunks, how many are in the top k?"
+  },
+  {
+    "id": "c-mrr",
+    "front": "What is MRR?",
+    "back": "The average of 1 / position of the first right chunk."
+  },
+  {
+    "id": "c-ndcg",
+    "front": "What does nDCG add to recall?",
+    "back": "Position counts: a right chunk lower in the list earns less."
+  },
+  {
+    "id": "c-triad",
+    "front": "Three measures between question, context and answer?",
+    "back": "Context relevance, faithfulness, answer relevance."
+  },
+  {
+    "id": "c-low-context",
+    "front": "Low context relevance points to which part?",
+    "back": "Retrieval. Low faithfulness points to generation."
+  },
+  {
+    "id": "c-judge",
+    "front": "How do you trust a model that judges answers?",
+    "back": "Label about 50 answers by hand and see how often it agrees."
+  }
+]

@@ -1,0 +1,163 @@
+---
+title: Caching and memory
+summary: Answer repeated questions in milliseconds without serving stale or private answers.
+minutes: 22
+objectives:
+  - Design an exact cache key that is safe
+  - Explain the danger of a semantic cache
+  - Handle follow-up questions and expert corrections
+---
+
+On Monday morning 40 people ask when the Fernhill gate opens. Each question costs a search, a reranking and a model call, and gives the same answer. Save the first answer and the other 39 are free.
+
+Now the harder version. On Tuesday the legal team asks about the Fernhill notice period, and the answer is saved. On Wednesday the amendment is uploaded. On Thursday a warehouse trainee asks the same question. A careless cache gives the trainee an answer they weren't allowed to see, and it's also out of date.
+
+Caching is step 9 in the article. It is easy to add and easy to get wrong.
+
+## Level 1: the exact cache
+
+Turn the question and everything that affects the answer into a key. Same key, same answer.
+
+The article builds the key from the question, the retrieval settings and the model name. I'd add the **access groups** of the person asking. Without them, the cache becomes a way around your permissions.
+
+<Diagram caption="Cheapest check first.">
+<svg viewBox="0 0 400 342" role="img" aria-label="A question tries the exact cache, then the semantic cache, then the full pipeline" font-family="inherit">
+<rect x="16.7" y="58.3" width="225" height="55" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="129.2" y="83.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Exact cache</text>
+<text x="129.2" y="100" font-size="14" text-anchor="middle" fill="var(--muted)">same question, access, settings</text>
+<rect x="16.7" y="150" width="225" height="55" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="129.2" y="175" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Semantic cache</text>
+<text x="129.2" y="191.7" font-size="14" text-anchor="middle" fill="var(--muted)">a very similar question</text>
+<rect x="16.7" y="241.7" width="225" height="55" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="129.2" y="266.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Full pipeline</text>
+<text x="129.2" y="283.3" font-size="14" text-anchor="middle" fill="var(--muted)">search, rank, write, check</text>
+<rect x="16.7" y="6.7" width="225" height="30" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="129.2" y="27.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Question</text>
+<line x1="129.2" y1="36.7" x2="129.2" y2="50.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="129.2,58.3 125,50.8 133.3,50.8" fill="var(--muted)" />
+<line x1="129.2" y1="113.3" x2="129.2" y2="142.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="129.2,150 125,142.5 133.3,142.5" fill="var(--muted)" />
+<text x="135.8" y="135.8" font-size="14" text-anchor="start" fill="var(--muted)">miss</text>
+<line x1="129.2" y1="205" x2="129.2" y2="234.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="129.2,241.7 125,234.2 133.3,234.2" fill="var(--muted)" />
+<text x="135.8" y="227.5" font-size="14" text-anchor="start" fill="var(--muted)">miss</text>
+<rect x="300" y="58.3" width="86.7" height="55" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="343.3" y="83.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Answer</text>
+<text x="343.3" y="100" font-size="14" text-anchor="middle" fill="var(--muted)">about 5 ms</text>
+<rect x="300" y="150" width="86.7" height="55" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="343.3" y="175" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Answer</text>
+<text x="343.3" y="191.7" font-size="14" text-anchor="middle" fill="var(--muted)">plus a note</text>
+<rect x="300" y="241.7" width="86.7" height="55" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="343.3" y="266.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Answer</text>
+<text x="343.3" y="283.3" font-size="14" text-anchor="middle" fill="var(--muted)">1 to 3 s</text>
+<line x1="241.7" y1="85.8" x2="292.5" y2="85.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,85.8 292.5,90 292.5,81.7" fill="var(--muted)" />
+<line x1="241.7" y1="177.5" x2="292.5" y2="177.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,177.5 292.5,181.7 292.5,173.3" fill="var(--muted)" />
+<line x1="241.7" y1="269.2" x2="292.5" y2="269.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,269.2 292.5,273.3 292.5,265" fill="var(--muted)" />
+<text x="270.8" y="78.3" font-size="14" text-anchor="middle" fill="var(--muted)">hit</text>
+<text x="270.8" y="170" font-size="14" text-anchor="middle" fill="var(--muted)">hit</text>
+<text x="200" y="326.7" font-size="14" text-anchor="middle" fill="var(--muted)">Store the document versions with every saved answer.</text>
+</svg>
+</Diagram>
+
+## Keeping it fresh
+
+Store the version of every document used next to the answer. On a hit, compare those versions with the current ones. If any changed, throw the entry away.
+
+That handles edits. It doesn't handle **new** documents. Suppose the saved answer came from the old lease alone, and then the amendment arrives as a separate file. The old lease hasn't changed, so every version still matches, and the cache keeps saying 60 days.
+
+Three defences, and you want at least two:
+
+- **A time limit** on every entry, a day for example, so mistakes don't live long.
+- **A collection version** in the key. It goes up whenever anything is added to the "leases" collection.
+- **Links between documents**, so adding an amendment marks its parent as changed.
+
+## Level 2: the semantic cache
+
+"When does the Fernhill gate open?" and "Fernhill gate opening time?" have different keys and the same answer. A semantic cache compares the question's embedding with saved ones and reuses the answer if they are close enough. The article uses a cosine similarity above 0.97, and tells the user that a similar question was matched.
+
+Here is the danger:
+
+<Example file="13-cache.py" />
+
+```text
+MISS  60 days
+HIT   60 days
+MISS  60 days  <- other group, own entry
+STALE 90 days  <- lease changed
+
+0.962  other warehouse, other answer
+0.333  other words, same answer
+```
+
+Two long questions that differ only in the warehouse name score 0.962. Their answers are 90 days and 30 days. Two questions that do mean the same score 0.333. These are simple word-count vectors, and real embeddings do much better on the second pair. But the first problem remains with real ones: a name, a number or a "not" changes the answer and hardly moves the vector.
+
+<Playground id="semantic-cutoff" />
+
+The similarities here are made up, and the problem is real: the wrong pairs sit in between the right ones. The first cut-off with no wrong answer also misses four of the five good reuses.
+
+No fixed cut-off is safe for all questions. The [vCache paper](https://arxiv.org/abs/2502.03771v4) makes this point and learns a separate cut-off for each saved question.
+
+<Callout type="idea" title="A simple safeguard">
+
+Before reusing an answer, pull the names, numbers and codes out of both questions. If they differ, treat it as a miss. And don't use a semantic cache at all for legal, medical or money questions.
+
+</Callout>
+
+The article sets a target of 40% cache hits. Whether that's possible depends on how often your users repeat themselves. A public help page might reach it. An analyst tool where each question is new won't, and loosening the cut-off to hit the target will only serve wrong answers faster.
+
+You can also cache smaller parts with less risk: the embedding of a question, or a long prompt prefix that your model provider can reuse.
+
+<Callout type="example" title="Change it and run it again">
+
+Take `sorted(groups)` out of the key. The warehouse group now gets a HIT on the legal team's answer. That is the leak, in one line.
+
+</Callout>
+
+## Memory within a conversation
+
+A person asks about Fernhill, then types "and Oakridge?" Searching for "and Oakridge?" finds nothing useful.
+
+The article adds relevant earlier turns to the search. A common and cleaner way is to have a small model rewrite the message into a full question first: "How much notice do we have to give to leave the Oakridge warehouse?" Search with that, cache with that, and log both.
+
+## Memory across conversations
+
+When an expert corrects an answer, save the correction and use it next time a similar question comes up. In the article, corrections are tagged by topic and added to the system prompt.
+
+It's a good idea with a risk. Whatever goes into the system prompt is trusted, so one wrong or malicious correction affects everyone. So:
+
+- only named experts can add one, and a second person approves it
+- it has an owner, a scope and an expiry date
+- it is shown as a source, with its author
+
+Better still, fix the document. A correction that lives only in the assistant's memory is a second truth, and in a year nobody will know which is right.
+
+## Common mistakes
+
+- **Leaving access out of the key.** It's a data leak with a fast response time.
+- **Saving refusals and errors.** The document arrives an hour later and the cache still says "not found".
+- **Forgetting the prompt version** in the key. You improve the prompt and old answers keep coming.
+
+## Recap
+
+Put the question, settings, model, prompt version and access groups in the key. Store document versions, add a time limit, and remember that new documents can also make an answer stale. Use semantic caching for low-risk questions only. Rewrite follow-ups into full questions.
+
+## Interview practice
+
+<Interview question="How do you invalidate cached answers when documents change?">
+
+With each entry I'd store the ids and versions of the documents behind it. Then there are two choices. I can check versions on every hit, which costs one quick lookup and is always right. Or I can keep a reverse map from document to cache keys and delete on change, which is faster to read and can miss something if an event is lost. I'd start with checking on read.
+
+Neither covers a new document that changes the answer. For that I'd put a collection version in the key and set a time limit. That lowers the hit rate for collections that change often, and I'd accept it for leases and not for canteen menus.
+
+</Interview>
+
+<Interview question="Would you use a semantic cache in a bank's assistant?">
+
+Not for answers about accounts, fees or rules. Two questions can be nearly identical in embedding space and differ in one number or one "not", and there a wrong reuse is expensive.
+
+I'd use an exact cache with access in the key, and cache safe parts such as embeddings. If repeated questions are a real cost, I'd use semantic matching to suggest: "Did you mean one of these answered questions?" Then a person confirms the match. For public questions like branch opening hours I'd allow it, with a check that names and numbers are the same.
+
+</Interview>

@@ -1,0 +1,249 @@
+---
+title: "The whole design, as an interview answer"
+summary: Put all the parts together in 45 minutes, with numbers, trade-offs and the questions you'll be asked.
+minutes: 34
+objectives:
+  - Lead a RAG system design interview from first question to last
+  - Do the sizing on a whiteboard
+  - Defend each choice and name its weak spot
+---
+
+"Design a question-answering system over 10 million internal documents. Answers must be reliable. You have 45 minutes."
+
+You now know every part. What remains is telling it in a good order. Here is one way to use the time.
+
+| Minutes | What you do |
+|---|---|
+| 0 to 6 | Ask questions, agree on goals |
+| 6 to 12 | Size it |
+| 12 to 20 | Draw the two paths |
+| 20 to 35 | Go deep on two or three parts |
+| 35 to 42 | Failures, quality, rollout |
+| 42 to 45 | Weak spots and next steps |
+
+## Ask first
+
+Don't draw yet. Ask what changes the design:
+
+- **What are the documents?** Types, average length, languages, scans?
+- **How often do they change,** and how soon must a change show up?
+- **Who may see what?** One company or many customers?
+- **How many questions,** and how fast must answers come?
+- **What does a wrong answer cost?** This sets how often you refuse.
+
+Then say your assumptions aloud: "I'll take 2,000 tokens per document, 1% changing daily, a million questions a day, first words within 1.5 seconds, and per-document access rules. A wrong answer is worse than no answer."
+
+And set the goal honestly: "I can't promise zero hallucination. I'll aim for at least 95% of answers fully supported by their sources, and a refusal when the evidence is weak."
+
+## Size it
+
+<Example file="16-capacity.py" />
+
+```text
+chunks: 60,000,000 (6 per document)
+tokens to embed: 22.5 billion
+  at $0.02 per million: $450
+  at $0.13 per million: $2,925
+
+memory (HNSW links add 8 GB)
+  384 dims, float32    92 GB
+  1024 dims, int8      61 GB
+  3072 dims, float32  737 GB
+  PQ codes and ids    4.3 GB
+
+questions a second: 12, at peak 58
+model cost per question: $0.018
+  per day: $18,000
+  with 40% cache hits: $10,800
+```
+
+On a whiteboard, round hard:
+
+- 6 chunks each, so **60 million chunks**
+- 384 numbers x 4 bytes x 60 million is about **90 GB**, or 100 GB with HNSW links
+- 1 million questions a day is **12 a second**, about **60 at peak**
+- 1% daily change is 100,000 documents, or 600,000 chunks: **7 a second**. Easy.
+- Reranking at peak: 60 questions x 60% cache misses x 50 pairs is **1,800 pairs a second**. That is all of one older GPU, so plan three.
+
+Then say what the numbers mean: "The index fits in memory on a handful of machines. Ingestion is light after the first load. The model calls are the main cost."
+
+<Callout type="example" title="Change it and run it again">
+
+Halve the chunks to 200 tokens with an overlap of 25. The vector count doubles to 120 million and so does the memory. The embedding bill hardly moves, because the text is the same.
+
+</Callout>
+
+## Draw two paths
+
+<Diagram caption="The ingest path fills the index. The question path reads it. Everything reports to traces and evals.">
+<svg viewBox="0 0 400 550" role="img" aria-label="The whole system: an ingest path and a question path that meet at the index" font-family="inherit">
+<text x="95.8" y="20" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Ingest path</text>
+<text x="295.8" y="20" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Question path</text>
+<rect x="16.7" y="33.3" width="158.3" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="95.8" y="55.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Sources</text>
+<text x="95.8" y="72.5" font-size="14" text-anchor="middle" fill="var(--muted)">change events</text>
+<line x1="95.8" y1="83.3" x2="95.8" y2="97.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="95.8,105 91.7,97.5 100,97.5" fill="var(--muted)" />
+<rect x="16.7" y="105" width="158.3" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="95.8" y="127.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Clean + hash</text>
+<text x="95.8" y="144.2" font-size="14" text-anchor="middle" fill="var(--muted)">skip unchanged</text>
+<line x1="95.8" y1="155" x2="95.8" y2="169.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="95.8,176.7 91.7,169.2 100,169.2" fill="var(--muted)" />
+<rect x="16.7" y="176.7" width="158.3" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="95.8" y="199.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Chunk + embed</text>
+<text x="95.8" y="215.8" font-size="14" text-anchor="middle" fill="var(--muted)">60M chunks</text>
+<line x1="95.8" y1="226.7" x2="95.8" y2="240.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="95.8,248.3 91.7,240.8 100,240.8" fill="var(--muted)" />
+<rect x="16.7" y="248.3" width="158.3" height="91.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="95.8" y="283.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Index</text>
+<text x="95.8" y="300" font-size="14" text-anchor="middle" fill="var(--muted)">vectors + keywords</text>
+<text x="95.8" y="316.7" font-size="14" text-anchor="middle" fill="var(--muted)">versions, access</text>
+<rect x="216.7" y="33.3" width="166.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="300" y="55.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Sign-in, access</text>
+<text x="300" y="72.5" font-size="14" text-anchor="middle" fill="var(--muted)">who is asking?</text>
+<line x1="300" y1="83.3" x2="300" y2="97.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,105 295.8,97.5 304.2,97.5" fill="var(--muted)" />
+<rect x="216.7" y="105" width="166.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="300" y="127.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Cache</text>
+<text x="300" y="144.2" font-size="14" text-anchor="middle" fill="var(--muted)">exact, then semantic</text>
+<line x1="300" y1="155" x2="300" y2="169.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,176.7 295.8,169.2 304.2,169.2" fill="var(--muted)" />
+<rect x="216.7" y="176.7" width="166.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="300" y="199.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Rewrite question</text>
+<text x="300" y="215.8" font-size="14" text-anchor="middle" fill="var(--muted)">stand-alone form</text>
+<line x1="300" y1="226.7" x2="300" y2="240.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,248.3 295.8,240.8 304.2,240.8" fill="var(--muted)" />
+<rect x="216.7" y="248.3" width="166.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="300" y="270.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Hybrid search</text>
+<text x="300" y="287.5" font-size="14" text-anchor="middle" fill="var(--muted)">top 50</text>
+<line x1="300" y1="298.3" x2="300" y2="312.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,320 295.8,312.5 304.2,312.5" fill="var(--muted)" />
+<rect x="216.7" y="320" width="166.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="300" y="342.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Rerank + gate</text>
+<text x="300" y="359.2" font-size="14" text-anchor="middle" fill="var(--muted)">top 10, or refuse</text>
+<line x1="300" y1="370" x2="300" y2="384.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,391.7 295.8,384.2 304.2,384.2" fill="var(--muted)" />
+<rect x="216.7" y="391.7" width="166.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="300" y="414.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Generate</text>
+<text x="300" y="430.8" font-size="14" text-anchor="middle" fill="var(--muted)">with citations</text>
+<line x1="300" y1="441.7" x2="300" y2="455.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,463.3 295.8,455.8 304.2,455.8" fill="var(--muted)" />
+<rect x="216.7" y="463.3" width="166.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="300" y="485.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Check + answer</text>
+<text x="300" y="502.5" font-size="14" text-anchor="middle" fill="var(--muted)">warn or refuse</text>
+<line x1="175" y1="273.3" x2="209.2" y2="273.3" stroke="var(--accent)" stroke-width="2" />
+<polygon points="216.7,273.3 209.2,277.5 209.2,269.2" fill="var(--accent)" />
+<rect x="16.7" y="391.7" width="158.3" height="121.7" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="95.8" y="433.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Traces + evals</text>
+<text x="95.8" y="450" font-size="14" text-anchor="middle" fill="var(--muted)">every stage reports</text>
+<text x="95.8" y="466.7" font-size="14" text-anchor="middle" fill="var(--muted)">golden set in CI</text>
+<text x="95.8" y="483.3" font-size="14" text-anchor="middle" fill="var(--muted)">alerts on trends</text>
+<line x1="216.7" y1="416.7" x2="182.5" y2="416.7" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5" />
+<polygon points="175,416.7 182.5,412.5 182.5,420.8" fill="var(--muted)" />
+<line x1="216.7" y1="488.3" x2="182.5" y2="488.3" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5" />
+<polygon points="175,488.3 182.5,484.2 182.5,492.5" fill="var(--muted)" />
+</svg>
+</Diagram>
+
+Walk through it once with a single question, out loud:
+
+"The manager asks about the Fernhill notice period. We know who they are from sign-in, and look up their groups. The cache has nothing. The question is already complete, so no rewrite is needed. Vector and keyword search run side by side, both limited to documents this person may read. We fuse the lists into 50 candidates and the reranker picks 10. The amendment is on top, well above the cut-off. The model answers '90 days', citing the amendment. Code checks that the source exists and that '90 days' is in it. We show the answer with a link to the page, and store the trace."
+
+## Go deep
+
+Pick the parts your interviewer cares about. Have a choice, a reason and a cost ready for each.
+
+**Chunking: by headings, about 400 tokens, title included.** Rules stay whole. It costs parsing work for each file type.
+
+**Search: BM25 and vectors, joined with RRF at first.** Codes and reworded questions both work. It costs a second index.
+
+**Index: HNSW in shards, with two copies.** High recall and quick inserts. It costs about 200 GB of memory.
+
+**Reranking: a small cross-encoder, 50 down to 10.** The best order for the money. It costs a few GPUs.
+
+**Refusing: a minimum relevance, and a cut-off from labelled questions.** Here a wrong answer costs more than none. Some good answers are lost.
+
+**Checking: numbers by code, meaning by a small model.** It catches invented facts. It adds delay on risky topics.
+
+**Access: filter inside the search.** The model never sees forbidden text. It makes the index work harder.
+
+For the index: 100 GB in shards of about 15 GB makes 7 shards, and 14 machines with a second copy. A question goes to all 7 shards and the results are merged. Storing numbers in 1 byte takes the vectors down to 23 GB and saves most of those machines, if recall holds up.
+
+## Talk about failure
+
+Strong candidates bring this up before they're asked.
+
+- **The reranker is down.** Use the fused order, note lower confidence, refuse more often.
+- **The model provider is down.** Show the best passages with links. That's still useful.
+- **An index shard is down.** Read its copy. If both are gone, say that results may be incomplete.
+- **Ingestion is stuck.** Answers keep working and get old. Alert on the oldest waiting change.
+- **A bad release.** Every prompt, model and index has a version. Switch back.
+
+## Roll it out in steps
+
+1. **A golden set of 100 questions,** before any tuning.
+2. **One department, 50,000 documents,** plain vector search with citations and access control. Measure.
+3. **Add hybrid search, then reranking.** Keep each only if the numbers improve.
+4. **Add the cut-off and the checks.** Tune them on real refusals.
+5. **Load the rest,** then add caching once you can see which questions repeat.
+
+Access control is in the first version. You can't bolt it on after a leak.
+
+## The article's memory word
+
+The article sums up its framework as SYNCHRONIC. Now that you know the parts, it works as a checklist while you draw:
+
+- **S**tandardize ingestion: lesson 3
+- **Y**ield hybrid results: lessons 5 and 6
+- **N**arrow with ANN: lesson 7
+- **C**ross-encode: lesson 8
+- **H**alt on low confidence: lesson 9
+- **R**estrict the model: lesson 10
+- **O**rigin citations: lesson 10
+- **N**ames and claims checked: lesson 11
+- **I**nspect continuously: lesson 12
+- **C**ache and invalidate: lesson 13
+
+Four things aren't in the word, so remember them yourself: **chunking, access control, deletes and cost.**
+
+## Common mistakes in the interview
+
+- **Drawing before asking.**
+- **Naming products instead of reasons.** Say "a graph index in memory, because recall matters and it fits", and then a product if asked.
+- **Saying "zero hallucination".** It invites the question you can't answer.
+- **Using 10 million as the vector count.**
+- **Never mentioning evals.** It's what separates a demo from a system.
+
+## Recap
+
+Ask, size, draw two paths, go deep on a few choices, talk about failure, roll out in steps. For each choice, give the reason and the cost. Now say it aloud. The timer takes you through a 10-minute version. Do it once with the hints and once without, then again in three days.
+
+<Playground id="talk-timer" />
+
+## Interview practice
+
+<Interview question="Give the two-minute version of your design.">
+
+There are two paths. On the ingest path, change events flow through a queue to workers that clean the text, skip what hasn't changed, cut documents by their headings and embed the pieces. That gives 60 million chunks, each stored with version and access groups in a vector index and a keyword index.
+
+On the question path we identify the user, try the cache, and run both searches filtered to what they may read. We fuse the lists, rerank 50 candidates down to 10 and check the evidence. If it's weak, we refuse. Otherwise the model answers from those chunks with citations, and we check the claims before or just after showing it.
+
+Traces and a golden set sit across both paths, so every change is measured. The biggest costs are model calls and index memory. The biggest risk is retrieving an outdated or wrong document, so most of the effort goes there.
+
+</Interview>
+
+<Interview question="Now make it 1 billion documents. What breaks first?">
+
+Memory. Six billion chunks at 384 dimensions is about 9 TB of vectors, before links. I'd move from HNSW in memory to compressed codes: 64 bytes each is about 400 GB, with full vectors on SSD to re-score the best few hundred.
+
+Then fan-out. Asking every shard makes each question as slow as the slowest one, so I'd route by customer, department or document type and search only the relevant part. The first embedding run becomes a real project: over 2 trillion tokens. And evaluation gets harder, because near-duplicates multiply, so I'd invest in removing duplicates and in metadata filters before better models. The question path keeps its shape.
+
+</Interview>
+
+<Interview question="Would you let an agent do the searching instead of one fixed search?">
+
+For questions that need several steps, yes. "Which of our leases have a longer notice period than Fernhill?" can't be answered by one search. An agent can look up Fernhill, then search the others, and check whether it has enough.
+
+It costs more and is less predictable: several model calls, more delay, more ways to go wrong. So I'd keep the fixed path as the default and send only multi-step questions to the agent, with a limit on steps and spending. The search becomes a tool it calls, with the same access filter, citations and checks. I'd need separate test questions for it, since I'd be grading the path it took as well as the final answer.
+
+</Interview>

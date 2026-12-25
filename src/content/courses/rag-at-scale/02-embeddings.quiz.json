@@ -1,0 +1,62 @@
+[
+  {
+    "id": "emb-dot",
+    "question": "Two vectors both have length 1. What is their cosine similarity?",
+    "options": [
+      "Their dot product",
+      "The distance between their ends",
+      "The sum of their lengths",
+      "The difference of their first numbers"
+    ],
+    "answer": 0,
+    "why": "With length 1, dividing by the lengths changes nothing, so only the dot product is left."
+  },
+  {
+    "id": "emb-code",
+    "question": "Which question is meaning search most likely to get wrong?",
+    "options": [
+      "How do I end the contract early?",
+      "What does E-4417 mean?",
+      "Can we leave the building sooner?",
+      "Who looks after the lights?"
+    ],
+    "answer": 1,
+    "why": "A rare code carries little meaning, so its vector is vague. The other three are reworded ideas, which embeddings handle well."
+  },
+  {
+    "id": "emb-mix",
+    "question": "You embed new documents with a better model and leave the old vectors in the same index. What happens?",
+    "options": [
+      "Search improves a little",
+      "The index converts the old vectors",
+      "Scores between the two groups mean nothing",
+      "Only the new documents get slower"
+    ],
+    "answer": 2,
+    "why": "Each model has its own map. Positions from two maps can't be compared."
+  },
+  {
+    "id": "emb-truncate",
+    "question": "You embed a 2,000-word chapter with `all-MiniLM-L6-v2`. What is in the vector?",
+    "options": [
+      "All of it, with less detail",
+      "The most important sentences",
+      "Nothing, because the call fails",
+      "Only roughly the first page"
+    ],
+    "answer": 3,
+    "why": "The model cuts its input at 256 word pieces and gives no error. The rest is not in the vector."
+  },
+  {
+    "id": "emb-opposite",
+    "question": "\"You may end the lease\" and \"You may not end the lease\" get similar vectors. Why?",
+    "options": [
+      "The model has a bug",
+      "Both are about the same topic",
+      "Short sentences always score high",
+      "They have the same length"
+    ],
+    "answer": 1,
+    "why": "Embeddings mostly capture what a text is about. One small word that flips the meaning moves the vector only a little."
+  }
+]

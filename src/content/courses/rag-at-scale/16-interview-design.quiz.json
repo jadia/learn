@@ -1,0 +1,74 @@
+[
+  {
+    "id": "iv-first",
+    "question": "What do you do in the first minutes of the interview?",
+    "options": [
+      "Draw the vector database and its shards",
+      "Ask about users, access and change",
+      "Choose the model",
+      "Estimate the memory"
+    ],
+    "answer": 1,
+    "why": "Those answers decide the design. Sizing and drawing come after."
+  },
+  {
+    "id": "iv-qps",
+    "question": "One million questions a day is about how many a second on average?",
+    "options": [
+      "12",
+      "120",
+      "1.2",
+      "1,000"
+    ],
+    "answer": 0,
+    "why": "1,000,000 / 86,400 = 11.6. Multiply by about 5 for the peak."
+  },
+  {
+    "id": "iv-down",
+    "question": "The model provider is down. What is the best fallback?",
+    "options": [
+      "Show an error page",
+      "Answer from the semantic cache whatever the match",
+      "Turn off access checks",
+      "Show the best passages"
+    ],
+    "answer": 3,
+    "why": "Search still works, and the passage often answers the question."
+  },
+  {
+    "id": "iv-rollout",
+    "question": "Which part belongs in the very first version?",
+    "options": [
+      "Semantic cache",
+      "An agent",
+      "Access control",
+      "A second model"
+    ],
+    "answer": 2,
+    "why": "A leak can't be undone. The others can wait until measurements ask for them."
+  },
+  {
+    "id": "iv-billion",
+    "question": "The library grows from 10 million to 1 billion documents. What breaks first?",
+    "options": [
+      "The prompt",
+      "Memory for the vectors",
+      "The reranker",
+      "The citations"
+    ],
+    "answer": 1,
+    "why": "6 billion vectors of 384 numbers need about 9 TB. The reranker still sees 50 chunks per question."
+  },
+  {
+    "id": "iv-weak",
+    "question": "Which sentence is strongest in an interview?",
+    "options": [
+      "We use product X because it is very popular",
+      "This design never hallucinates",
+      "HNSW fits in memory; deletes are weak",
+      "More layers always make it safer"
+    ],
+    "answer": 2,
+    "why": "It has a choice, a reason with a number, and an honest cost."
+  }
+]

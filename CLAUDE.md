@@ -28,7 +28,7 @@ Work on several lessons in parallel if you can, but have one pass over the whole
 
 - **Start from a problem.** Open each lesson with a concrete situation where the idea is needed. Then the idea, then its name.
 - **Beginner first.** Explain every term at first use with `<Term>`. Use one running example through the whole course.
-- **One lesson, one question.** 10 to 15 minutes, 3 to 5 objectives, each something the reader can do.
+- **One lesson, one question.** 10 to 15 minutes of reading, 3 to 5 objectives, each something the reader can do. Set `minutes` to about twice the reading time, because the quiz, the cards and trying things out take as long again.
 - **Your own words.** Never copy or closely paraphrase an article's text, headings, code or figures. Make your own explanation, examples and diagrams. Credit and link every source in `course.json`.
 - **Show, then tell.** A small number worked through by hand beats a definition. A diagram beats a paragraph when it shows a flow, a structure or a comparison. Skip decoration.
 - **Let them play with it.** Hands-on parts are what the owner likes most. Where a lesson has a number, a rule or a process that can vary, give it both a short script to run (`<Example>`) and a small widget that shows the effect at once (`<Playground>`), like the slider that recalculates review days. Ask a question before the widget ("What happens to the gaps at ease 1.3?") so they predict first, then try. Aim for a script or a widget in most lessons.

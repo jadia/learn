@@ -1,0 +1,158 @@
+---
+title: Knowing when to say "I don't know"
+summary: Score the evidence before writing an answer, and refuse when it is too thin.
+minutes: 22
+objectives:
+  - Build a confidence score from four signals
+  - Explain what moving the cut-off gains and loses
+  - Spot two ways a confident score can still be wrong
+---
+
+Someone asks, "What is the notice period for the Larkmoor warehouse?" Brindlecove has never rented a warehouse called Larkmoor. Search doesn't know that. It returns the ten closest chunks anyway, because it always returns something. Clause 7.3 of the Oakridge lease comes first.
+
+If those chunks go to the model, there is a good chance it answers "30 days".
+
+Remember the Google study from lesson 1: poor context can make wrong answers more likely than no context. So before generating, we ask whether this evidence is good enough. This is step 4 in the article.
+
+## Four signals
+
+<Diagram caption="The article's weights. The cut-off is 0.65.">
+<svg viewBox="0 0 400 275" role="img" aria-label="Evidence is scored, then either answered or refused" font-family="inherit">
+<rect x="16.7" y="11.7" width="158.3" height="46.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="95.8" y="32.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Relevance</text>
+<text x="95.8" y="49.2" font-size="14" text-anchor="middle" fill="var(--muted)">weight 0.5</text>
+<line x1="175" y1="35" x2="214.2" y2="93.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="218.3,100 210.7,96.1 217.7,91.4" fill="var(--muted)" />
+<rect x="16.7" y="71.7" width="158.3" height="46.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="95.8" y="92.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Freshness</text>
+<text x="95.8" y="109.2" font-size="14" text-anchor="middle" fill="var(--muted)">weight 0.2</text>
+<line x1="175" y1="95" x2="211.5" y2="111.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="218.3,115 209.8,115.7 213.2,108.1" fill="var(--muted)" />
+<rect x="16.7" y="131.7" width="158.3" height="46.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="95.8" y="152.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Authority</text>
+<text x="95.8" y="169.2" font-size="14" text-anchor="middle" fill="var(--muted)">weight 0.2</text>
+<line x1="175" y1="155" x2="211.8" y2="133.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="218.3,130 213.9,137.3 209.8,130.2" fill="var(--muted)" />
+<rect x="16.7" y="191.7" width="158.3" height="46.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="95.8" y="212.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Agreement</text>
+<text x="95.8" y="229.2" font-size="14" text-anchor="middle" fill="var(--muted)">weight 0.1</text>
+<line x1="175" y1="215" x2="214.4" y2="151.4" stroke="var(--muted)" stroke-width="2" />
+<polygon points="218.3,145 217.9,153.6 210.8,149.2" fill="var(--muted)" />
+<rect x="220" y="86.7" width="66.7" height="75" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="253.3" y="130" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Score</text>
+<rect x="320" y="33.3" width="71.7" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="355.8" y="65" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Answer</text>
+<rect x="320" y="166.7" width="71.7" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="355.8" y="198.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Refuse</text>
+<line x1="286.7" y1="108.3" x2="315.1" y2="75.7" stroke="var(--muted)" stroke-width="2" />
+<polygon points="320,70 318.2,78.4 311.9,72.9" fill="var(--muted)" />
+<line x1="286.7" y1="141.7" x2="315.1" y2="174.3" stroke="var(--muted)" stroke-width="2" />
+<polygon points="320,180 311.9,177.1 318.2,171.6" fill="var(--muted)" />
+<text x="355.8" y="101.7" font-size="14" text-anchor="middle" fill="var(--muted)">above</text>
+<text x="355.8" y="236.7" font-size="14" text-anchor="middle" fill="var(--muted)">below</text>
+</svg>
+</Diagram>
+
+- **Relevance:** how well the chunk matches, from the reranker or the fused score.
+- **Freshness:** full marks for documents under two years old, then a slow decline.
+- **Authority:** a signed lease counts for more than a chat message.
+- **Agreement:** do the top chunks say the same thing?
+
+```text
+confidence = 0.5 x relevance
+           + 0.2 x freshness
+           + 0.2 x authority
+           + 0.1 x agreement
+```
+
+<Callout type="example" title="The 90-day amendment">
+
+Relevance 0.88, one year old so freshness 1.0, signed contract so authority 1.0, agreement 0.6.
+
+0.5 x 0.88 + 0.2 x 1.0 + 0.2 x 1.0 + 0.1 x 0.6 = 0.44 + 0.20 + 0.20 + 0.06 = **0.90**. Above 0.65, so we answer.
+
+</Callout>
+
+If every chunk falls below the cut-off, the system doesn't generate. It says it couldn't find enough information. A good refusal also helps: "I found leases for Fernhill and Oakridge, but nothing for Larkmoor."
+
+## Moving the cut-off
+
+A higher cut-off means fewer wrong answers and more refusals. You can't have both. Move the slider and watch the four counts.
+
+<Playground id="confidence-cutoff" />
+
+At 0.65, 3 of the 24 answers are wrong, about 13%, and 5 good answers are refused. At 0.80 nothing is wrong, and 16 good answers are lost. Which is better depends on the cost of a mistake. For canteen opening hours, answer more. For ending a lease, refuse more.
+
+<Callout type="warning" title="Don't copy 0.65">
+
+A cut-off only means something for one set of models, weights and documents. A reranker that gives raw scores can return 8.6. Another might rarely go above 0.6. Take the article's numbers as an example and pick your own from labelled questions, as the program below does. Pick it again whenever you change a model.
+
+</Callout>
+
+## Try it
+
+<Example file="09-confidence-gate.py" />
+
+```text
+0.90  amendment, 1 year old
+0.77  first lease, 7 years
+0.54  chat message, 1 year
+
+cut-off | answered | wrong | good ones lost
+   0.00 |     100% | 21.4% |    0
+   0.55 |      87% | 14.1% |   36
+   0.60 |      80% | 11.4% |   73
+   0.65 |      69% |  7.9% |  153
+   0.70 |      54% |  5.9% |  277
+   0.80 |      20% |  3.6% |  597
+```
+
+Raising the cut-off from 0.65 to 0.70 lowers wrong answers from 7.9% to 5.9%, and throws away another 124 good ones. Now you can discuss that trade with whoever owns the product.
+
+<Callout type="example" title="Change it and run it again">
+
+Change `0.95` to `0.70`, so the model often answers wrongly even with good evidence. At every cut-off, at least 30% of answers are now wrong. A gate removes weak evidence. It cannot fix a weak generator.
+
+</Callout>
+
+## Two ways the score can fool you
+
+**A weighted average hides a bad part.** Take a chunk that hardly matches, with relevance 0.35, but is new, official and in agreement with its neighbours:
+
+```text
+0.175 + 0.2 + 0.2 + 0.1 = 0.675
+```
+
+It passes. A fresh, official document about the wrong thing is still about the wrong thing. Give relevance its own minimum, and check that first.
+
+**Old is not the same as out of date.** The first Fernhill lease, seven years old, scores 0.77 and passes too. But it says 60 days, and the amendment replaced it. Meanwhile a twenty-year-old safety rule may be fully in force. Age is a guess. If your metadata can say "replaced by document X", use that and drop the replaced version from the search.
+
+Agreement deserves the same suspicion. Five copies of one wrong page agree perfectly. Remove duplicates before you count votes.
+
+## Common mistakes
+
+- **Gating on the top chunk's vector similarity alone.** The Larkmoor question matches the Oakridge clause very well.
+- **Refusing without saying why.** People ask again in other words, five times.
+- **Not logging refusals.** They are a free list of missing documents and failed searches.
+
+## Recap
+
+Search always returns something, so decide whether it is good enough. Score relevance, freshness, authority and agreement, with a minimum on relevance. Choose the cut-off from labelled questions and the cost of being wrong. Treat 0.65 as an example.
+
+## Interview practice
+
+<Interview question="How would you set the threshold for refusing to answer?">
+
+I'd gather a few hundred real questions, including some our documents can't answer. For each I'd record the confidence and whether the answer was right. Then I'd sweep the cut-off and plot two things: the share of questions answered, and the error rate among those.
+
+The choice is a business one. I'd ask what a wrong answer costs compared with a refusal, then take the lowest cut-off that meets the error target. I'd confirm it on held-out questions, and re-check it on a schedule and after every model change. High-risk topics can have their own, stricter value.
+
+</Interview>
+
+<Interview question="The system refuses too often. What do you do?">
+
+I'd sample the refusals and sort them into three piles. In the first, the answer isn't in our documents, so refusing was right and we have a content gap. In the second, the answer exists but wasn't retrieved, so I'd work on chunking, search or permissions. In the third, the right chunk was found and scored too low, so the score needs calibration or a different weight.
+
+Only the third pile is about the threshold. Lowering it to fix the second pile would let bad evidence through and turn refusals into wrong answers.
+
+</Interview>

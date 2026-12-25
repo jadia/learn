@@ -1,0 +1,160 @@
+---
+title: Seeing inside, and paying for it
+summary: Trace every question from start to finish, find where time goes, and know what each answer costs.
+minutes: 22
+objectives:
+  - Read a RAG trace and find the slow stage
+  - Explain p50, p95 and p99, and why they don't add up
+  - Estimate the cost of a question and reduce it
+---
+
+A user writes, "The assistant told me 60 days, and it was 90." It happened last Thursday. What did the search return? Did the amendment show up and lose, or was it never found? Which prompt was live?
+
+If you didn't record it, you can only guess. Observability means the answer is already written down. This is step 10, the last in the article.
+
+## What a trace looks like
+
+A trace follows one question through every stage. The article shows one from its demo. Here it is as a timeline:
+
+<Diagram caption="Vector and keyword search run side by side, so only the slower one counts.">
+<svg viewBox="0 0 400 250" role="img" aria-label="Timeline of one question: generation takes most of the time" font-family="inherit">
+<text x="13.3" y="36.7" font-size="14" text-anchor="start" fill="var(--text)">Keyword</text>
+<rect x="83.3" y="20" width="3.3" height="25" rx="3.3" fill="var(--muted)" />
+<text x="90.6" y="36.7" font-size="14" text-anchor="start" fill="var(--text)">3 ms</text>
+<text x="13.3" y="80" font-size="14" text-anchor="start" fill="var(--text)">Vector</text>
+<rect x="83.3" y="63.3" width="3.3" height="25" rx="3.3" fill="var(--muted)" />
+<text x="91.7" y="80" font-size="14" text-anchor="start" fill="var(--text)">8 ms</text>
+<text x="13.3" y="123.3" font-size="14" text-anchor="start" fill="var(--text)">Rerank</text>
+<rect x="85" y="106.7" width="37.5" height="25" rx="3.3" fill="var(--warn)" />
+<text x="129.2" y="123.3" font-size="14" text-anchor="start" fill="var(--text)">180 ms</text>
+<text x="13.3" y="166.7" font-size="14" text-anchor="start" fill="var(--text)">Generate</text>
+<rect x="122.5" y="150" width="258.3" height="25" rx="3.3" fill="var(--accent)" />
+<text x="251.7" y="166.7" font-size="14" text-anchor="middle" fill="var(--bg)" font-weight="600">1,240 ms</text>
+<line x1="83.3" y1="193.3" x2="380.8" y2="193.3" stroke="var(--border)" stroke-width="2" />
+<text x="83.3" y="211.7" font-size="14" text-anchor="middle" fill="var(--muted)">0</text>
+<text x="291.7" y="211.7" font-size="14" text-anchor="middle" fill="var(--muted)">1,000 ms</text>
+<text x="200" y="238.3" font-size="14" text-anchor="middle" fill="var(--text)">Total 1,428 ms, of which 87% is writing the answer</text>
+</svg>
+</Diagram>
+
+Let's read it like a detective. Vector search returned 30 candidates and keyword search 12. After merging there were 38, so 4 were found by both. The best 15 were reranked. The top chunk scored 0.847 against a cut-off of 0.65, so the system answered, and faithfulness came out at 0.91.
+
+And the time: 8 + 180 + 1,240 = 1,428 ms, and 87% of that was the model writing. Making vector search twice as fast would save 4 ms.
+
+<Callout type="remember" title="Look before you optimise">
+
+People love to tune the vector database. Look at the trace first. The time is usually in generation, then reranking.
+
+</Callout>
+
+## What to record
+
+For each question, as the article advises:
+
+- time per stage
+- ids and scores of the chunks found, and which ones the reranker dropped
+- the full prompt, and the raw reply before any clean-up
+- quality scores, and whether the cache was used
+
+I'd add the versions of the prompt, model, index and settings. Without them you can't replay the question.
+
+Then make traces searchable by document, user session, question and time. "Show every answer that used the old Fernhill lease" should take seconds.
+
+The usual tools: OpenTelemetry for traces, Prometheus and Grafana for numbers over time, and a log store such as Elasticsearch or Loki.
+
+<Callout type="warning" title="Traces hold secrets">
+
+A full prompt contains the text of confidential documents. Give trace storage the same access rules as the documents, remove personal data where you can, and set an expiry date.
+
+</Callout>
+
+## Percentiles
+
+An average hides pain. Use percentiles instead. If p95 is 2.4 seconds, then 95 of 100 questions finish within that and 5 take longer.
+
+<Example file="15-latency.py" />
+
+```text
+                   p50    p95    p99
+embed query         15     27     34
+vector search       12     25     34
+keyword search       9     19     26
+rerank              60    106    136
+generate          1092   2299   3085
+total             1185   2393   3185
+with 40% cache     795   2139   2956
+```
+
+Three things to see:
+
+- **Percentiles don't add up.** The slowest 5% of each stage are different questions, so you can't sum the p95 of the stages to get the p95 of the total. Measure the total itself.
+- **Generation decides the tail** too.
+- **A cache helps the middle, not the tail.** With 40% hits, p50 falls by a third. p99 hardly moves, because the slowest questions are misses.
+
+For the person waiting, the time to the first word often matters more than the time to the last. Stream the answer when the topic is low-risk.
+
+<Callout type="example" title="Change it and run it again">
+
+Raise `HIT_RATE` to 0.60. The p50 drops to 5 ms, because more than half of all questions are now hits. The p95 is still 1.9 seconds. A dashboard that shows only the median would call this a triumph.
+
+</Callout>
+
+## What a question costs
+
+Suppose we send 10 chunks of 400 tokens plus 500 tokens of rules and question, and get 300 tokens back. The prices here are an assumption, so put in today's: $3 per million tokens in, $15 out.
+
+```text
+in:   4,500 tokens x $3  = $0.0135
+out:    300 tokens x $15 = $0.0045
+      (prices per million tokens)
+total per question       = $0.018
+```
+
+At a million questions a day that is $18,000 a day. Three quarters of it is input: the chunks we send. So the levers are:
+
+1. **Fewer chunks.** Going from 10 to 5 saves a third of the total. A good reranker makes that safe.
+2. **A smaller model** for easy questions.
+3. **A cache.** 40% hits save 40%.
+4. **Cached prompt prefixes**, if your provider offers a lower price for repeated beginnings.
+
+<Playground id="question-cost" />
+
+Embedding everything once is cheap next to that. 60 million chunks are 22.5 billion tokens. At [$0.13 per million](https://developers.openai.com/api/docs/models/text-embedding-3-large.md) that's about $2,900.
+
+## What should wake someone up
+
+- Error rate, or p95 latency, over the limit for several minutes
+- Refusal rate suddenly double the usual. Often a broken filter or an empty index
+- Quality scores down over a long window, with enough answers to trust it
+- Ingestion stuck: the oldest waiting change is over an hour old
+- Cost per hour far above normal
+
+The article adds retrieval diversity, how many different documents show up in answers. It's worth a weekly look. If a few documents answer everything, something may be wrong with the rest.
+
+## Common mistakes
+
+- **Only logging failures.** Wrong answers look like successes.
+- **Watching averages.**
+- **Storing traces forever.** They get expensive, and they are sensitive.
+
+## Recap
+
+Record every stage, with scores and versions, so any answer can be explained and replayed. Read percentiles of the total. Most time and money go into generation, so send fewer and better chunks. Protect traces like the documents they quote.
+
+## Interview practice
+
+<Interview question="Answers take 3 seconds and we need 1.5. What do you do?">
+
+I'd open the traces and split p95 by stage. I'd expect generation to dominate. Then: do we mean the first word or the last? If it's the first, streaming may be enough.
+
+For total time I'd shorten the output, since writing time grows with length. Then send fewer chunks and try a faster model on questions where the test set shows no loss. Next I'd run independent steps side by side: both searches, and the cache lookup. An exact cache helps the median but not the tail. For p95 I'd look at queueing at peak, and set a time limit with a fallback, such as skipping the reranker when it's slow. Each step gets checked against the golden set.
+
+</Interview>
+
+<Interview question="What would you put on the dashboard for a RAG system?">
+
+One row for users: questions per minute, p50, p95 and p99 to first and last word, errors, refusals, thumbs down. One for quality: faithfulness and context relevance on a sample, and the last golden set run. One for the pipeline: time per stage, cache hits, and how many candidates each search returns. One for data: age of the oldest unprocessed change, failed documents, and documents in the source against the index. And cost per question.
+
+I'd mark releases on every graph, because most sudden changes line up with one. Each graph should link to example traces.
+
+</Interview>

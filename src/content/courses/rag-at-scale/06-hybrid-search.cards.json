@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-hybrid",
+    "front": "What is hybrid search?",
+    "back": "Running vector and keyword search side by side and merging their results."
+  },
+  {
+    "id": "c-minmax",
+    "front": "What does min-max rescaling do?",
+    "back": "Stretches a list of scores so the worst is 0 and the best is 1."
+  },
+  {
+    "id": "c-alpha",
+    "front": "What does alpha mean in weighted fusion?",
+    "back": "The share given to the vector score. The rest goes to the keyword score."
+  },
+  {
+    "id": "c-rrf",
+    "front": "The RRF formula?",
+    "back": "For each list add 1 / (60 + position), then sort by the total."
+  },
+  {
+    "id": "c-rrf-tradeoff",
+    "front": "RRF: one advantage, one drawback?",
+    "back": "It needs no rescaling. It throws away how much better one result was than the next."
+  },
+  {
+    "id": "c-fusion-goal",
+    "front": "If a reranker follows, what must fusion achieve?",
+    "back": "Get the right chunk into the candidate list. It doesn't have to be first."
+  }
+]

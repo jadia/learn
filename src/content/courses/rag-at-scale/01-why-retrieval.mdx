@@ -1,0 +1,167 @@
+---
+title: Why a model needs a library
+summary: What a language model knows, what it cannot know, and how looking things up first fixes most of it.
+minutes: 20
+objectives:
+  - Explain what RAG is in two sentences
+  - Say why you cannot paste 10 million documents into a prompt
+  - Explain why retrieval lowers made-up answers but never removes them
+---
+
+Brindlecove Freight is a made-up company that runs warehouses. It has 10 million documents: leases, manuals, staff policies, incident reports. One Monday a manager types this into the company assistant:
+
+> How much notice do we have to give to leave the Fernhill warehouse?
+
+A language model on its own answers right away: "Usually 30 days." It sounds sure of itself. It has also never seen the Fernhill lease. The right answer is 90 days. The lease first said 60, and a later one-page amendment changed it.
+
+This course builds the system that finds that page. We will use the Fernhill question all the way through.
+
+## What the model knows
+
+A large language model is trained on a huge pile of text. During training it learns to predict what comes next, and a lot of general knowledge gets baked into it along the way. Three things are missing:
+
+- **Your private documents.** They were never in the training text.
+- **Anything newer than its training.** Its knowledge stops at a date.
+- **Where it learned something.** It cannot point to the page.
+
+When it lacks a fact, it still predicts words that fit. The result reads well and may be false. That is called a hallucination.
+
+<Term name="Hallucination">A statement a model makes that is not true, or is not backed by the text it was given, written in the same confident tone as everything else.</Term>
+
+## Look it up first
+
+The fix is an open-book exam. Before the model answers, we search our documents, pick the few passages that matter, and put them in the prompt next to the question. This is retrieval-augmented generation, or RAG. The name comes from [a 2020 paper](https://arxiv.org/abs/2005.11401).
+
+<Diagram caption="The basic loop. Everything later in the course makes one of these boxes better.">
+<svg viewBox="0 0 400 275" role="img" aria-label="A question goes to a retriever, which finds passages, and a model answers from them" font-family="inherit">
+<rect x="16.7" y="16.7" width="166.7" height="46.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="100" y="37.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Question</text>
+<text x="100" y="54.2" font-size="14" text-anchor="middle" fill="var(--muted)">"How much notice?"</text>
+<rect x="16.7" y="108.3" width="166.7" height="55" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="100" y="133.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Retriever</text>
+<text x="100" y="150" font-size="14" text-anchor="middle" fill="var(--muted)">finds the passages</text>
+<rect x="233.3" y="108.3" width="150" height="55" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="308.3" y="141.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">10M documents</text>
+<line x1="100" y1="63.3" x2="100" y2="100.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="100,108.3 95.8,100.8 104.2,100.8" fill="var(--muted)" />
+<line x1="233.3" y1="126.7" x2="190.8" y2="126.7" stroke="var(--muted)" stroke-width="2" />
+<polygon points="183.3,126.7 190.8,122.5 190.8,130.8" fill="var(--muted)" />
+<line x1="183.3" y1="146.7" x2="225.8" y2="146.7" stroke="var(--muted)" stroke-width="2" />
+<polygon points="233.3,146.7 225.8,150.8 225.8,142.5" fill="var(--muted)" />
+<rect x="16.7" y="208.3" width="166.7" height="51.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="100" y="231.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Model</text>
+<text x="100" y="248.3" font-size="14" text-anchor="middle" fill="var(--muted)">reads, then writes</text>
+<rect x="233.3" y="208.3" width="150" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="308.3" y="231.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Answer</text>
+<text x="308.3" y="248.3" font-size="14" text-anchor="middle" fill="var(--muted)">90 days + source</text>
+<line x1="100" y1="163.3" x2="100" y2="200.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="100,208.3 95.8,200.8 104.2,200.8" fill="var(--muted)" />
+<text x="106.7" y="190" font-size="14" text-anchor="start" fill="var(--muted)">question + passages</text>
+<line x1="183.3" y1="234.2" x2="225.8" y2="234.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="233.3,234.2 225.8,238.3 225.8,230" fill="var(--muted)" />
+</svg>
+</Diagram>
+
+The model's job changes. It no longer has to remember the lease. It has to read a passage and answer from it, which it does far better.
+
+## Why not paste everything in?
+
+Models read text in pieces called tokens. The most a model can read at once is its context window.
+
+<Term name="Token">A piece of text, often a short word or part of a longer one. In English, 100 tokens come to about 75 words.</Term>
+
+Say a Brindlecove document averages 2,000 tokens. Then:
+
+```text
+10 million documents x 2,000 tokens
+  = 20 billion tokens
+
+  200,000-token window: 0.001% of it
+1,000,000-token window: 0.005% of it
+```
+
+<Playground id="context-share" />
+
+At full size, one call sees about one part in 20,000 at best. Something has to choose which part, and that chooser is the retriever. If it picks the wrong pages, the best model in the world answers from the wrong pages.
+
+If your whole library is small, you may not need any of this. [Anthropic suggests](https://anthropic.com/news/contextual-retrieval) simply putting everything in the prompt when it is under about 200,000 tokens, or roughly 500 pages.
+
+## What breaks as you grow
+
+The article this course is based on makes a useful point: the simple version works at a thousand documents, struggles at a million and is the wrong design at ten million. Here is what goes wrong, and where we deal with it.
+
+- **Search gets slow** when every question is compared with every passage. Lesson 7.
+- **Search gets less precise**, because ten million documents hold many near-misses, like the lease for a different warehouse. Lessons 5 to 8.
+- **Documents change**, and the index has to keep up. Lessons 3 and 14.
+- **Nobody notices** when answers get worse. Lessons 12 and 15.
+
+The article groups its ten steps under a memory word, SYNCHRONIC. You will meet the whole list in the last lesson, when each letter will mean something to you.
+
+## Does this give zero hallucination?
+
+The article's title promises "zero hallucination". Treat that as a direction to walk in, not a place you arrive.
+
+Stanford researchers tested legal research tools built on retrieval, some sold with words like "hallucination-free". The tools still made things up in [between 17% and 33% of answers](https://arxiv.org/abs/2405.20362v1). That was better than a general chatbot, and a long way from zero.
+
+Bad retrieval can even hurt. In [a Google study](https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/), one small model, Gemma, answered wrongly 10.2% of the time with no documents, and 66.1% of the time with documents that did not hold the answer. Text that looks relevant made it more willing to guess.
+
+<Callout type="remember" title="The honest goal">
+
+You cannot promise zero. You can make wrong answers rare, catch many of the rest, refuse when the evidence is thin, and show a source so a person can check.
+
+</Callout>
+
+The article also says that five good passages with an older model beat a stronger model with poor passages. It gives no measurement, so don't quote it as a fact. The direction is sensible, though: fix retrieval before you pay for a bigger model.
+
+## Try it
+
+This is the whole idea in one file. It ranks documents by how many words they share with the question, which is crude, and prints the prompt a model would get.
+
+<Example file="01-tiny-rag.py" />
+
+```text
+Answer only from the context.
+
+Context:
+[fernhill-amendment.pdf]
+Clause 7.3, Fernhill: to leave, give 90 days notice.
+
+Question: How much notice do we give to leave Fernhill?
+
+  200,000 tokens: 0.001% of the library
+1,000,000 tokens: 0.005% of the library
+```
+
+<Callout type="example" title="Change it and run it again">
+
+Call `retrieve(question, k=3)`. The forklift manual now sits in the prompt too, though it has nothing to do with the question. Fetching more always brings in more noise.
+
+</Callout>
+
+## Common mistakes
+
+- **Blaming the model first.** Print the passages it was given. If the answer isn't in them, no model could have found it.
+- **Thinking RAG teaches the model.** Nothing inside the model changes. It reads your passage once and forgets it.
+- **Using RAG for tiny libraries.** Fifty pages fit in a prompt.
+
+## Recap
+
+A model knows general things, up to a date, with no sources. RAG searches your documents, puts the best passages in the prompt and asks the model to answer from them. At 10 million documents one prompt can hold only a sliver, so choosing the right sliver is most of the work.
+
+## Interview practice
+
+<Interview question="Why use RAG instead of fine-tuning the model on our documents?">
+
+I'd use RAG when the need is facts that change and must be traceable. With RAG I can update a document and the next answer uses it. I can show the source, and I can control who sees what by filtering the search.
+
+Fine-tuning changes the model's behaviour: tone, format, or a narrow skill. It is a poor way to store facts. Updating one means training again, the model can't cite where a fact came from, and you can't hide a fact from one user once it is in the weights. The two also work together: fine-tune for style, retrieve for facts.
+
+</Interview>
+
+<Interview question="A stakeholder asks you to guarantee zero hallucinations. What do you say?">
+
+I'd say no one can guarantee that, and offer something measurable. For example: on an agreed test set, at least 95% of answers are fully supported by their sources, and the system says "I don't know" when it lacks evidence.
+
+Then I'd explain the layers that get us there: better retrieval, a cut-off below which we don't answer, a prompt that limits the model to the sources, a check after generation, and citations so a person can verify. For high-risk questions, such as legal notice periods, I'd add a human review step.
+
+</Interview>

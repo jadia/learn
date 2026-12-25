@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-cross-encoder",
+    "front": "What is a cross-encoder?",
+    "back": "A model that reads the question and a chunk together and gives one score."
+  },
+  {
+    "id": "c-two-stage",
+    "front": "Why two stages of search?",
+    "back": "A fast stage narrows millions to about 50. A careful, slow stage puts those in order."
+  },
+  {
+    "id": "c-rr-ceiling",
+    "front": "What limits a reranker?",
+    "back": "It can't bring back a chunk that the first stage missed."
+  },
+  {
+    "id": "c-rr-raw",
+    "front": "What scale do MiniLM reranker scores have?",
+    "back": "Raw scores, roughly -10 to 10. A sigmoid turns them into 0 to 1."
+  },
+  {
+    "id": "c-rr-batch",
+    "front": "How do you send 50 pairs to a reranker?",
+    "back": "In one batch, so the GPU handles them together."
+  },
+  {
+    "id": "c-late",
+    "front": "What is late interaction, as in ColBERT?",
+    "back": "A middle way: one stored vector per token. More accurate than one vector per chunk, and much more storage."
+  }
+]

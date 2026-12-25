@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-four-signals",
+    "front": "Four signals in the article's confidence score?",
+    "back": "Relevance 0.5, freshness 0.2, authority 0.2, agreement 0.1."
+  },
+  {
+    "id": "c-search-always",
+    "front": "Why does RAG need a way to refuse?",
+    "back": "Search always returns something, even when no document has the answer."
+  },
+  {
+    "id": "c-cutoff-choice",
+    "front": "How do you choose a cut-off?",
+    "back": "Sweep it over labelled questions and take the lowest one that meets your error target."
+  },
+  {
+    "id": "c-avg-trap",
+    "front": "What is the danger of a weighted average score?",
+    "back": "Strong parts hide a weak one. Give relevance its own minimum."
+  },
+  {
+    "id": "c-age-trap",
+    "front": "Is an old document an outdated one?",
+    "back": "Not always. Record what replaces what, and use age only as a hint."
+  },
+  {
+    "id": "c-refusal-log",
+    "front": "Why log refusals?",
+    "back": "They show missing documents, failed searches and a badly set cut-off."
+  }
+]

@@ -1,0 +1,183 @@
+---
+title: Cutting documents into chunks
+summary: Search returns pieces, not whole documents. Where you cut decides what can ever be found.
+minutes: 22
+objectives:
+  - Explain the trade-off between small and large chunks
+  - Compare fixed-size, structure-aware and parent-child chunking
+  - Estimate how many chunks 10 million documents become
+---
+
+The Fernhill lease is 40 pages. In this lesson we use it as it reads today, with the amendment written in. The answer is one sentence on page 4. If we embed the whole lease as one vector, that sentence is averaged with rent, repairs and parking. If we cut it badly, we get this:
+
+> ...given in writing. 7.4 Deposit. The deposit is returned within 30 days of the last day.
+
+That piece has a number of days in it, and it is the wrong one.
+
+<Callout type="idea" title="Beyond the article">
+
+The article counts chunks but says little about how to make them. It is one of the choices that affects quality most, so it gets its own lesson.
+
+</Callout>
+
+<Term name="Chunk">A piece of a document that is embedded, searched and shown to the model as one unit.</Term>
+
+## Small or large?
+
+- **Small chunks**, around 100 tokens, are precise. Each is about one thing, so its vector is sharp. But they lose what surrounds them. "The notice period is 90 days" is no use if you can't tell which lease it is from.
+- **Large chunks**, around 1,000 tokens, keep the surroundings. But several topics blur into one vector, and each one takes more room in the prompt.
+
+There is no best size. [One study](https://arxiv.org/html/2505.21700v2) tried sizes from 64 to 1,024 tokens on several question sets. Short factual questions tended to do best with small chunks, and questions whose answers were spread out did best with large ones. The winner also changed with the embedding model.
+
+A common starting point is 300 to 500 tokens with 10% to 15% overlap. Then measure with your own questions.
+
+## Overlap
+
+Overlap repeats the end of one chunk at the start of the next, so a sentence near a cut has a chance of being whole in one of them. You pay for it in extra storage and near-duplicate results.
+
+<Playground id="chunk-size" />
+
+Set the overlap to 0 and move the size slowly. The rule about notice flips between whole and cut. A little overlap repairs many of those cases, though not all.
+
+## Cut where the author cut
+
+Documents already have seams: headings, clauses, paragraphs, table rows. Cutting there usually beats counting words.
+
+<Diagram caption="The same text, cut by length and cut by clause.">
+<svg viewBox="0 0 400 250" role="img" aria-label="Fixed-size chunks cut a clause in two, clause-shaped chunks keep it whole" font-family="inherit">
+<text x="16.7" y="23.3" font-size="15" text-anchor="start" fill="var(--text)" font-weight="600">Fixed size: the cut lands inside clause 7.3</text>
+<rect x="16.7" y="36.7" width="116.7" height="45" rx="8.3" fill="var(--surface)" stroke="var(--bad)" stroke-width="2" />
+<text x="75" y="64.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">7.2 + title</text>
+<rect x="138.3" y="36.7" width="116.7" height="45" rx="8.3" fill="var(--surface)" stroke="var(--bad)" stroke-width="2" />
+<text x="196.7" y="64.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">half the rule</text>
+<rect x="260" y="36.7" width="123.3" height="45" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="321.7" y="64.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">the rest + 7.4</text>
+<text x="16.7" y="106.7" font-size="14" text-anchor="start" fill="var(--muted)">"This lease" lost the name of the lease.</text>
+<text x="16.7" y="148.3" font-size="15" text-anchor="start" fill="var(--text)" font-weight="600">By structure: one clause, one chunk</text>
+<rect x="16.7" y="161.7" width="116.7" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="75" y="184.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">7.2 Repairs</text>
+<text x="75" y="201.7" font-size="14" text-anchor="middle" fill="var(--muted)">Fernhill lease</text>
+<rect x="141.7" y="161.7" width="116.7" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="200" y="184.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">7.3 Ending</text>
+<text x="200" y="201.7" font-size="14" text-anchor="middle" fill="var(--muted)">Fernhill lease</text>
+<rect x="266.7" y="161.7" width="116.7" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="325" y="184.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">7.4 Deposit</text>
+<text x="325" y="201.7" font-size="14" text-anchor="middle" fill="var(--muted)">Fernhill lease</text>
+<text x="16.7" y="238.3" font-size="14" text-anchor="start" fill="var(--muted)">Each chunk carries its title, so it stands alone.</text>
+</svg>
+</Diagram>
+
+Two habits make chunks much better:
+
+- **Put the title path in the chunk.** Begin with "Fernhill lease > 7.3 Ending the lease". Now the chunk says what it is about, and both kinds of search can use it.
+- **Keep tables with their header.** If a table must be split, repeat the header row in every piece.
+
+You can go one step further and have a model write a sentence or two of context for each chunk before it is indexed. In [Anthropic's tests](https://anthropic.com/news/contextual-retrieval), doing this for both vector and keyword search cut failed retrievals by 49%, and by 67% with reranking added. It costs one model call per chunk, which matters at 60 million chunks.
+
+## Search small, read large
+
+You don't have to use the same piece for searching and for reading. Search over small child chunks, because they match sharply. When one hits, give the model the larger parent section it came from.
+
+<Diagram caption="The child is found. The parent is read.">
+<svg viewBox="0 0 400 208" role="img" aria-label="Search small child chunks, then hand the model the larger parent section" font-family="inherit">
+<rect x="16.7" y="16.7" width="366.7" height="70" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="200" y="49.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Section 7 of the lease</text>
+<text x="200" y="65.8" font-size="14" text-anchor="middle" fill="var(--muted)">the parent: 1,200 tokens, given to the model</text>
+<rect x="16.7" y="133.3" width="86.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="60" y="155.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">7.1</text>
+<text x="60" y="172.5" font-size="14" text-anchor="middle" fill="var(--muted)">child, 300</text>
+<rect x="110" y="133.3" width="86.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="153.3" y="155.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">7.2</text>
+<text x="153.3" y="172.5" font-size="14" text-anchor="middle" fill="var(--muted)">child, 300</text>
+<rect x="203.3" y="133.3" width="86.7" height="50" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="246.7" y="155.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">7.3</text>
+<text x="246.7" y="172.5" font-size="14" text-anchor="middle" fill="var(--muted)">child, 300</text>
+<rect x="296.7" y="133.3" width="86.7" height="50" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="340" y="155.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">7.4</text>
+<text x="340" y="172.5" font-size="14" text-anchor="middle" fill="var(--muted)">child, 300</text>
+<line x1="246.7" y1="133.3" x2="246.7" y2="94.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="246.7,86.7 250.8,94.2 242.5,94.2" fill="var(--muted)" />
+<text x="238.3" y="115" font-size="14" text-anchor="end" fill="var(--muted)">search hits child, read parent</text>
+</svg>
+</Diagram>
+
+## Try it
+
+<Example file="04-chunking.py" />
+
+```text
+14 words, no overlap: 4 chunks
+- 7.2 Repairs The tenant repairs doors and
+  lights within 14 days. 7.3 Ending the
+* lease Either party may end this lease
+  early. The notice period is 90 days,
+- given in writing. 7.4 Deposit The deposit
+  is returned within 30 days of the
+- last day.
+
+14 words, overlap 7: 6 chunks
+- 7.2 Repairs The tenant repairs doors and
+  lights within 14 days. 7.3 Ending the
+- lights within 14 days. 7.3 Ending the
+  lease Either party may end this lease
+* lease Either party may end this lease
+  early. The notice period is 90 days,
+- early. The notice period is 90 days, given
+  in writing. 7.4 Deposit The deposit
+- given in writing. 7.4 Deposit The deposit
+  is returned within 30 days of the
+- is returned within 30 days of the last
+  day.
+
+By clause, with title: 3 chunks
+- Fernhill lease > 7.2 Repairs: The tenant
+  repairs doors and lights within 14 days.
+* Fernhill lease > 7.3 Ending the lease:
+  Either party may end this lease early. The
+  notice period is 90 days, given in
+  writing.
+- Fernhill lease > 7.4 Deposit: The deposit
+  is returned within 30 days of the last
+  day.
+```
+
+A star marks a chunk that could answer on its own: it holds the notice period and says it is about a lease. Both fixed splits have one, partly by luck. Change the first 14 to 12 and the rule breaks in two. Notice too that no fixed chunk says which lease it is. Every chunk in the last group does.
+
+## How many chunks is that?
+
+Documents and vectors are not the same count. This trips people up in interviews. Take 2,000 tokens per document, chunks of 400 and an overlap of 50, so each new chunk moves forward 350 tokens:
+
+```text
+(2,000 - 50) / 350 = 5.6, so 6 chunks per document
+10,000,000 documents x 6 = 60,000,000 chunks
+```
+
+Every size and cost estimate from here on uses 60 million, not 10 million.
+
+## Common mistakes
+
+- **Chunks longer than the embedding model can read.** The extra text is dropped silently. Remember the 256 word piece limit from lesson 2.
+- **Losing the way back.** Store the document id, page and character position with every chunk.
+- **Changing the chunk size without measuring.** It means re-embedding everything, so test on a sample first.
+
+## Recap
+
+Small chunks match sharply and lose context. Large chunks keep context and blur. Cut at the document's own seams, carry the title along, and consider searching small and reading large. Ten million documents become about 60 million chunks.
+
+## Interview practice
+
+<Interview question="How would you pick a chunk size?">
+
+I'd treat it as an experiment. I'd collect 100 to 200 real questions, mark the exact passage that answers each, and mark passages by position in the document so the labels survive a change of chunking.
+
+Then I'd try three or four settings on a sample of documents: say 200, 400 and 800 tokens, and one that follows headings. For each I'd compare recall within a fixed token budget, not a fixed number of chunks, because ten chunks of 800 tokens is not a fair fight with ten of 200. I'd pick the best, and check the result by document type, since manuals and leases may want different settings.
+
+</Interview>
+
+<Interview question="Retrieval returns the right document but the answer is still incomplete. What do you check?">
+
+I'd read the chunks that went into the prompt. If the rule is there but its exception is in the next chunk, it's a boundary problem. I'd fix it by cutting on structure, or by handing over the parent section.
+
+If the needed parts sit far apart, such as a definition on page 1 and a rule on page 30, bigger chunks won't help. I'd add a second search for the defined term, or attach definitions to chunks at ingest. If the right chunk was found but ranked too low to be included, it's a reranking or depth problem and the chunks are fine.
+
+</Interview>

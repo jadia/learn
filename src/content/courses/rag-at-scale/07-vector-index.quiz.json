@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ann-recall",
+    "question": "The true top 10 has 10 chunks. Your index returns 9 of them. What is recall@10?",
+    "options": [
+      "10%",
+      "99%",
+      "90%",
+      "It can't be known"
+    ],
+    "answer": 2,
+    "why": "9 found out of 10 true neighbours."
+  },
+  {
+    "id": "ann-dial",
+    "question": "HNSW recall is a bit low in production. Which setting can you change without rebuilding?",
+    "options": [
+      "`efSearch`",
+      "`M`",
+      "`efConstruction`",
+      "The number of dimensions"
+    ],
+    "answer": 0,
+    "why": "`efSearch` only affects the search. The others are fixed when the index is built."
+  },
+  {
+    "id": "ann-memory",
+    "question": "60 million vectors of 384 numbers, 4 bytes each. How much memory for the vectors alone?",
+    "options": [
+      "About 9 GB",
+      "About 23 GB",
+      "About 920 GB",
+      "About 92 GB"
+    ],
+    "answer": 3,
+    "why": "60,000,000 x 384 x 4 = 92,160,000,000 bytes."
+  },
+  {
+    "id": "ann-pq",
+    "question": "What does product quantization give up?",
+    "options": [
+      "The ability to add vectors",
+      "Some accuracy, in return for much less memory",
+      "The need for groups",
+      "All use of the original vectors"
+    ],
+    "answer": 1,
+    "why": "Each vector becomes a short code that is roughly right. Re-scoring with full vectors wins back accuracy."
+  },
+  {
+    "id": "ann-two-recalls",
+    "question": "ANN recall is 99% and users still don't get the right chunk. What is likely?",
+    "options": [
+      "The index should be rebuilt",
+      "`M` is too small",
+      "The nearest vectors aren't the chunks that answer",
+      "The 99% must be wrong"
+    ],
+    "answer": 2,
+    "why": "The index finds neighbours faithfully. If the neighbours are the wrong chunks, look at chunking, embeddings or hybrid search."
+  }
+]

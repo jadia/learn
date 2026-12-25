@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-rag",
+    "front": "What is RAG, in one sentence?",
+    "back": "Search your documents for the best passages, put them in the prompt, and have the model answer from them."
+  },
+  {
+    "id": "c-hallucination",
+    "front": "What is a hallucination?",
+    "back": "A statement by a model that is untrue or not backed by its sources, said as confidently as the rest."
+  },
+  {
+    "id": "c-context-window",
+    "front": "What is a context window?",
+    "back": "The most tokens a model can read in one call."
+  },
+  {
+    "id": "c-three-gaps",
+    "front": "Which three things does a model lack without RAG?",
+    "back": "Your private documents, anything after its training date, and a source for what it says."
+  },
+  {
+    "id": "c-legal-study",
+    "front": "How often did retrieval-based legal tools hallucinate in the Stanford study?",
+    "back": "Between 17% and 33% of the time."
+  },
+  {
+    "id": "c-rag-vs-tuning",
+    "front": "RAG or fine-tuning: which for facts, which for style?",
+    "back": "RAG for facts that change and need sources. Fine-tuning for tone, format or a narrow skill."
+  }
+]

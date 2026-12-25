@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-chunk",
+    "front": "What is a chunk?",
+    "back": "A piece of a document that is embedded, searched and shown to the model as one unit."
+  },
+  {
+    "id": "c-small-large",
+    "front": "Small chunks or large chunks: what does each lose?",
+    "back": "Small ones lose context. Large ones lose sharpness."
+  },
+  {
+    "id": "c-chunk-start",
+    "front": "A sensible starting chunk size and overlap?",
+    "back": "300 to 500 tokens with 10% to 15% overlap. Then measure."
+  },
+  {
+    "id": "c-structure",
+    "front": "Where should you cut a document?",
+    "back": "At its own seams: headings, clauses, paragraphs, table rows."
+  },
+  {
+    "id": "c-parent-child",
+    "front": "What is parent-child chunking?",
+    "back": "Search small child chunks, then give the model the larger parent section."
+  },
+  {
+    "id": "c-60m",
+    "front": "10 million documents become about how many chunks here?",
+    "back": "60 million: 6 per document at 2,000 tokens each."
+  }
+]

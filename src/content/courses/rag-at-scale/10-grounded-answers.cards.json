@@ -1,0 +1,37 @@
+[
+  {
+    "id": "c-grounded",
+    "front": "What is a grounded answer?",
+    "back": "One where every claim is backed by the sources in the prompt."
+  },
+  {
+    "id": "c-fixed-refusal",
+    "front": "Why use one fixed refusal sentence?",
+    "back": "Code can recognise it, count it and show a helpful screen."
+  },
+  {
+    "id": "c-temp0",
+    "front": "What does temperature 0 do?",
+    "back": "It always takes the likeliest next token. Less variety, not fewer mistakes."
+  },
+  {
+    "id": "c-lost-middle",
+    "front": "What is \"lost in the middle\"?",
+    "back": "Models tend to miss facts in the middle of a long prompt. Send fewer chunks, best first."
+  },
+  {
+    "id": "c-citation-fail",
+    "front": "Three ways a citation can fail?",
+    "back": "The source doesn't exist, it doesn't support the claim, or the claim has no citation."
+  },
+  {
+    "id": "c-indirect",
+    "front": "What is indirect prompt injection?",
+    "back": "Instructions hidden in a document that reach the model through search."
+  },
+  {
+    "id": "c-audit",
+    "front": "What do you store with an answer for an audit?",
+    "back": "Chunk text, document id and version, page, score, and whether the version was the latest."
+  }
+]

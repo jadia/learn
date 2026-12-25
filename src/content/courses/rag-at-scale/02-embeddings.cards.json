@@ -1,0 +1,37 @@
+[
+  {
+    "id": "c-embedding",
+    "front": "What is an embedding?",
+    "back": "A list of numbers that stands for the meaning of a text. Similar meanings get similar lists."
+  },
+  {
+    "id": "c-cosine",
+    "front": "What does cosine similarity compare?",
+    "back": "The direction of two vectors. 1 means the same direction, 0 means unrelated."
+  },
+  {
+    "id": "c-l2",
+    "front": "Why scale vectors to length 1?",
+    "back": "Then the cosine is just the dot product, which is quick to compute."
+  },
+  {
+    "id": "c-mean-pooling",
+    "front": "What is mean pooling?",
+    "back": "Averaging the vectors of all tokens to get one vector for the passage."
+  },
+  {
+    "id": "c-bi-encoder",
+    "front": "What is a bi-encoder?",
+    "back": "A model that embeds the question and the chunk separately, so chunks can be embedded ahead of time."
+  },
+  {
+    "id": "c-emb-weak",
+    "front": "Three things embeddings are weak at?",
+    "back": "Exact codes and names, opposites, and long texts with many topics."
+  },
+  {
+    "id": "c-emb-privacy",
+    "front": "Are stored embeddings anonymous?",
+    "back": "No. Short texts can often be rebuilt from them, so protect them like the documents."
+  }
+]

@@ -1,0 +1,195 @@
+---
+title: Changes, deletes and who may see what
+summary: Keep a live index correct while documents change, and never show someone a page they can't open.
+minutes: 22
+objectives:
+  - Update a document without users seeing a mix of versions
+  - Explain why filtering after the search returns too little
+  - Plan a deletion that really deletes
+---
+
+A trainee asks the assistant, "What are we paying for the Fernhill lease?" They can't open the lease. The assistant can, because the index holds everything. It answers politely, with the rent and a citation.
+
+Nothing was hacked. The search simply never asked who was asking.
+
+<Callout type="idea" title="Beyond the article">
+
+The article's ten steps cover versions in citations and in the cache. They don't cover access control, deletes or index updates in any depth. Interviewers often ask about exactly these.
+
+</Callout>
+
+## Access control belongs in the search
+
+One rule: **the model must never receive text the user may not read.** Asking the model to keep a secret isn't security. If the text is in the prompt, assume it can come out.
+
+So store the allowed groups with every chunk, and filter on them during the search. When you filter matters.
+
+<Diagram caption="One person who may read 10% of the chunks, asking for 10 results.">
+<svg viewBox="0 0 400 250" role="img" aria-label="Filtering after the search leaves too few rows, filtering first fills the list" font-family="inherit">
+<text x="16.7" y="21.7" font-size="15" text-anchor="start" fill="var(--text)" font-weight="600">Filter after: 40 fetched, 4 allowed</text>
+<rect x="16.7" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="35" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="53.3" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="71.7" y="33.3" width="15" height="15" rx="3.3" fill="var(--good)" />
+<rect x="90" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="108.3" y="33.3" width="15" height="15" rx="3.3" fill="var(--good)" />
+<rect x="126.7" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="145" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="163.3" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="181.7" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="200" y="33.3" width="15" height="15" rx="3.3" fill="var(--good)" />
+<rect x="218.3" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="236.7" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="255" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="273.3" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="291.7" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="310" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="328.3" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="346.7" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="365" y="33.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="16.7" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="35" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="53.3" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="71.7" y="53.3" width="15" height="15" rx="3.3" fill="var(--good)" />
+<rect x="90" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="108.3" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="126.7" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="145" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="163.3" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="181.7" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="200" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="218.3" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="236.7" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="255" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="273.3" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="291.7" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="310" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="328.3" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="346.7" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<rect x="365" y="53.3" width="15" height="15" rx="3.3" fill="var(--border)" />
+<text x="16.7" y="93.3" font-size="14" text-anchor="start" fill="var(--muted)">You wanted 10. Six places stay empty.</text>
+<text x="16.7" y="141.7" font-size="15" text-anchor="start" fill="var(--text)" font-weight="600">Filter first: only allowed rows are searched</text>
+<rect x="16.7" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<rect x="53.3" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<rect x="90" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<rect x="126.7" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<rect x="163.3" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<rect x="200" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<rect x="236.7" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<rect x="273.3" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<rect x="310" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<rect x="346.7" y="155" width="31.7" height="31.7" rx="3.3" fill="var(--good)" />
+<text x="16.7" y="213.3" font-size="14" text-anchor="start" fill="var(--muted)">All 10 places filled, and nothing private was touched.</text>
+</svg>
+</Diagram>
+
+**Filter after.** Fetch the 40 nearest and drop what isn't allowed. If the person can read 10%, about 4 survive. The [pgvector guide](https://docs.pgedge.com/pgvector/v0-8-5/filtering/) gives this same example. Worse, those 4 may miss the best allowed chunk, which was in 60th place.
+
+<Playground id="filter-loss" />
+
+**Filter first.** Search only among allowed rows. The results are right, but an HNSW web has trouble when most of its nodes are off limits, because the path to the answer may run through them.
+
+What to do in practice:
+
+- **Few allowed rows:** skip the index and compare exactly. A few thousand vectors take a millisecond or so.
+- **Clear big groups**, such as one customer each: a separate partition or index per group. It's the safest too.
+- **Everything else:** a database that filters while it walks the index, or keeps scanning until it has enough.
+
+Access also changes. If someone leaves the legal team at noon, when does the assistant know? Look up the person's groups at question time instead of copying them somewhere. For a document's own groups, send changes through the same event stream as edits, ahead of ordinary work. For very sensitive files, ask the source system once more just before generating.
+
+## Updating without a mix
+
+The amendment changes, and its 6 chunks must be replaced. If you delete the old ones and then write the new, someone searches in between and finds nothing. If you write first and delete later, they find both.
+
+<Diagram caption="Write everything, then move one pointer.">
+<svg viewBox="0 0 400 208" role="img" aria-label="New version written beside the old, then the pointer moves" font-family="inherit">
+<rect x="16.7" y="16.7" width="158.3" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="95.8" y="40" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Version 1</text>
+<text x="95.8" y="56.7" font-size="14" text-anchor="middle" fill="var(--muted)">60 days</text>
+<rect x="225" y="16.7" width="158.3" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="304.2" y="40" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Version 2</text>
+<text x="304.2" y="56.7" font-size="14" text-anchor="middle" fill="var(--muted)">90 days, hidden</text>
+<rect x="120.8" y="133.3" width="158.3" height="51.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="200" y="156.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Live pointer</text>
+<text x="200" y="173.3" font-size="14" text-anchor="middle" fill="var(--muted)">lease = 2</text>
+<line x1="166.7" y1="133.3" x2="113.3" y2="73.9" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5" />
+<polygon points="108.3,68.3 116.4,71.2 110.3,76.7" fill="var(--muted)" />
+<line x1="233.3" y1="133.3" x2="286.7" y2="73.9" stroke="var(--accent)" stroke-width="2" />
+<polygon points="291.7,68.3 289.8,76.7 283.6,71.2" fill="var(--accent)" />
+<text x="100" y="108.3" font-size="14" text-anchor="end" fill="var(--muted)">before</text>
+<text x="283.3" y="108.3" font-size="14" text-anchor="start" fill="var(--muted)">after</text>
+</svg>
+</Diagram>
+
+Write the new chunks under a new version number, where search can't see them. When all are in, move the pointer that says which version is live. Clean up the old ones later. Data engineers will know this as an atomic table swap.
+
+<Example file="14-access-and-deletes.py" />
+
+```text
+wanted 10 results
+  filter after fetching 40: 4
+  filter first: 10
+
+new rows written, not live yet
+  search finds: ['notice is 60 days']
+pointer moved
+  search finds: ['notice is 90 days']
+deleted
+  search finds: []
+  rows on disk: 2
+cleaned up
+  rows on disk: 0
+```
+
+<Callout type="example" title="Change it and run it again">
+
+Fetch 150 before filtering instead of 40, and all 10 places fill up. That works for someone who may read 10%. For someone who may read 1%, you would need about 1,000.
+
+</Callout>
+
+## Deletes are harder than they look
+
+Marking a row as deleted hides it at once, which is what users need. The data is still on disk, though. FAISS's own paper notes that its [HNSW index doesn't support removal](https://arxiv.org/pdf/2401.08281v4). Other systems mark the row and clean up later, and until then the search still walks past dead rows and slows down. Plan regular clean-ups or rebuilds, and watch the share of dead rows.
+
+If a law or a contract says data must be erased, list every place it lives:
+
+- the original file and the extracted text
+- chunks, vectors and the keyword index
+- cached answers
+- logs and traces, which hold full prompts
+- backups, with their own expiry
+- test questions copied from real ones
+
+Lesson 2 showed that text can be rebuilt from vectors, so deleting the text and keeping the vectors isn't enough.
+
+## Rebuilding while the system runs
+
+Some day you'll change the chunk size or the embedding model, and all 60 million chunks must be made again. Build a second index next to the first, send new changes to both, compare them on the golden set, move traffic over step by step, and keep the old one until you're sure. This is a blue-green switch. Plan for double storage during that time.
+
+## Common mistakes
+
+- **One shared index and a rule in the prompt** such as "don't reveal salaries".
+- **Leaking through side doors.** A refusal like "you may not see the Fernhill rent review" tells people it exists. So can a document title in a citation.
+- **Assuming the index is complete.** Compare counts with the source every day. Missing documents make no noise.
+
+## Recap
+
+Filter by access inside the search, never in the prompt and preferably not after. Write new versions beside the old and move a pointer. Hide deletes at once, erase them everywhere on a schedule. Keep room to rebuild the whole index next to the live one.
+
+## Interview practice
+
+<Interview question="How do you enforce document permissions in RAG?">
+
+At ingest, each chunk gets the groups allowed to read its document. At question time I take the user's identity from their sign-in, never from the message, look up their groups, and pass them as a filter to both vector and keyword search. The model only ever sees allowed text.
+
+The details decide whether it holds. The cache key includes the groups. Permission changes go through a fast lane, with a target such as five minutes, and the most sensitive collections get a live check before generation. Tenants with strict separation get their own index. I'd have automated tests in which a user without access asks for a known secret, and any hit blocks the release.
+
+</Interview>
+
+<Interview question="How quickly does an edited document show up in answers?">
+
+I'd set a target with the users, say 95% within five minutes, and measure it as the time from edit to searchable.
+
+The steps are change event, queue, extract, chunk, embed, write and flip. The queue is usually the long part, so live edits and permission changes get a separate queue from bulk loads. Embedding six chunks takes well under a second. Many engines keep a small, freshly written segment that is searched by brute force until it's merged, so new vectors are visible right away. I'd alert on the age of the oldest waiting event, because that number shows a stuck pipeline before users do.
+
+</Interview>

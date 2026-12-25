@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-ingest-stages",
+    "front": "Name the five ingest stages.",
+    "back": "Extract, clean, hash, attach metadata, then chunk, embed and index."
+  },
+  {
+    "id": "c-nfc-nfkc",
+    "front": "NFC or NFKC: which one loses information?",
+    "back": "NFKC. It turns a no-break space into a space, and also m² into m2. NFC does neither."
+  },
+  {
+    "id": "c-idempotent",
+    "front": "What does idempotent mean?",
+    "back": "Running it twice gives the same result as running it once."
+  },
+  {
+    "id": "c-content-hash",
+    "front": "What does a content hash save you?",
+    "back": "Chunking and embedding documents whose text hasn't changed."
+  },
+  {
+    "id": "c-dlq",
+    "front": "What is a dead-letter queue?",
+    "back": "A side queue for items that keep failing, stored with their error so nothing is lost silently."
+  },
+  {
+    "id": "c-metadata",
+    "front": "Why attach metadata at ingest?",
+    "back": "Filters, freshness, citations and access control all need it, and it is hard to add later."
+  }
+]

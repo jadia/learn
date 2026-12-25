@@ -1,0 +1,150 @@
+---
+title: Clean documents in, good answers out
+summary: Turn PDFs, scans and web pages into clean text, and never process the same thing twice.
+minutes: 22
+objectives:
+  - List the five stages between a raw file and the index
+  - Explain why NFC alone does not fix a no-break space
+  - Design ingestion that is safe to run again
+---
+
+Someone searches for "Clause 7.3". The Fernhill lease contains "Clause 7.3". The search finds nothing.
+
+The two look the same and are different. The PDF has a no-break space between the word and the number, which is another character from the space on your keyboard. To a computer they no more match than "cat" and "cot".
+
+Ingestion is the work of turning messy files into clean text. This is step 1 in the article. If you have built data pipelines, much of this will feel familiar.
+
+## The five stages
+
+<Diagram caption="Cheap work first. The hash lets most documents skip the expensive last stage.">
+<svg viewBox="0 0 400 358" role="img" aria-label="Five ingestion stages, with a hash check that skips unchanged documents" font-family="inherit">
+<rect x="16.7" y="11.7" width="233.3" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="133.3" y="35" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">1. Extract text</text>
+<text x="133.3" y="51.7" font-size="14" text-anchor="middle" fill="var(--muted)">PDF, Word, HTML, scans</text>
+<line x1="133.3" y1="63.3" x2="133.3" y2="74.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="133.3,81.7 129.2,74.2 137.5,74.2" fill="var(--muted)" />
+<rect x="16.7" y="81.7" width="233.3" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="133.3" y="105" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">2. Clean</text>
+<text x="133.3" y="121.7" font-size="14" text-anchor="middle" fill="var(--muted)">Unicode, odd spaces</text>
+<line x1="133.3" y1="133.3" x2="133.3" y2="144.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="133.3,151.7 129.2,144.2 137.5,144.2" fill="var(--muted)" />
+<rect x="16.7" y="151.7" width="233.3" height="51.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="133.3" y="175" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">3. Hash</text>
+<text x="133.3" y="191.7" font-size="14" text-anchor="middle" fill="var(--muted)">a fingerprint of the clean text</text>
+<line x1="133.3" y1="203.3" x2="133.3" y2="214.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="133.3,221.7 129.2,214.2 137.5,214.2" fill="var(--muted)" />
+<rect x="16.7" y="221.7" width="233.3" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="133.3" y="245" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">4. Attach metadata</text>
+<text x="133.3" y="261.7" font-size="14" text-anchor="middle" fill="var(--muted)">source, version, access</text>
+<line x1="133.3" y1="273.3" x2="133.3" y2="284.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="133.3,291.7 129.2,284.2 137.5,284.2" fill="var(--muted)" />
+<rect x="16.7" y="291.7" width="233.3" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="133.3" y="315" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">5. Chunk, embed, index</text>
+<text x="133.3" y="331.7" font-size="14" text-anchor="middle" fill="var(--muted)">the expensive part</text>
+<rect x="300" y="151.7" width="86.7" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="343.3" y="175" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Skip</text>
+<text x="343.3" y="191.7" font-size="14" text-anchor="middle" fill="var(--muted)">no change</text>
+<line x1="250" y1="177.5" x2="292.5" y2="177.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="300,177.5 292.5,181.7 292.5,173.3" fill="var(--muted)" />
+</svg>
+</Diagram>
+
+**Extract.** Every format needs its own reader. Scans need OCR, software that reads text from a picture. Tables need care: a price list flattened into one long line loses which price goes with which item.
+
+**Clean.** Remove hidden characters, make spaces uniform, drop page headers and footers that repeat.
+
+**Hash.** Make a short fingerprint of the clean text. If it matches last time, stop here.
+
+**Attach metadata.** Source, date, author, department, language, version, and who may read it. Filters, freshness, citations and access control all depend on this. It is hard to add later.
+
+**Chunk, embed and index.** The next lessons.
+
+## Normalizing Unicode, carefully
+
+The same visible text can be stored in different ways. The letter "é" can be one character, or "e" plus an accent. Normalization picks one spelling. There are two common forms:
+
+- **NFC** joins letters and accents, and keeps meaning untouched.
+- **NFKC** also replaces "compatible" characters with plain ones. A no-break space becomes a space. It also turns "m²" into "m2".
+
+<Callout type="warning" title="A fix to the article">
+
+The article recommends NFC and gives the no-break space as the example of what goes wrong. NFC does not change a no-break space. You need a separate rule that turns every kind of space into one, or NFKC. The program below shows it.
+
+NFKC loses information, so the [Unicode FAQ](https://www.unicode.org/faq/normalization.html) advises it for things like identifiers and not for general text. A good choice: keep the NFC text for showing and quoting, and use a more heavily cleaned copy for the keyword index.
+
+</Callout>
+
+Try the combinations yourself. Can you get three times "yes"?
+
+<Playground id="unicode-match" />
+
+<Example file="03-normalize-and-hash.py" />
+
+```text
+NFC
+  finds 'Clause 7.3': False
+  keeps m²: True
+NFKC
+  finds 'Clause 7.3': True
+  keeps m²: False
+clean:
+  'Clause 7.3 applies.\nArea: 40 m²'
+added
+skipped, nothing changed
+updated
+```
+
+The second ingest was skipped because the clean text was the same, even though the raw bytes were not. Clean first, then hash.
+
+<Callout type="example" title="Change it and run it again">
+
+Hash `text` instead of `clean(text)`. The second ingest now says "updated", and you would pay to embed a document that did not change.
+
+</Callout>
+
+## Doing it for 10 million documents
+
+One machine that takes one second per document needs 116 days. Two hundred workers need about 14 hours. So the work has to be split up, and split work fails in pieces.
+
+The usual shape: a queue such as Kafka carries "this document changed" messages, and a fleet of workers, often Spark or Flink, handles them. Two properties matter most.
+
+**Running it twice must be harmless.** A worker can crash after writing and before saying it finished, so the message comes again. Give every chunk a predictable id, such as document id, version and position, and write with "insert or replace". The second run lands on the same rows. This is called being idempotent.
+
+**Bad files must not block good ones.** After a few tries, move a broken file to a side queue with its error and carry on. Watch the size of that queue. A silent drop is worse than a crash, because the assistant will later say "I found nothing" about a document that exists.
+
+<Callout type="example" title="What the hash saves">
+
+Suppose a nightly job re-reads all 10 million documents and 1% changed. Without a hash you embed 60 million chunks. With one, you embed 600,000. That is 99% less work, every night.
+
+</Callout>
+
+One catch: the hash covers the text only. If your chunking rules or embedding model change, the text is the same but the output isn't. Put a pipeline version next to the hash and compare both.
+
+## Common mistakes
+
+- **Hashing the raw file.** A PDF saved again gets a new timestamp inside, and a new hash, with not a word changed.
+- **Throwing away the page number.** You will want it for citations in lesson 10.
+- **Mixing languages in one path.** Word splitting and spelling rules differ. Detect the language and route it.
+- **Trusting OCR blindly.** "90 days" can come out as "9O days". Store the OCR confidence, and sample the low ones by hand.
+
+## Recap
+
+Extract, clean, hash, attach metadata, then do the expensive part. NFC keeps meaning but leaves odd spaces alone, so handle spaces yourself. At scale, use a queue and many workers, and make every step safe to repeat.
+
+## Interview practice
+
+<Interview question="How do you ingest 10 million documents and keep them fresh?">
+
+I'd split it into a one-time backfill and a steady stream that share the same code. Each source emits a change event into a queue. Workers extract text, clean it, hash it, and skip if both the hash and the pipeline version match. Otherwise they chunk, embed in batches and upsert with predictable ids.
+
+The backfill uses the same workers with more machines, on a lower-priority queue, so today's changes don't wait behind it. Broken files go to a dead-letter queue. I'd track three numbers: the age of the oldest unprocessed change, the failure rate per file type, and the count of documents in the source compared with the index.
+
+</Interview>
+
+<Interview question="A worker crashes halfway through a document. What does a user see?">
+
+They should see either the old version or the new one, never a mix. I'd write all new chunks under a new version number, and only then flip a pointer that says which version is live. Search filters on the live version.
+
+If the worker dies before the flip, users keep seeing the old version. The message is delivered again, the retry writes the same ids, and then flips. Leftover rows get cleaned up later by a background job.
+
+</Interview>

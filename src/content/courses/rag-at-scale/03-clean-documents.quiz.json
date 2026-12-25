@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ing-nfc",
+    "question": "A PDF has a no-break space in \"Clause 7.3\". Which step makes it match a normal space?",
+    "options": [
+      "NFC normalization of the whole document",
+      "Turning every space into a normal one",
+      "Hashing the text",
+      "Lower-casing the text"
+    ],
+    "answer": 1,
+    "why": "NFC leaves a no-break space alone. NFKC or a rule for spaces is needed."
+  },
+  {
+    "id": "ing-hash-order",
+    "question": "Why hash the clean text and not the raw file?",
+    "options": [
+      "Clean text is always shorter",
+      "Raw files can't be hashed",
+      "Hashes of clean text can never be the same",
+      "Saving a file again changes its bytes"
+    ],
+    "answer": 3,
+    "why": "A new timestamp inside a PDF changes the raw hash, and you would redo all the work for nothing."
+  },
+  {
+    "id": "ing-idempotent",
+    "question": "A worker crashes after writing its chunks, and the same message is delivered again. What keeps the index correct?",
+    "options": [
+      "Fixed chunk ids, insert or replace",
+      "A bigger queue",
+      "A new random id for each write",
+      "Turning off retries"
+    ],
+    "answer": 0,
+    "why": "The second run writes the same ids, so it replaces the rows instead of doubling them."
+  },
+  {
+    "id": "ing-pipeline-version",
+    "question": "You change the chunking rules. The nightly job reports \"nothing changed\" for every document. Why?",
+    "options": [
+      "The queue is full",
+      "The documents were deleted overnight",
+      "The hash only covers text",
+      "NFC removed the changes"
+    ],
+    "answer": 2,
+    "why": "The text is the same, so the hash matches. Compare a pipeline version as well."
+  },
+  {
+    "id": "ing-dead-letter",
+    "question": "What should happen to a file that fails to parse three times?",
+    "options": [
+      "Retry it until it works",
+      "Move it to a side queue",
+      "Skip it and carry on with the next one",
+      "Stop the pipeline"
+    ],
+    "answer": 1,
+    "why": "One bad file must not block the rest, and a silent skip means the assistant later says it found nothing."
+  }
+]

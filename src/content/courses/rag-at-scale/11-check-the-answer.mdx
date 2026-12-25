@@ -1,0 +1,146 @@
+---
+title: Check the answer before you trust it
+summary: Pull the facts out of an answer, look each one up in the sources, and decide what to do when one is missing.
+minutes: 22
+objectives:
+  - Run the three passes of a grounding check
+  - Choose between warning, retrying, refusing and escalating
+  - Name what fact lookup can't catch
+---
+
+The prompt was strict, the sources were good, and the model wrote:
+
+> The notice period is 120 days, sent to Fernhill Estates.
+
+No source says 120. The model slipped, as models do. A person would only catch it by opening the document. We'd like a machine to look first.
+
+This is step 7 in the article: a safety net after generation.
+
+## Three passes
+
+<Diagram caption="The article's flow. The answer passes when at least 80% of its facts are found.">
+<svg viewBox="0 0 400 350" role="img" aria-label="Three checks after generation and the four fallbacks" font-family="inherit">
+<rect x="16.7" y="11.7" width="175" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="104.2" y="35" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">1. Pull out facts</text>
+<text x="104.2" y="51.7" font-size="14" text-anchor="middle" fill="var(--muted)">"90 days", "Fernhill"</text>
+<rect x="16.7" y="93.3" width="175" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="104.2" y="116.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">2. Look each one up</text>
+<text x="104.2" y="133.3" font-size="14" text-anchor="middle" fill="var(--muted)">in the retrieved chunks</text>
+<rect x="16.7" y="175" width="175" height="51.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="104.2" y="198.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">3. Score</text>
+<text x="104.2" y="215" font-size="14" text-anchor="middle" fill="var(--muted)">supported / all facts</text>
+<line x1="104.2" y1="63.3" x2="104.2" y2="85.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="104.2,93.3 100,85.8 108.3,85.8" fill="var(--muted)" />
+<line x1="104.2" y1="145" x2="104.2" y2="167.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="104.2,175 100,167.5 108.3,167.5" fill="var(--muted)" />
+<rect x="16.7" y="266.7" width="175" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="104.2" y="298.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Show the answer</text>
+<line x1="104.2" y1="226.7" x2="104.2" y2="259.2" stroke="var(--muted)" stroke-width="2" />
+<polygon points="104.2,266.7 100,259.2 108.3,259.2" fill="var(--muted)" />
+<text x="110.8" y="250.8" font-size="14" text-anchor="start" fill="var(--muted)">0.8 or more</text>
+<text x="304.2" y="36.7" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Below 0.8, in order</text>
+<rect x="225" y="51.7" width="162.5" height="48.3" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="306.2" y="80.8" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Warn, list claims</text>
+<rect x="225" y="120" width="162.5" height="48.3" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="306.2" y="149.2" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Try again, stricter</text>
+<rect x="225" y="188.3" width="162.5" height="48.3" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="306.2" y="217.5" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Say "cannot verify"</text>
+<rect x="225" y="256.7" width="162.5" height="48.3" rx="8.3" fill="var(--surface)" stroke="var(--warn)" stroke-width="2" />
+<text x="306.2" y="285.8" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Send to a person</text>
+<line x1="191.7" y1="200.8" x2="217.5" y2="200.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="225,200.8 217.5,205 217.5,196.7" fill="var(--muted)" />
+</svg>
+</Diagram>
+
+**Pass 1: pull out the facts.** Numbers, dates, percentages and names. Simple patterns find numbers. Names are found by a small model that does named entity recognition, or NER.
+
+**Pass 2: look each one up** in the chunks that were in the prompt. Allow small differences for names, because models rephrase and misspell.
+
+**Pass 3: score.** Faithfulness is the share of facts that were found.
+
+<Term name="Faithfulness">The share of an answer's claims that its sources support. It says nothing about whether the sources themselves are right.</Term>
+
+<Callout type="example" title="Scoring the slip">
+
+Facts: "120 days" and "Fernhill Estates". Found: one of two. Faithfulness = 1 / 2 = **0.5**. That is below 0.8, so show a warning that names "120 days".
+
+</Callout>
+
+## What to do with a bad score
+
+The article lists four steps, mildest first:
+
+1. Show the answer with a warning that lists the claims it couldn't confirm.
+2. Generate again with stricter rules.
+3. Say that the answer can't be verified.
+4. Pass it to a person.
+
+It also advises against hiding the answer. I'd make that depend on the topic. A warning is fine for "which gate do trucks use?". For ending a lease or handling chemicals, a wrong number with a yellow banner is still a wrong number that people will act on. There, hold the answer back.
+
+Timing matters as well. The article runs the check in the background and shows the banner within half a second of the answer finishing. That feels fast, and it means people may read a false number before the warning comes. For risky topics, check first and show after.
+
+## Try it
+
+<Example file="11-check-answer.py" />
+
+```text
+pass
+  The notice period is 90 days, sent to Fernhil Estates.
+WARN
+  The notice period is 120 days, sent to Fernhill Estates.
+  score 0.50, not found: ['120 days']
+pass
+  The notice period is 60 days.
+pass
+  You can not end the lease with 90 days of notice.
+nothing to check
+  You can leave whenever you like.
+```
+
+The typo in "Fernhil" was forgiven and the invented 120 was caught. Now look at the last three. This is the most important part of the lesson.
+
+## What fact lookup misses
+
+- **"The notice period is 60 days."** Passes, because the old lease does say 60. The check proves the answer came from a source, not that it was the right source.
+- **"You can not end the lease with 90 days of notice."** Passes, with the meaning turned upside down. It only looked at the number.
+- **"You can leave whenever you like."** No numbers, no names, nothing to check. Don't count that as a pass.
+
+Your turn. Write an answer that is wrong and still passes.
+
+<Playground id="fact-check" />
+
+So looking up facts is a cheap first filter. For meaning, use a model trained for entailment: does this source support this sentence, contradict it, or neither? Or ask a second LLM the same question. Both understand "not". Both also make mistakes and cost time, so many teams run the cheap check on everything and the careful one on risky topics and a sample.
+
+<Callout type="warning" title="Never fuzzy-match numbers">
+
+"60 days" and "90 days" are 86% alike as text. If names pass at 85%, numbers need their own rule: exact match, after bringing "ninety" and "90" to one form.
+
+</Callout>
+
+## Common mistakes
+
+- **Checking against the whole library.** Some document somewhere says 120. Check only against the chunks in this prompt.
+- **One score for a long answer.** Nine right facts and one invented dose give 0.9. Look at the worst claim as well.
+- **Retrying forever.** One retry, then refuse. If the evidence isn't there, a fifth attempt only finds a more convincing way to be wrong.
+
+## Recap
+
+After generation, extract facts, look them up in the prompt's sources, and score. Warn, retry, refuse or escalate depending on the risk. Lookup catches invented numbers and names. It misses old sources, reversed meaning and vague claims.
+
+## Interview practice
+
+<Interview question="Design a hallucination check that adds little delay.">
+
+I'd use two layers. The first is code: extract numbers, dates and names from each sentence and match them against the chunks in the prompt, exactly for numbers. It takes a few milliseconds and runs on every answer.
+
+The second is a small entailment model that scores each sentence against its cited chunk, in one batch, which should take tens of milliseconds on a GPU. For low-risk topics I stream the answer and run this at the end. For high-risk topics I hold the answer until it passes. A failure gets one retry with stricter rules, then a refusal that links to the sources. I'd measure the check itself on labelled answers, for missed errors and false alarms.
+
+</Interview>
+
+<Interview question="Faithfulness is 0.98 but users say answers are wrong. How can that be?">
+
+Faithfulness only says the answer matches what was retrieved. If we retrieved the wrong or outdated document, the model can repeat it perfectly.
+
+I'd take the complaints and look at the retrieved chunks. I'd expect to find replaced versions still in the index, near-twins such as another site's lease, or chunks missing an exception. Those are retrieval and data problems, so I'd measure recall on labelled questions and check how versions are handled. I'd also look for the checker's own gaps, like reversed meaning. Then I'd add these cases to the test set, scored against a known right answer and not only against the sources.
+
+</Interview>

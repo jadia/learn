@@ -1,0 +1,37 @@
+[
+  {
+    "id": "c-iv-order",
+    "front": "The order of a system design answer?",
+    "back": "Ask, size, draw, go deep, talk about failure, roll out."
+  },
+  {
+    "id": "c-iv-sizes",
+    "front": "Four numbers for 10 million documents?",
+    "back": "60 million chunks, about 100 GB with HNSW, 12 questions a second (58 at peak), about 7 changed chunks a second."
+  },
+  {
+    "id": "c-iv-paths",
+    "front": "The two paths in the drawing?",
+    "back": "The ingest path fills the index. The question path reads it. Traces and evals watch both."
+  },
+  {
+    "id": "c-iv-question-path",
+    "front": "Say the question path in order.",
+    "back": "Identify, cache, rewrite, hybrid search, rerank, check evidence, generate with citations, check the answer."
+  },
+  {
+    "id": "c-iv-missing",
+    "front": "What four things does SYNCHRONIC leave out?",
+    "back": "Chunking, access control, deletes and cost."
+  },
+  {
+    "id": "c-iv-synchronic",
+    "front": "What does SYNCHRONIC stand for?",
+    "back": "Standardize, Yield hybrid results, Narrow with ANN, Cross-encode, Halt on low confidence, Restrict, Origin citations, Names and claims, Inspect, Cache."
+  },
+  {
+    "id": "c-iv-goal",
+    "front": "What do you promise instead of zero hallucination?",
+    "back": "A measured target, such as 95% of answers fully supported, and a refusal when evidence is weak."
+  }
+]

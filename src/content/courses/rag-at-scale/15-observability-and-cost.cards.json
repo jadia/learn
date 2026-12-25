@@ -1,0 +1,37 @@
+[
+  {
+    "id": "c-trace",
+    "front": "What is a trace?",
+    "back": "The record of one question through every stage, with times, scores and versions."
+  },
+  {
+    "id": "c-p95",
+    "front": "What does a p95 of 2.4 s mean?",
+    "back": "95 of 100 questions finish within 2.4 s and 5 take longer."
+  },
+  {
+    "id": "c-p-add",
+    "front": "Why can't you add stage p95s?",
+    "back": "Each stage is slow on different questions. Measure the total."
+  },
+  {
+    "id": "c-cache-tail",
+    "front": "Does a cache help p50 or p99?",
+    "back": "p50. The slowest questions are misses."
+  },
+  {
+    "id": "c-versions",
+    "front": "Which versions go into a trace?",
+    "back": "Prompt, model, index and settings, so the question can be replayed."
+  },
+  {
+    "id": "c-cost-lever",
+    "front": "The biggest cost lever in RAG?",
+    "back": "Usually the number of chunks sent to the model."
+  },
+  {
+    "id": "c-trace-secret",
+    "front": "Why protect traces?",
+    "back": "They hold the full prompt, which quotes confidential documents."
+  }
+]

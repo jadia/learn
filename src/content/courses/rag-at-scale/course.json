@@ -1,0 +1,158 @@
+{
+  "title": "RAG for 10 million documents",
+  "topic": "AI systems",
+  "summary": "Build a question-answering system over a huge document library, one part at a time: search, ranking, honest answers, checks, cost. No RAG knowledge needed.",
+  "level": "Beginner to interview-ready",
+  "prerequisites": [
+    "Basic Python",
+    "What an API and a database index are"
+  ],
+  "sources": [
+    {
+      "title": "How to Design a RAG Pipeline for 10 Million Documents with Zero Hallucination (Live Demo)",
+      "author": "Vishal Mysore",
+      "url": "https://medium.com/@visrow/how-to-design-a-rag-pipeline-for-10-million-documents-with-zero-hallucination-live-demo-057e37bcdbf6"
+    },
+    {
+      "title": "Advanced RAG demo",
+      "author": "Vishal Mysore",
+      "url": "https://vishalmysore.github.io/advancedRagDemo/"
+    },
+    {
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "author": "Lewis et al.",
+      "url": "https://arxiv.org/abs/2005.11401"
+    },
+    {
+      "title": "Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools",
+      "author": "Magesh et al.",
+      "url": "https://arxiv.org/abs/2405.20362v1"
+    },
+    {
+      "title": "Deeper insights into RAG: the role of sufficient context",
+      "author": "Google Research",
+      "url": "https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/"
+    },
+    {
+      "title": "Introducing Contextual Retrieval",
+      "author": "Anthropic",
+      "url": "https://anthropic.com/news/contextual-retrieval"
+    },
+    {
+      "title": "all-MiniLM-L6-v2 model card",
+      "author": "Sentence Transformers",
+      "url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"
+    },
+    {
+      "title": "Embeddings guide",
+      "author": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings.md"
+    },
+    {
+      "title": "Text Embeddings Reveal (Almost) As Much As Text",
+      "author": "Morris et al.",
+      "url": "https://arxiv.org/abs/2310.06816v1"
+    },
+    {
+      "title": "Normalization FAQ",
+      "author": "Unicode Consortium",
+      "url": "https://www.unicode.org/faq/normalization.html"
+    },
+    {
+      "title": "Rethinking Chunk Size for Long-Document Retrieval",
+      "author": "Bhat et al.",
+      "url": "https://arxiv.org/html/2505.21700v2"
+    },
+    {
+      "title": "BM25Similarity documentation",
+      "author": "Apache Lucene",
+      "url": "https://lucene.apache.org/core/10_4_0/core/org/apache/lucene/search/similarities/BM25Similarity.html"
+    },
+    {
+      "title": "BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+      "author": "Thakur et al.",
+      "url": "https://arxiv.org/abs/2104.08663v4"
+    },
+    {
+      "title": "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods",
+      "author": "Cormack, Clarke and Büttcher",
+      "url": "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf"
+    },
+    {
+      "title": "An Analysis of Fusion Functions for Hybrid Retrieval",
+      "author": "Bruch et al.",
+      "url": "https://arxiv.org/abs/2210.11934"
+    },
+    {
+      "title": "Efficient and Robust Approximate Nearest Neighbor Search Using HNSW Graphs",
+      "author": "Malkov and Yashunin",
+      "url": "https://arxiv.org/pdf/1603.09320"
+    },
+    {
+      "title": "The Faiss library",
+      "author": "Douze et al.",
+      "url": "https://arxiv.org/pdf/2401.08281v4"
+    },
+    {
+      "title": "Announcing ScaNN",
+      "author": "Google Research",
+      "url": "https://ai.googleblog.com/2020/07/announcing-scann-efficient-vector.html"
+    },
+    {
+      "title": "pgvector documentation",
+      "author": "pgvector",
+      "url": "https://pgxn.org/dist/vector"
+    },
+    {
+      "title": "Slab architecture",
+      "author": "Pinecone",
+      "url": "https://www.pinecone.io/learn/slab-architecture/"
+    },
+    {
+      "title": "pgvector filtering guide",
+      "author": "pgEdge",
+      "url": "https://docs.pgedge.com/pgvector/v0-8-5/filtering/"
+    },
+    {
+      "title": "text-embedding-3-large model page",
+      "author": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/models/text-embedding-3-large.md"
+    },
+    {
+      "title": "ms-marco-MiniLM-L6-v2 model card",
+      "author": "Sentence Transformers",
+      "url": "https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2"
+    },
+    {
+      "title": "Defeating Nondeterminism in LLM Inference",
+      "author": "Thinking Machines Lab",
+      "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/"
+    },
+    {
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "author": "Liu et al.",
+      "url": "https://arxiv.org/abs/2307.03172v3"
+    },
+    {
+      "title": "Evaluating Verifiability in Generative Search Engines",
+      "author": "Liu, Zhang and Liang",
+      "url": "https://arxiv.org/abs/2304.09848"
+    },
+    {
+      "title": "LLM01:2025 Prompt Injection",
+      "author": "OWASP",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    },
+    {
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "author": "Es et al.",
+      "url": "https://arxiv.org/html/2309.15217v2"
+    },
+    {
+      "title": "vCache: Verified Semantic Prompt Caching",
+      "author": "Schroeder et al.",
+      "url": "https://arxiv.org/abs/2502.03771v4"
+    }
+  ],
+  "updated": "2026-12-25"
+}

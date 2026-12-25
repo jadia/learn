@@ -1,0 +1,187 @@
+---
+title: "Keyword search: BM25 step by step"
+summary: The older kind of search, still hard to beat on codes, names and exact phrases.
+minutes: 24
+objectives:
+  - Explain the three ideas inside BM25 in plain words
+  - Score a chunk by hand
+  - Say when keyword search beats embeddings, and when it fails
+---
+
+A forklift stops and shows `E-4417`. The driver types the code into the assistant. Embedding search returns "Forklift warning lights" and "Starting the forklift". They are related, and useless.
+
+Any search box from the 1990s would have found the right page, because that code appears in exactly one place. We want that ability back.
+
+## Three common-sense ideas
+
+BM25 scores a chunk for a question using three ideas:
+
+1. **Rare words matter more.** "Fernhill" narrows the search. "The" doesn't.
+2. **Repeats help, but less each time.** A chunk with the word five times is not five times better.
+3. **Long chunks get a handicap.** They contain more words by chance.
+
+## The formula, one part at a time
+
+```text
+score = sum over the question's words of
+
+        rarity  x        tf x (k1 + 1)
+                   -------------------------
+                   tf + k1 x length penalty
+
+length penalty = 1 - b + b x (length / average)
+```
+
+- `tf` is how often the word appears in this chunk.
+- `k1`, usually 1.2, sets how fast repeats stop helping.
+- `b`, usually 0.75, sets how strongly length counts. With 0 it is ignored.
+- `rarity` is the IDF, short for inverse document frequency.
+
+The values 1.2 and 0.75 are the defaults in [Lucene](https://lucene.apache.org/core/10_4_0/core/org/apache/lucene/search/similarities/BM25Similarity.html), the library inside Elasticsearch and OpenSearch. Lucene works out rarity like this, where N is the number of chunks and n is how many contain the word:
+
+```text
+rarity = log(1 + (N - n + 0.5) / (n + 0.5))
+```
+
+<Diagram caption="One word in a chunk of average length. The first mention earns 1.00, the second adds 0.38, and the total can never pass 2.2. Multiply by the word's rarity to get its score.">
+<svg viewBox="0 0 400 250" role="img" aria-label="BM25 term score rises quickly then flattens as a word repeats" font-family="inherit">
+<line x1="50" y1="200" x2="383.3" y2="200" stroke="var(--border)" stroke-width="2" />
+<line x1="50" y1="200" x2="50" y2="16.7" stroke="var(--border)" stroke-width="2" />
+<polyline points="50,200 56.7,175.8 62.5,158.3 69.2,144.2 75,133.3 81.7,124.2 88.3,116.7 94.2,110 100.8,105 106.7,100 113.3,95.8 120,92.5 125.8,89.2 132.5,85.8 138.3,83.3 145,80.8 151.7,79.2 157.5,76.7 164.2,75 170,73.3 176.7,71.7 183.3,70 189.2,69.2 195.8,67.5 201.7,66.7 208.3,65.8 215,65 220.8,63.3 227.5,62.5 233.3,61.7 240,60.8 246.7,60 252.5,60 259.2,59.2 265,58.3 271.7,57.5 278.3,57.5 284.2,56.7 290.8,55.8 296.7,55.8 303.3,55 310,55 315.8,54.2 322.5,53.3 328.3,53.3 335,53.3 341.7,52.5 347.5,52.5 354.2,51.7 360,51.7 366.7,50.8" fill="none" stroke="var(--accent)" stroke-width="3" />
+<line x1="50" y1="33.3" x2="383.3" y2="33.3" stroke="var(--muted)" stroke-width="1" stroke-dasharray="5 5" />
+<text x="379.2" y="26.7" font-size="14" text-anchor="end" fill="var(--muted)">ceiling: 2.2 times the rarity</text>
+<circle cx="81.7" cy="124.2" r="5" fill="var(--accent)" />
+<text x="90" y="140.9" font-size="14" text-anchor="start" fill="var(--text)">1.00</text>
+<text x="81.7" y="218.3" font-size="14" text-anchor="middle" fill="var(--text)">1</text>
+<circle cx="113.3" cy="95.8" r="5" fill="var(--accent)" />
+<text x="121.7" y="112.5" font-size="14" text-anchor="start" fill="var(--text)">1.38</text>
+<text x="113.3" y="218.3" font-size="14" text-anchor="middle" fill="var(--text)">2</text>
+<circle cx="366.7" cy="51.2" r="5" fill="var(--accent)" />
+<text x="366.7" y="72.9" font-size="14" text-anchor="middle" fill="var(--text)">1.96</text>
+<text x="366.7" y="218.3" font-size="14" text-anchor="middle" fill="var(--text)">10</text>
+<text x="216.7" y="241.7" font-size="14" text-anchor="middle" fill="var(--muted)">times the word appears in the chunk</text>
+</svg>
+</Diagram>
+
+<Playground id="bm25-dials" />
+
+Three things to try. Raise the repeats from 1 to 20: the score only doubles. Make the word appear in all 1,000 chunks: the score almost vanishes. Set `b` to 0: the chunk length stops mattering.
+
+## Score one by hand
+
+Our toy library has 4 chunks with an average length of 10 words. The Fernhill chunk has 11. The question is "Fernhill notice period", and each word appears once in that chunk.
+
+<Callout type="example" title="Worked example">
+
+**Rarity of each word.** "Fernhill" is in 1 chunk of 4: log(1 + 3.5 / 1.5) = **1.20**. "Period" is in 2: log(1 + 2.5 / 2.5) = **0.69**. "Notice" is in 3: log(1 + 1.5 / 3.5) = **0.36**.
+
+**Length penalty.** 1 - 0.75 + 0.75 x (11 / 10) = **1.075**.
+
+**Repeat part, with tf = 1.** 1 x 2.2 / (1 + 1.2 x 1.075) = **0.96**.
+
+**Score.** (1.20 + 0.69 + 0.36) x 0.96 = **2.16**. The program says 2.17 because it doesn't round along the way.
+
+</Callout>
+
+The Oakridge chunk has the same shape but lacks "Fernhill", so it gets (0.69 + 0.36) x 0.96 = 1.01. The rare word did the work.
+
+## Why it is fast
+
+BM25 doesn't read every chunk. At ingest we build an inverted index: for each word, the list of chunks that hold it.
+
+<Diagram caption="An inverted index, like the index at the back of a book.">
+<svg viewBox="0 0 400 218" role="img" aria-label="An inverted index maps each word to the chunks that hold it" font-family="inherit">
+<rect x="16.7" y="16.7" width="116.7" height="43.3" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="75" y="44.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">fernhill</text>
+<line x1="133.3" y1="38.3" x2="164.2" y2="38.3" stroke="var(--muted)" stroke-width="2" />
+<polygon points="171.7,38.3 164.2,42.5 164.2,34.2" fill="var(--muted)" />
+<rect x="176.7" y="16.7" width="60" height="43.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="206.7" y="44.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">A</text>
+<rect x="16.7" y="78.3" width="116.7" height="43.3" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="75" y="105.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">notice</text>
+<line x1="133.3" y1="100" x2="164.2" y2="100" stroke="var(--muted)" stroke-width="2" />
+<polygon points="171.7,100 164.2,104.2 164.2,95.8" fill="var(--muted)" />
+<rect x="176.7" y="78.3" width="60" height="43.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="206.7" y="105.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">A</text>
+<rect x="246.7" y="78.3" width="60" height="43.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="276.7" y="105.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">B</text>
+<rect x="316.7" y="78.3" width="60" height="43.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="346.7" y="105.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">D</text>
+<rect x="16.7" y="140" width="116.7" height="43.3" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="75" y="167.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">e-4417</text>
+<line x1="133.3" y1="161.7" x2="164.2" y2="161.7" stroke="var(--muted)" stroke-width="2" />
+<polygon points="171.7,161.7 164.2,165.8 164.2,157.5" fill="var(--muted)" />
+<rect x="176.7" y="140" width="60" height="43.3" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="206.7" y="167.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">C</text>
+<text x="16.7" y="208.3" font-size="14" text-anchor="start" fill="var(--muted)">A question only opens the lists for its own words.</text>
+</svg>
+</Diagram>
+
+A question for `E-4417` opens one short list. That is why keyword search stays quick over millions of chunks.
+
+## Try it
+
+<Example file="05-bm25.py" />
+
+```text
+idf(notice) = 0.36
+idf(warehouse) = 0.69
+idf(fernhill) = 1.20
+
+Fernhill notice period
+  2.17  fernhill
+  1.01  oakridge
+  0.41  handbook
+
+E-4417
+  1.16  forklift
+  0.00  fernhill
+  0.00  oakridge
+
+terminate the contract
+  0.48  forklift
+  0.34  fernhill
+  0.34  oakridge
+```
+
+Read the last search. Someone asks to "terminate the contract". None of our chunks use either word, so the only match is "the", and the forklift manual comes first because it says "the" twice. The program is doing exactly what it was told. Keyword search has no idea that a lease is a contract.
+
+<Callout type="example" title="Change it and run it again">
+
+Add a fifth document that says "terminate the contract by letter". Now the last search has a proper winner. Keyword search can be excellent, as long as somebody used your words.
+
+</Callout>
+
+## Splitting words decides everything
+
+The rule that splits text into words is called a tokenizer or analyzer. If it splits `E-4417` into `e` and `4417`, exact search on the code gets weaker. If it splits `7.3` into `7` and `3`, clause search breaks.
+
+The same analyzer must run on the chunks and on the question. Test it on your own codes before you index 60 million chunks, because changing it later means indexing again.
+
+## Common mistakes
+
+- **Calling it old-fashioned.** In [BEIR](https://arxiv.org/abs/2104.08663v4), a well-known test over many kinds of search tasks, BM25 was a robust baseline that dense retrievers often failed to beat on data they weren't trained on.
+- **Comparing BM25 scores between questions.** A long question adds more terms, so its scores run higher. Only the order within one question means something.
+- **Tuning k1 and b first.** Fix the analyzer and the chunks. The defaults are fine for a long time.
+
+## Recap
+
+BM25 rewards rare words, gives repeats less and less, and handicaps long chunks. It is quick because it only opens the lists for the question's words. It is excellent at codes, names and clause numbers, and blind to synonyms. That is the mirror image of embeddings, so the next lesson uses both.
+
+## Interview practice
+
+<Interview question="Explain BM25 to a colleague without the formula.">
+
+It adds up a score for each word in your question. A word that's rare across the library counts for more, because it narrows things down. Seeing the word again in the same document helps, but each repeat adds less, so nobody wins by stuffing a page with one word. And a long document gets marked down a little, because long documents contain most words by accident.
+
+It only looks at documents that contain at least one of your words, which makes it fast. It also means it can't find a document that says the same thing in other words.
+
+</Interview>
+
+<Interview question="Users say searching for part number AX-200/B returns junk. How do you debug it?">
+
+First I'd run the analyzer on that string and look at the tokens. I'd expect to find it split into something like `ax`, `200` and `b`, so every document with a 200 in it matches.
+
+Then I'd fix it in the index: add a field where part numbers are kept whole and lower-cased, with common spellings such as "AX200B" mapped to the same form. I'd search that field with a boost when the question contains something shaped like a part number. I'd add a handful of part-number questions to the test set, then re-index and compare before switching over.
+
+</Interview>

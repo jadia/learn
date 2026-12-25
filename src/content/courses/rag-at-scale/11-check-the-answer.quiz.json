@@ -1,0 +1,62 @@
+[
+  {
+    "id": "chkans-score",
+    "question": "An answer has 5 facts and 3 are in the sources. What is its faithfulness?",
+    "options": [
+      "0.5",
+      "0.6",
+      "0.8",
+      "1.67"
+    ],
+    "answer": 1,
+    "why": "3 / 5 = 0.6, below the article's 0.8, so it gets a warning."
+  },
+  {
+    "id": "chkans-old",
+    "question": "The answer says 60 days. The old lease in the prompt also says 60. The amendment says 90. What does the lookup say?",
+    "options": [
+      "It fails, since 90 is right",
+      "It gives an error",
+      "It scores 0.5",
+      "It passes"
+    ],
+    "answer": 3,
+    "why": "The number is in a source. The check can't tell which source should win."
+  },
+  {
+    "id": "chkans-not",
+    "question": "Which check can catch \"You can not end the lease with 90 days of notice\"?",
+    "options": [
+      "A model that judges whether the source supports the sentence",
+      "Exact number matching",
+      "Fuzzy matching with a higher cut-off",
+      "Name recognition"
+    ],
+    "answer": 0,
+    "why": "The number is right and the meaning is reversed. Only something that reads the sentence can see it."
+  },
+  {
+    "id": "chkans-library",
+    "question": "Why check against the prompt's chunks and not the whole library?",
+    "options": [
+      "The library is encrypted",
+      "Chunks are shorter, so matching is faster",
+      "Almost any number is in there somewhere",
+      "The model prefers it"
+    ],
+    "answer": 2,
+    "why": "With 10 million documents, \"120 days\" is bound to be in one of them."
+  },
+  {
+    "id": "chkans-order",
+    "question": "The question is about ending a lease. When should the check run?",
+    "options": [
+      "Never, to save time",
+      "Before the user sees the answer",
+      "Once a day",
+      "After the user has read it"
+    ],
+    "answer": 1,
+    "why": "People may act on the wrong number before a warning appears. For low-risk topics, checking afterwards is fine."
+  }
+]

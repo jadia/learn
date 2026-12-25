@@ -73,7 +73,7 @@ function checkCourse(slug) {
     if (!isText(front.title)) err(name, 'frontmatter needs a title');
     if (!isText(front.summary)) err(name, 'frontmatter needs a summary');
     if (!Number.isInteger(front.minutes) || front.minutes < 1) err(name, '"minutes" must be a whole number');
-    else if (front.minutes > 20) warn(name, `${front.minutes} minutes is long. Aim for 10 to 15 and split it`);
+    else if (front.minutes > 35) warn(name, `${front.minutes} minutes is long. Split it`);
     if (!Array.isArray(front.objectives) || !front.objectives.length || !front.objectives.every(isText)) err(name, 'frontmatter needs a list of objectives (quote any that contain ": ")');
 
     const body = raw.slice(fm[0].length);

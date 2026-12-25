@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-bm25-ideas",
+    "front": "The three ideas in BM25?",
+    "back": "Rare words count more, repeats help less each time, and long chunks get a handicap."
+  },
+  {
+    "id": "c-idf",
+    "front": "What is IDF?",
+    "back": "A word's rarity score: high if few chunks contain it."
+  },
+  {
+    "id": "c-k1-b",
+    "front": "What do `k1` and `b` do, and what are the usual values?",
+    "back": "`k1` (1.2) sets how fast repeats stop helping. `b` (0.75) sets how strongly length counts."
+  },
+  {
+    "id": "c-inverted",
+    "front": "What is an inverted index?",
+    "back": "A map from each word to the list of chunks that contain it."
+  },
+  {
+    "id": "c-bm25-blind",
+    "front": "What is BM25 blind to?",
+    "back": "Meaning. It misses synonyms and reworded questions."
+  },
+  {
+    "id": "c-analyzer",
+    "front": "What does an analyzer do?",
+    "back": "It splits and cleans text into words. The same one must run on chunks and questions."
+  }
+]

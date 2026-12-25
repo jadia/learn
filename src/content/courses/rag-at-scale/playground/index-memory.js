@@ -1,0 +1,43 @@
+// Size a vector index: documents, chunks, dimensions and number format in, gigabytes out.
+export function sizes({ docs, chunks, dims, bytes }) {
+  const n = docs * 1e6 * chunks;
+  const vectors = (n * dims * bytes) / 1e9;
+  const links = (n * 128) / 1e9; // HNSW with M=16: 32 links of 4 bytes on the bottom layer
+  return { n, vectors, hnsw: vectors + links, pq: (n * 72) / 1e9 }; // 64-byte code + 8-byte id
+}
+
+export default function mount(el) {
+  el.innerHTML = `
+    <div style="display:grid;gap:12px">
+      <label>Documents: <output data-o="docs"></output> million
+        <input data-i="docs" type="range" min="1" max="100" value="10" style="width:100%"></label>
+      <label>Chunks per document: <output data-o="chunks"></output>
+        <input data-i="chunks" type="range" min="1" max="30" value="6" style="width:100%"></label>
+      <label>Dimensions
+        <select data-i="dims"><option>384</option><option>768</option><option>1024</option><option>1536</option><option>3072</option></select></label>
+      <label>Each number is stored in
+        <select data-i="bytes"><option value="4">4 bytes (float32)</option><option value="2">2 bytes (float16)</option><option value="1">1 byte (int8)</option></select></label>
+      <p data-n style="margin:0;font-weight:600"></p>
+      <div data-r style="display:grid;gap:8px"></div>
+      <p style="margin:0;color:var(--muted)">Data only. Real systems add ids, metadata, spare room and a second copy.</p>
+    </div>`;
+  const inputs = [...el.querySelectorAll('[data-i]')];
+  function draw() {
+    const v = Object.fromEntries(inputs.map((i) => [i.dataset.i, +i.value]));
+    el.querySelector('[data-o=docs]').textContent = v.docs;
+    el.querySelector('[data-o=chunks]').textContent = v.chunks;
+    const s = sizes(v);
+    const top = Math.max(s.hnsw, s.pq);
+    el.querySelector('[data-n]').textContent = `${(s.n / 1e6).toLocaleString('en')} million vectors`;
+    el.querySelector('[data-r]').innerHTML = [
+      ['Plain vectors, exact search', s.vectors], ['HNSW: vectors + links', s.hnsw], ['IVF-PQ: 64-byte codes', s.pq],
+    ].map(([name, gb]) => `
+      <div><div style="display:flex;justify-content:space-between;gap:8px"><span>${name}</span>
+        <span>${gb < 10 ? gb.toFixed(1) : Math.round(gb).toLocaleString('en')} GB</span></div>
+        <div style="height:10px;border-radius:5px;background:var(--border)">
+          <div style="height:10px;border-radius:5px;width:${Math.max(1, (gb / top) * 100)}%;background:var(--accent)"></div>
+        </div></div>`).join('');
+  }
+  inputs.forEach((i) => i.addEventListener('input', draw));
+  draw();
+}

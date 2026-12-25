@@ -1,0 +1,62 @@
+[
+  {
+    "id": "up-prompt",
+    "question": "The prompt says \"never reveal salaries\" and salary documents are in the context. Is that enough?",
+    "options": [
+      "Yes, if the temperature is 0",
+      "No, text in the prompt can come out",
+      "Yes, with a strong model",
+      "Only for managers"
+    ],
+    "answer": 1,
+    "why": "The model must never receive text the user may not read. Filter before it gets there."
+  },
+  {
+    "id": "up-post",
+    "question": "You fetch 40 results and then filter. The user may read 10% of the library. About how many are left?",
+    "options": [
+      "40",
+      "10",
+      "4",
+      "0"
+    ],
+    "answer": 2,
+    "why": "10% of 40 is 4, and the best allowed chunk may be among the ones you never fetched."
+  },
+  {
+    "id": "up-swap",
+    "question": "How do you replace a document's chunks without a gap or a mix?",
+    "options": [
+      "Write the new version hidden, then move the live pointer",
+      "Delete the old ones, then write",
+      "Write the new ones and delete the old next week",
+      "Rebuild the whole index"
+    ],
+    "answer": 0,
+    "why": "Users see the old version until the moment they see the new one."
+  },
+  {
+    "id": "up-erase",
+    "question": "A contract says a document must be erased. You deleted the file and its text. What is still a problem?",
+    "options": [
+      "Nothing",
+      "The file name",
+      "The page count",
+      "Its vectors, saved answers and traces"
+    ],
+    "answer": 3,
+    "why": "Text can often be rebuilt from vectors, and answers and traces quote it directly."
+  },
+  {
+    "id": "up-few",
+    "question": "A user may read only 3,000 chunks. What is the simplest correct search?",
+    "options": [
+      "HNSW over everything, filtered after",
+      "Exact comparison over those 3,000",
+      "A new embedding model",
+      "A semantic cache"
+    ],
+    "answer": 1,
+    "why": "Comparing 3,000 vectors takes about a millisecond, and nothing is missed."
+  }
+]

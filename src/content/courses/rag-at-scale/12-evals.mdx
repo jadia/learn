@@ -1,0 +1,136 @@
+---
+title: "Evals: is it getting better or worse?"
+summary: Build a small test set, measure retrieval and answers separately, and catch problems before users do.
+minutes: 26
+objectives:
+  - Build a golden set of questions
+  - Work out recall@k, MRR and nDCG
+  - Tell a retrieval problem from a generation problem
+---
+
+A teammate switches the search from vector only to hybrid. They try three questions, it feels better, they release it. A week later the staff office complains that overtime questions got worse.
+
+"It feels better" isn't a measurement. This is step 8 in the article, and I'd build it much earlier than eighth. You need it to tune lessons 4 to 11.
+
+## The golden set
+
+A golden set is a list of real questions, each with the chunks that hold the answer and a correct reply. Fifty is enough to begin. Two hundred is good. Take them from:
+
+- real user questions, including badly typed ones
+- every kind: codes, reworded questions, questions that need two documents
+- questions your documents can't answer, where refusing is right
+- every bug a user reports, forever
+
+Models can help draft questions. Have a person check them, because generated questions tend to reuse the document's own words, and that flatters your search.
+
+## Measuring retrieval
+
+Three numbers cover most needs. Each looks at the ranked list and asks where the right chunks are.
+
+- **Recall@k:** of the right chunks, how many are in the top k? Did we find it at all?
+- **MRR:** 1 divided by the position of the first right chunk, averaged over questions. First place gives 1, second 0.5, third 0.33. Is it near the top?
+- **nDCG@k:** like recall, but lower positions count for less, and it handles several right chunks. Is the whole order good?
+
+<Callout type="example" title="Overtime question">
+
+One right chunk. Vector search had it 1st, hybrid has it 2nd.
+
+Recall@3 is 1.0 in both. The reciprocal rank goes from 1.0 to 0.5. nDCG goes from 1.0 to 1 / log2(3) = **0.63**.
+
+</Callout>
+
+<Playground id="rank-metrics" />
+
+Move a single right answer from position 1 to 2, then from 7 to 8. The first move costs a lot and the second almost nothing. Then put it just outside the top k and watch recall fall to 0.
+
+<Example file="12-evals.py" />
+
+```text
+             recall@3  MRR   nDCG@3
+vector only     0.75   0.58    0.62
+hybrid          1.00   0.88    0.89
+
+Where hybrid got worse (MRR):
+  who approves overtime: 1.00 -> 0.50
+```
+
+Hybrid is better on average on all three. It is also worse on the overtime question. Always print the questions that got worse. That list would have saved the release.
+
+## Measuring answers
+
+<Diagram caption="Three checks, one for each pair.">
+<svg viewBox="0 0 400 275" role="img" aria-label="Three measures sit on the three sides of question, context and answer" font-family="inherit">
+<rect x="133.3" y="11.7" width="133.3" height="46.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="200" y="40.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Question</text>
+<rect x="11.7" y="191.7" width="133.3" height="46.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="78.3" y="220.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Context</text>
+<rect x="255" y="191.7" width="133.3" height="46.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="321.7" y="220.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Answer</text>
+<line x1="166.7" y1="58.3" x2="91.7" y2="191.7" stroke="var(--muted)" stroke-width="2" />
+<line x1="233.3" y1="58.3" x2="308.3" y2="191.7" stroke="var(--muted)" stroke-width="2" />
+<line x1="145" y1="215" x2="255" y2="215" stroke="var(--muted)" stroke-width="2" />
+<text x="126.7" y="86.7" font-size="14" text-anchor="end" fill="var(--text)">Context</text>
+<text x="126.7" y="104.2" font-size="14" text-anchor="end" fill="var(--text)">relevance</text>
+<text x="113.3" y="123.3" font-size="14" text-anchor="end" fill="var(--muted)">right text?</text>
+<text x="268.3" y="86.7" font-size="14" text-anchor="start" fill="var(--text)">Answer</text>
+<text x="268.3" y="104.2" font-size="14" text-anchor="start" fill="var(--text)">relevance</text>
+<text x="281.7" y="123.3" font-size="14" text-anchor="start" fill="var(--muted)">on topic?</text>
+<text x="200" y="205" font-size="14" text-anchor="middle" fill="var(--text)">Faithfulness</text>
+<text x="200" y="258.3" font-size="14" text-anchor="middle" fill="var(--muted)">backed by the context?</text>
+</svg>
+</Diagram>
+
+- **Context relevance:** does the retrieved text help answer the question? Low means a retrieval problem.
+- **Faithfulness:** do the sources support the answer? Low means a generation problem.
+- **Answer relevance:** does the answer address the question? If this is low while the context was good, the model wandered off.
+
+Which one is low tells you which part to fix.
+
+<Callout type="warning" title="Counting shared words is a weak measure">
+
+The article scores relevance as the share of the question's words that appear in the text. It's free and quick, and easily fooled. For "How much notice to leave Fernhill?":
+
+- The right chunk, "Clause 7.3 is replaced. The notice period is 90 days.", shares 1 word of 6: **0.17**.
+- A useless one, "Leave a notice at the Fernhill gate to say how much parking you need", shares all 6: **1.0**.
+
+[RAGAS](https://arxiv.org/html/2309.15217v2), the paper that made these three measures popular, has a model judge meaning. For faithfulness it splits the answer into statements and checks each one against the context.
+
+</Callout>
+
+A model that judges needs checking too. Label 50 answers by hand and see how often the judge agrees with you. Judges are known to favour long answers, and whichever answer they see first.
+
+## Before release and after
+
+**Before release,** run the golden set on every change, like unit tests. Block the change if recall drops by more than you allow. Do the same for prompt edits.
+
+**After release,** score a sample of live answers, and watch user signals: thumbs down, rephrased questions, copied answers. The article suggests alerting when faithfulness is below 0.75 over an hour.
+
+Before you copy that, think about noise. Suppose 10% of answers normally fail the check. In an hour with 50 scored answers, the failure rate will swing by about 8 points either way through luck alone. Require a minimum number of answers, and use two windows, a short one and a long one, so you wake people only for something real.
+
+## Common mistakes
+
+- **Only scoring final answers.** You'll know something is wrong and not where.
+- **Tuning on the golden set until it's perfect.** Keep some questions aside that you look at rarely.
+- **One average.** Split by question type, language and team. Averages hide the group you broke.
+
+## Recap
+
+Collect real questions with known answers. Measure retrieval with recall, MRR and nDCG. Measure answers with context relevance, faithfulness and answer relevance. Run it on every change, and read the list of questions that got worse.
+
+## Interview practice
+
+<Interview question="Answer quality dropped after a release. How do you find the cause?">
+
+I'd replay the golden set on both versions and compare stage by stage. If recall@50 fell, it is chunking, embeddings, the index or a filter. If recall held but the right chunk fell out of the top 10, it's fusion or the reranker. If the chunks are the same and faithfulness fell, it's the prompt or the model.
+
+If the golden set shows no drop at all, the live questions differ from my set, or the documents changed. I'd sample bad live answers, find the pattern and add them. While I look, I'd roll back, because every version of prompt, model and index is stored and can be restored.
+
+</Interview>
+
+<Interview question="How do you evaluate with no labelled data?">
+
+I'd start small instead of waiting. Two people who know the documents can label 50 real questions in an afternoon, and that already separates good settings from bad.
+
+Meanwhile I'd have a model draft questions from random chunks, so the source chunk is known, and have a person throw out the unnatural ones. For live traffic I'd use checks that need no labels: faithfulness against the retrieved text, refusal rate, and how often users rephrase. Those show trends, not truth. I'd grow the labelled set every week from complaints and refusals.
+
+</Interview>

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "hyb-raw",
+    "question": "Why not add the vector score and the BM25 score directly?",
+    "options": [
+      "BM25 scores are negative",
+      "They sit on different scales",
+      "It is too slow",
+      "Vector scores change over time"
+    ],
+    "answer": 1,
+    "why": "Vector scores stay between 0 and 1 while BM25 has no upper limit, so BM25 would decide alone."
+  },
+  {
+    "id": "hyb-rrf",
+    "question": "What does RRF use from each list?",
+    "options": [
+      "The scores",
+      "The lengths of the chunks",
+      "The positions",
+      "The rarity of words"
+    ],
+    "answer": 2,
+    "why": "It adds 1 / (60 + position). Scores are ignored, so no rescaling is needed."
+  },
+  {
+    "id": "hyb-alpha",
+    "question": "With fused = alpha x vector + (1 - alpha) x keyword, which alpha would you try first for contract clauses?",
+    "options": [
+      "0.3",
+      "0.7",
+      "1.0",
+      "0.9"
+    ],
+    "answer": 0,
+    "why": "Contracts depend on exact words and numbers, so lean towards keywords. Then measure."
+  },
+  {
+    "id": "hyb-parallel",
+    "question": "Vector search takes 8 ms and keyword search 3 ms, run side by side. How long do you wait?",
+    "options": [
+      "11 ms",
+      "5.5 ms",
+      "3 ms",
+      "8 ms"
+    ],
+    "answer": 3,
+    "why": "You wait for the slower one."
+  },
+  {
+    "id": "hyb-missing",
+    "question": "A chunk isn't in the keyword list. What does that tell you?",
+    "options": [
+      "It is irrelevant",
+      "The index is broken",
+      "It wasn't in the top results of that search",
+      "It has no words in common with the question"
+    ],
+    "answer": 2,
+    "why": "It may still share words and simply rank below the cut. Fetch deep enough before you fuse."
+  }
+]

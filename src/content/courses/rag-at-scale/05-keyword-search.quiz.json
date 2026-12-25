@@ -1,0 +1,62 @@
+[
+  {
+    "id": "bm-idf",
+    "question": "Which word gets the highest rarity score in a warehouse library?",
+    "options": [
+      "the",
+      "warehouse",
+      "lease",
+      "E-4417"
+    ],
+    "answer": 3,
+    "why": "It appears in the fewest chunks, so it narrows the search the most."
+  },
+  {
+    "id": "bm-k1",
+    "question": "What does `k1` control?",
+    "options": [
+      "How strongly length counts",
+      "How quickly repeats stop helping",
+      "How many results come back",
+      "How rare a word must be"
+    ],
+    "answer": 1,
+    "why": "A small `k1` means the second mention adds little. Length is the job of `b`."
+  },
+  {
+    "id": "bm-b0",
+    "question": "You set `b` to 0. What changes?",
+    "options": [
+      "Long chunks are no longer marked down",
+      "Repeats stop counting",
+      "Rare words stop counting",
+      "Every score becomes 0"
+    ],
+    "answer": 0,
+    "why": "With `b` at 0 the length penalty is always 1."
+  },
+  {
+    "id": "bm-synonym",
+    "question": "Someone searches \"terminate the contract\". The lease says \"end this lease\". What does BM25 do?",
+    "options": [
+      "Finds it, since the meaning is the same",
+      "Finds it if `k1` is raised",
+      "Misses it, since the main words differ",
+      "Returns an error"
+    ],
+    "answer": 2,
+    "why": "BM25 only sees exact words. That gap is why hybrid search exists."
+  },
+  {
+    "id": "bm-compare",
+    "question": "Question A's top result scores 12 and question B's scores 7. What do you know?",
+    "options": [
+      "A found a better answer",
+      "Very little",
+      "B needs more documents",
+      "A's result is 71% better"
+    ],
+    "answer": 1,
+    "why": "Scores depend on the number and rarity of the words. Only compare them within one question."
+  }
+]

@@ -37,6 +37,16 @@ function audit() {
     const sizes = [...svg.querySelectorAll('text')].map((t) => parseFloat(style(t).fontSize) * scale);
     const least = Math.min(...sizes);
     if (least < 9.5) found.push(`tiny text ${least.toFixed(1)}px in: ${name(svg.closest('figure').querySelector('figcaption') ?? svg)}`);
+    // A label has to stay inside its own box, and every label inside the drawing.
+    const boxes = [...svg.querySelectorAll('rect')].map((x) => x.getBoundingClientRect());
+    const all = svg.getBoundingClientRect();
+    for (const t of svg.querySelectorAll('text')) {
+      const r = t.getBoundingClientRect();
+      const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+      const own = boxes.filter((b) => b.left <= x && x <= b.right && b.top <= y && y <= b.bottom).sort((a, b) => a.width - b.width)[0] ?? all;
+      if (r.left < own.left - 0.5 || r.right > own.right + 0.5) found.push(`label wider than its box: "${t.textContent}"`);
+      else if (own !== all && Math.min(r.left - own.left, own.right - r.right) < 2) found.push(`note: tight label: "${t.textContent}"`);
+    }
     const wrap = svg.closest('.diagram-scroll');
     if (wrap.scrollWidth > wrap.clientWidth + 4) found.push(`note: diagram ${box.width} wide has to be swiped: ${name(svg.closest('figure').querySelector('figcaption') ?? svg)}`);
   }

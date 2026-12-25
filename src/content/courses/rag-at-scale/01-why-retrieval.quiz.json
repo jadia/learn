@@ -1,0 +1,62 @@
+[
+  {
+    "id": "why-weights",
+    "question": "The assistant now answers from the Fernhill lease using RAG. What changed inside the language model?",
+    "options": [
+      "Its weights now store the lease",
+      "Its training date moved forward",
+      "Nothing at all",
+      "It gained a lasting memory of the lease"
+    ],
+    "answer": 2,
+    "why": "RAG only changes the prompt. The model reads the passage once and keeps nothing."
+  },
+  {
+    "id": "why-window",
+    "question": "A library has 20 billion tokens. About how much of it fits in a 1,000,000-token window?",
+    "options": [
+      "0.005%",
+      "0.5%",
+      "5%",
+      "0.05%"
+    ],
+    "answer": 0,
+    "why": "1,000,000 / 20,000,000,000 = 0.00005, which is 0.005%."
+  },
+  {
+    "id": "why-wrong-context",
+    "question": "The search returns text that looks relevant but doesn't hold the answer. What can happen?",
+    "options": [
+      "The model always notices and refuses",
+      "Nothing, since the model ignores text that is no use",
+      "The model falls back to its training and is right",
+      "The model may guess more than with no text"
+    ],
+    "answer": 3,
+    "why": "In the Google study, wrong answers from one small model rose from 10.2% with no documents to 66.1% with documents that lacked the answer."
+  },
+  {
+    "id": "why-small-library",
+    "question": "You have 60 pages of policies and few users. What is the simplest thing that could work?",
+    "options": [
+      "A vector database with reranking",
+      "All the pages in the prompt",
+      "Fine-tuning a model on the pages",
+      "A cluster of keyword search servers"
+    ],
+    "answer": 1,
+    "why": "Sixty pages fit in one prompt. Build retrieval when the library outgrows it."
+  },
+  {
+    "id": "why-first-debug",
+    "question": "An answer is wrong. What do you look at first?",
+    "options": [
+      "Whether a larger model is available",
+      "The temperature setting",
+      "The passages in the prompt",
+      "How the user worded the question"
+    ],
+    "answer": 2,
+    "why": "If the answer isn't in the passages, no model could have found it. If it is there, look at the generation step."
+  }
+]

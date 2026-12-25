@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ca-key",
+    "question": "What goes wrong if access groups are left out of the cache key?",
+    "options": [
+      "The cache fills up faster",
+      "Someone may see text they can't open",
+      "Hits become slower",
+      "Nothing, since the model filters what it says"
+    ],
+    "answer": 1,
+    "why": "A hit skips the search, and with it every permission check."
+  },
+  {
+    "id": "ca-new-doc",
+    "question": "A new amendment arrives as its own file. The saved answer used only the old lease. Do version checks catch it?",
+    "options": [
+      "Yes, always",
+      "Yes, if the lease is long",
+      "Only with a semantic cache",
+      "No, the lease didn't change"
+    ],
+    "answer": 3,
+    "why": "Every stored version still matches. A time limit or a collection version is needed."
+  },
+  {
+    "id": "ca-semantic",
+    "question": "What is the main danger of a semantic cache?",
+    "options": [
+      "Near-identical questions, other answers",
+      "It can't store long answers",
+      "It is slower than running the full pipeline",
+      "It needs a new model each day"
+    ],
+    "answer": 0,
+    "why": "Fernhill and Oakridge differ by one word, and by 60 days."
+  },
+  {
+    "id": "ca-followup",
+    "question": "A user types \"and Oakridge?\" after a question about Fernhill. What works best?",
+    "options": [
+      "Search for \"and Oakridge?\"",
+      "Return the previous answer with a note",
+      "Rewrite it as a full question",
+      "Ask them to start again"
+    ],
+    "answer": 2,
+    "why": "The full question carries the topic. It also makes a sensible cache key."
+  },
+  {
+    "id": "ca-refusal",
+    "question": "Why not cache \"I couldn't find that\"?",
+    "options": [
+      "It is too short",
+      "It has no citations",
+      "Users never ask such things twice",
+      "The document may arrive soon"
+    ],
+    "answer": 3,
+    "why": "The refusal would keep being served after the answer exists."
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "conf-always",
+    "question": "Someone asks about a warehouse that doesn't exist. What does vector search return?",
+    "options": [
+      "An empty list",
+      "The closest chunks it has",
+      "An error",
+      "A score of 0"
+    ],
+    "answer": 1,
+    "why": "Nearest is not the same as near. Something has to judge whether the evidence is good enough."
+  },
+  {
+    "id": "conf-formula",
+    "question": "Relevance 0.9, freshness 0.5, authority 1.0, agreement 0.5, with the article's weights. What is the score?",
+    "options": [
+      "0.73",
+      "0.90",
+      "0.65",
+      "0.80"
+    ],
+    "answer": 3,
+    "why": "0.45 + 0.10 + 0.20 + 0.05 = 0.80."
+  },
+  {
+    "id": "conf-raise",
+    "question": "You raise the cut-off. What happens?",
+    "options": [
+      "Fewer wrong answers and fewer refusals",
+      "More wrong answers",
+      "Fewer wrong answers and more refusals",
+      "Only the speed changes"
+    ],
+    "answer": 2,
+    "why": "You trade one for the other. The cost of a mistake decides where to stop."
+  },
+  {
+    "id": "conf-average",
+    "question": "A chunk barely matches, but is new, official and agrees with others. It scores 0.675 and passes. What is the fix?",
+    "options": [
+      "A minimum for relevance",
+      "A higher weight for freshness and authority",
+      "More chunks",
+      "A lower cut-off"
+    ],
+    "answer": 0,
+    "why": "An average lets strong parts hide a weak one. Check relevance by itself first."
+  },
+  {
+    "id": "conf-copy",
+    "question": "Why not copy 0.65 from the article?",
+    "options": [
+      "It is too low for everyone",
+      "It fits one set of models and documents",
+      "It only works when BM25 is the only search",
+      "Cut-offs must be above 0.8"
+    ],
+    "answer": 1,
+    "why": "Another reranker has another scale. Choose the number from labelled questions."
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-three-passes",
+    "front": "Three passes of a grounding check?",
+    "back": "Pull out the facts, look each one up in the sources, score the share found."
+  },
+  {
+    "id": "c-faithfulness",
+    "front": "What does faithfulness measure?",
+    "back": "The share of an answer's claims that its sources support. Not whether the sources are right."
+  },
+  {
+    "id": "c-fallbacks",
+    "front": "The article's four fallbacks, mildest first?",
+    "back": "Warn, generate again with stricter rules, say it can't be verified, send to a person."
+  },
+  {
+    "id": "c-lookup-misses",
+    "front": "What does fact lookup miss?",
+    "back": "Outdated sources, reversed meaning, and vague claims with no facts in them."
+  },
+  {
+    "id": "c-numbers-exact",
+    "front": "How should numbers be matched?",
+    "back": "Exactly, after bringing them to one form. \"60 days\" and \"90 days\" look 86% alike."
+  },
+  {
+    "id": "c-entailment",
+    "front": "What does an entailment model decide?",
+    "back": "Whether a source supports a sentence, contradicts it, or neither."
+  }
+]

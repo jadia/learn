@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-cache-key",
+    "front": "What belongs in an exact cache key?",
+    "back": "Question, access groups, search settings, model and prompt version."
+  },
+  {
+    "id": "c-cache-stale",
+    "front": "Why check more than the versions of the cited documents?",
+    "back": "A new document can change the answer while the cited ones stay the same."
+  },
+  {
+    "id": "c-semantic-cache",
+    "front": "What is a semantic cache?",
+    "back": "It reuses an answer when a new question's embedding is close to a saved one."
+  },
+  {
+    "id": "c-semantic-guard",
+    "front": "A cheap safeguard for a semantic cache?",
+    "back": "Compare names, numbers and codes. If they differ, it's a miss."
+  },
+  {
+    "id": "c-rewrite",
+    "front": "What is question rewriting for?",
+    "back": "It turns a follow-up like \"and Oakridge?\" into a full question that can be searched."
+  },
+  {
+    "id": "c-corrections",
+    "front": "How do you keep expert corrections safe?",
+    "back": "Named experts, a second approval, an owner, a scope and an expiry date. Better: fix the document."
+  }
+]

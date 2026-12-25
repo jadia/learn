@@ -1,0 +1,62 @@
+[
+  {
+    "id": "rr-ceiling",
+    "question": "The right chunk isn't among the 50 candidates. What can the reranker do?",
+    "options": [
+      "Nothing",
+      "Find it with a lower cut-off",
+      "Search the index again by itself",
+      "Put it first anyway"
+    ],
+    "answer": 0,
+    "why": "A reranker only sorts what it is given. The first stage sets the ceiling."
+  },
+  {
+    "id": "rr-cross",
+    "question": "Why is a cross-encoder more accurate than a bi-encoder?",
+    "options": [
+      "It uses more dimensions",
+      "It has seen your documents",
+      "It ignores rare words",
+      "It reads the question and chunk together"
+    ],
+    "answer": 3,
+    "why": "It can compare details directly, such as Fernhill against Oakridge."
+  },
+  {
+    "id": "rr-l12",
+    "question": "On the model card, MiniLM-L12 scores 39.02 and L6 scores 39.01, with L6 almost twice as fast. Which do you start with?",
+    "options": [
+      "L12, since it is more accurate",
+      "L6",
+      "Both, and average them",
+      "Neither, since the scores are too low"
+    ],
+    "answer": 1,
+    "why": "A gain of 0.01 isn't worth half the speed. Confirm on your own questions."
+  },
+  {
+    "id": "rr-scale",
+    "question": "Your reranker returns 8.6 for the best chunk. What does that mean?",
+    "options": [
+      "The model is broken",
+      "The chunk is 8.6 times better",
+      "It is a raw score, not a 0 to 1 value",
+      "The chunk is 86% relevant"
+    ],
+    "answer": 2,
+    "why": "These models give raw scores by default. Use them to sort, or pass them through a sigmoid first."
+  },
+  {
+    "id": "rr-tune",
+    "question": "What should the first stage be tuned for?",
+    "options": [
+      "Perfect order",
+      "Recall",
+      "The shortest list",
+      "The highest scores"
+    ],
+    "answer": 1,
+    "why": "It must not miss the answer. The reranker takes care of the order."
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ob-where",
+    "question": "Vector search takes 8 ms, reranking 180 ms, generation 1,240 ms. What do you work on first?",
+    "options": [
+      "Vector search",
+      "Generation",
+      "The keyword index",
+      "Fusion"
+    ],
+    "answer": 1,
+    "why": "It is 87% of the total. Halving vector search saves 4 ms."
+  },
+  {
+    "id": "ob-overlap",
+    "question": "Vector search found 30 chunks, keyword search 12, and the merged list has 38. How many were in both?",
+    "options": [
+      "8",
+      "42",
+      "4",
+      "26"
+    ],
+    "answer": 2,
+    "why": "30 + 12 - 38 = 4."
+  },
+  {
+    "id": "ob-p95",
+    "question": "Can you add up the p95 of each stage to get the total p95?",
+    "options": [
+      "No, the slow cases of each stage are different questions",
+      "Yes, always",
+      "Yes, if they run one after another",
+      "Only for p50"
+    ],
+    "answer": 0,
+    "why": "Adding them overstates the total. Measure the whole request."
+  },
+  {
+    "id": "ob-cache",
+    "question": "A cache answers 40% of questions in 5 ms. What happens to p99?",
+    "options": [
+      "It falls by 40%",
+      "It drops to 5 ms",
+      "It doubles",
+      "It hardly moves"
+    ],
+    "answer": 3,
+    "why": "The slowest 1% are all misses, and they go through the full pipeline."
+  },
+  {
+    "id": "ob-cost",
+    "question": "10 chunks of 400 tokens go into each prompt. What usually cuts the model cost most?",
+    "options": [
+      "A faster vector index",
+      "A shorter file name",
+      "Sending fewer, better chunks",
+      "A different log store"
+    ],
+    "answer": 2,
+    "why": "In our estimate input is three quarters of the cost, and most of it is chunks."
+  }
+]

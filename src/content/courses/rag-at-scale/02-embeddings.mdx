@@ -1,0 +1,138 @@
+---
+title: "Embeddings: meaning as numbers"
+summary: How a computer can tell that "leave" and "terminate" are close, using nothing but lists of numbers.
+minutes: 22
+objectives:
+  - Describe what an embedding is and how two are compared
+  - Work out a cosine similarity by hand
+  - Name three things embeddings are bad at
+---
+
+The manager asks about "leaving the warehouse". The lease says "either party may terminate". The two share almost no words, and they mean the same thing. A search that only matches words can miss it.
+
+We need a way to compare meaning.
+
+## A map of meaning
+
+Picture a map where every sentence is a dot. Sentences about ending leases sit in one corner, forklift repairs in another. To answer a question, put the question on the map and look at its neighbours.
+
+An embedding is a sentence's position on that map.
+
+<Term name="Embedding">A list of numbers, also called a vector, that stands for the meaning of a piece of text. Texts with similar meaning get similar lists.</Term>
+
+Our toy map has three directions: about leaving, about buildings, about machines. Real ones have hundreds or thousands, and nobody names them. The model learns them from data.
+
+- `all-MiniLM-L6-v2`, a small free model, gives [384 numbers](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
+- OpenAI's `text-embedding-3-large` gives [3,072 numbers](https://developers.openai.com/api/docs/guides/embeddings.md) and costs money per token.
+
+<Diagram caption="Two of the three toy directions. The two lease sentences point almost the same way. Forklift text points off the page, along the third direction.">
+<svg viewBox="0 0 400 275" role="img" aria-label="A map where texts about ending leases sit together and forklift text sits far away" font-family="inherit">
+<line x1="41.7" y1="241.7" x2="383.3" y2="241.7" stroke="var(--border)" stroke-width="2" />
+<line x1="41.7" y1="241.7" x2="41.7" y2="16.7" stroke="var(--border)" stroke-width="2" />
+<text x="379.2" y="263.3" font-size="14" text-anchor="end" fill="var(--muted)">about buildings</text>
+<text x="50" y="26.7" font-size="14" text-anchor="start" fill="var(--muted)">about leaving</text>
+<line x1="41.7" y1="241.7" x2="253.3" y2="68.3" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5" />
+<line x1="41.7" y1="241.7" x2="265" y2="80.8" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 5" />
+<circle cx="253.3" cy="68.3" r="6.7" fill="var(--accent)" />
+<text x="243.3" y="55" font-size="14" text-anchor="middle" fill="var(--text)">"leave the warehouse"</text>
+<circle cx="265" cy="80.8" r="6.7" fill="var(--good)" />
+<text x="278.3" y="86.7" font-size="14" text-anchor="start" fill="var(--text)">"terminate the</text>
+<text x="278.3" y="105" font-size="14" text-anchor="start" fill="var(--text)">building lease"</text>
+<circle cx="71.7" cy="240.8" r="6.7" fill="var(--bad)" />
+<text x="85" y="230" font-size="14" text-anchor="start" fill="var(--text)">"forklift pressure"</text>
+<text x="163.3" y="180" font-size="14" text-anchor="start" fill="var(--muted)">tiny angle, close meaning</text>
+</svg>
+</Diagram>
+
+## Comparing two embeddings
+
+We compare the direction two vectors point in. Same direction means same topic. The measure is cosine similarity: 1 for the same direction, 0 for unrelated.
+
+If every vector is first scaled to length 1, the cosine is just the dot product: multiply matching numbers and add them up. That one trick is why vector search is fast.
+
+Turn the arrow below and watch the order change.
+
+<Playground id="cosine-angle" />
+
+<Callout type="example" title="By hand">
+
+"leave the warehouse" becomes `(0.63, 0.77, 0.07)`.
+"terminate the building lease" becomes `(0.59, 0.81, 0.00)`.
+
+0.63 x 0.59 + 0.77 x 0.81 + 0.07 x 0.00 = 0.37 + 0.62 + 0 = **0.99**
+
+The exact value is 0.996, so the program below shows 1.00. The two phrases share only the word "the".
+
+</Callout>
+
+## From words to one vector
+
+An embedding model gives every token its own vector, adjusted by the words around it. To get one vector for the whole passage, many models take the average. This is mean pooling. Then they scale the result to length 1, which is L2 normalization. The article uses both terms.
+
+Averaging has a cost. Put ten topics in one passage and the average lands in the middle of the map, close to nothing. That is one reason we cut documents into small pieces in lesson 4.
+
+## Two encoders, one map
+
+The question and the passages go through the same model, separately. So all passages can be embedded once, ahead of time, and stored. When a question arrives we embed only the question. This separate design is called a bi-encoder, and it returns in lesson 8.
+
+It also means you can never mix models. Vectors from two models live on different maps. Change the model and you must embed every document again.
+
+## Try it
+
+<Example file="02-embeddings.py" />
+
+```text
+leave the warehouse [0.63, 0.77, 0.07]
+
+1.00  terminate the building lease
+0.16  forklift pressure
+0.00  E-4417
+```
+
+Look at the last line. `E-4417` is a forklift error code. The toy model has never seen it, so its vector says nothing. Real models break a rare code into pieces and place it somewhere vague, often near other codes. Either way, meaning search struggles with exact identifiers.
+
+<Callout type="example" title="Change it and run it again">
+
+Set the query to "forklift in the building". Guess the order first. "Forklift pressure" gets 0.71 and the lease gets 0.63, because the averaged vector sits between two topics and is close to neither.
+
+</Callout>
+
+## What embeddings are bad at
+
+- **Codes, names and clause numbers.** "Clause 7.3" and "clause 7.4" look nearly the same.
+- **Opposites.** "You may end the lease" and "you may not end the lease" share a topic, so they sit close together.
+- **Long text.** `all-MiniLM-L6-v2` ignores everything after 256 word pieces, without an error. The end of a long passage simply isn't in the vector.
+
+<Callout type="warning" title="Beyond the article: vectors are not anonymous">
+
+A list of numbers looks harmless. It isn't. Researchers [rebuilt 92% of short texts](https://arxiv.org/abs/2310.06816v1) exactly, 32 tokens each, from their embeddings. Protect stored vectors as carefully as the documents themselves.
+
+</Callout>
+
+## Common mistakes
+
+- **Reading a similarity of 0.8 as "80% relevant".** The scale differs between models. Use scores to rank, and calibrate before you use them as a cut-off.
+- **Forgetting to normalize**, then using the dot product. Longer vectors win for no good reason.
+- **Embedding whole documents** and wondering why search is vague.
+
+## Recap
+
+An embedding is a position on a map of meaning. Compare two with the cosine, which is a dot product once vectors have length 1. Embeddings are great for reworded questions and weak on exact codes, opposites and long text.
+
+## Interview practice
+
+<Interview question="How would you choose an embedding model for 10 million documents?">
+
+I'd start with a test set of real questions from our users, with the right passages marked, and measure recall at the depth we use. Public leaderboards only give me a shortlist.
+
+Then I'd look at the limits that hurt at scale. Dimensions decide memory: 3,072 numbers take eight times the space of 384. The maximum input length has to fit my chunks. I'd check languages, cost to embed everything once, speed for a single question, and whether the data may leave our network. If two models score about the same, I'd take the smaller one.
+
+</Interview>
+
+<Interview question="We want to switch to a better embedding model. What is the migration plan?">
+
+Old and new vectors can't be compared, so I'd build a second index next to the first. I'd embed the whole library in a batch job, and write new and changed documents to both indexes meanwhile.
+
+Then I'd run the same test questions on both, send a small share of traffic to the new one and compare quality and latency. When it holds up, I'd switch reads over and keep the old index for a while so we can go back. I'd store the model name and version with every vector, so nothing gets mixed.
+
+</Interview>

@@ -1,0 +1,175 @@
+---
+title: "Hybrid search: use both"
+summary: Join meaning search and keyword search into one list, and learn why adding raw scores goes wrong.
+minutes: 22
+objectives:
+  - Explain why raw scores from two searches can't be added
+  - Use a weighted sum and reciprocal rank fusion
+  - Decide how to set the weight
+---
+
+We now have two searches with opposite weaknesses. Ask how much notice we give to leave Fernhill, and vector search puts this first:
+
+> Employees who resign must give one month of notice.
+
+It is about leaving and notice, just not about a building. Keyword search gets this one right, because "Fernhill" is rare. For "can we get out of the lease early?" it's the other way round.
+
+Run both and merge the results. This is step 2 in the article.
+
+<Diagram caption="The article's numbers: each search returns its top 30, and the best 15 after fusion go on.">
+<svg viewBox="0 0 400 350" role="img" aria-label="Keyword and vector search run side by side, their lists are fused, and the top goes to the reranker" font-family="inherit">
+<rect x="116.7" y="11.7" width="166.7" height="40" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="200" y="37.5" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Question</text>
+<rect x="16.7" y="91.7" width="166.7" height="55" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="100" y="116.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Vector search</text>
+<text x="100" y="133.3" font-size="14" text-anchor="middle" fill="var(--muted)">top 30 by meaning</text>
+<rect x="216.7" y="91.7" width="166.7" height="55" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="300" y="116.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Keyword search</text>
+<text x="300" y="133.3" font-size="14" text-anchor="middle" fill="var(--muted)">top 30 by exact words</text>
+<line x1="166.7" y1="51.7" x2="114.5" y2="87.4" stroke="var(--muted)" stroke-width="2" />
+<polygon points="108.3,91.7 112.2,84 116.9,90.8" fill="var(--muted)" />
+<line x1="233.3" y1="51.7" x2="285.5" y2="87.4" stroke="var(--muted)" stroke-width="2" />
+<polygon points="291.7,91.7 283.1,90.8 287.8,84" fill="var(--muted)" />
+<rect x="100" y="190" width="200" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="200" y="213.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Union and fuse</text>
+<text x="200" y="230" font-size="14" text-anchor="middle" fill="var(--muted)">30 to 60 different chunks</text>
+<line x1="100" y1="146.7" x2="160.4" y2="185.9" stroke="var(--muted)" stroke-width="2" />
+<polygon points="166.7,190 158.1,189.4 162.7,182.4" fill="var(--muted)" />
+<line x1="300" y1="146.7" x2="239.6" y2="185.9" stroke="var(--muted)" stroke-width="2" />
+<polygon points="233.3,190 237.3,182.4 241.9,189.4" fill="var(--muted)" />
+<rect x="100" y="285" width="200" height="51.7" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="200" y="316.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Top 15 to the reranker</text>
+<line x1="200" y1="241.7" x2="200" y2="277.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="200,285 195.8,277.5 204.2,277.5" fill="var(--muted)" />
+</svg>
+</Diagram>
+
+The two searches don't depend on each other, so run them at the same time. You wait for the slower one, not for the sum.
+
+## Why you can't just add the scores
+
+For the Fernhill question our toy numbers look like this:
+
+| Chunk | Vector score | BM25 score |
+|---|---|---|
+| Handbook: resigning | 0.82 | 2.1 |
+| Fernhill, clause 7.3 | 0.80 | 7.4 |
+| Oakridge, clause 7.3 | 0.79 | not in list |
+| Fernhill parking | 0.41 | 4.9 |
+
+Vector scores sit between 0 and 1. BM25 scores have no upper limit. Add them and BM25 decides alone. The parking page would beat the Oakridge lease only because its numbers are bigger.
+
+There are two good ways out.
+
+## Way 1: rescale, then weight
+
+Stretch each list so its best is 1 and its worst is 0. Then mix with a weight called alpha:
+
+```text
+fused = alpha x vector + (1 - alpha) x keyword
+```
+
+<Callout type="example" title="Fernhill, clause 7.3, with alpha = 0.7">
+
+Vector: (0.80 - 0.41) / (0.82 - 0.41) = **0.95**. Keyword: it is the best in its list, so **1.00**.
+
+0.7 x 0.95 + 0.3 x 1.00 = **0.97**, first place.
+
+The handbook gets 0.7 x 1.00 + 0.3 x 0.00 = **0.70**.
+
+</Callout>
+
+The article suggests 0.3 for legal text, which leans on exact words, and 0.7 for general knowledge. Those are fair first guesses. Now see how far a single number can take you:
+
+<Playground id="fusion-weight" />
+
+Try to find a weight where all three questions get the right chunk first. There isn't one. The error code needs keywords and the question about the dog needs meaning. That is why the weight should come from measurement, and why a reranker follows.
+
+## Way 2: use positions, not scores
+
+Reciprocal rank fusion, or RRF, ignores scores. Each list gives a chunk 1 / (60 + its position), and you add them up. The 60 comes from [the 2009 paper](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) that introduced it, and stops first place from counting for too much.
+
+<Callout type="example" title="RRF for two chunks">
+
+Fernhill 7.3 is 2nd by vector and 1st by keyword: 1/62 + 1/61 = **0.0325**.
+
+The handbook is 1st by vector and 3rd by keyword: 1/61 + 1/63 = **0.0323**.
+
+</Callout>
+
+Fernhill wins by a hair. RRF needs no rescaling and no tuning to get going, which makes it a popular default. It also throws away how much better first place was. [One careful comparison](https://arxiv.org/abs/2210.11934) found that a weighted sum beat RRF, and that RRF is more sensitive to its settings than people assume.
+
+A sensible path: start with RRF. When you have labelled questions, tune a weighted sum and keep it if it wins.
+
+## Try it
+
+<Example file="06-hybrid-fusion.py" />
+
+```text
+raw scores added
+  4.100  fernhill-7.3
+  2.655  fernhill-parking
+  1.460  handbook-resign
+
+weighted, alpha=1.0
+  1.000  handbook-resign
+  0.951  fernhill-7.3
+  0.927  oakridge-7.3
+
+weighted, alpha=0.7
+  0.966  fernhill-7.3
+  0.700  handbook-resign
+  0.649  oakridge-7.3
+
+weighted, alpha=0.3
+  0.985  fernhill-7.3
+  0.370  fernhill-parking
+  0.300  handbook-resign
+
+weighted, alpha=0.0
+  1.000  fernhill-7.3
+  0.528  fernhill-parking
+  0.000  handbook-resign
+
+RRF, k=60
+  0.033  fernhill-7.3
+  0.032  handbook-resign
+  0.032  fernhill-parking
+```
+
+Look at the first block, where raw scores are added. The parking page came second.
+
+<Callout type="example" title="Change it and run it again">
+
+Set `k=1` in `rrf`. Fernhill now leads the handbook by 0.833 to 0.750, not by a hair. A small k gives the top places far more weight, and 60 evens them out.
+
+</Callout>
+
+## Common mistakes
+
+- **Running the searches one after the other.** You pay for both waits.
+- **Reading "missing" as "bad".** A chunk absent from the keyword list only fell outside the top 30. It gets 0, which can be harsh, so fetch deep enough.
+- **One outlier.** Min-max rescaling depends on the best and worst score. One freak score squeezes all the others together.
+- **Setting the weight by feel.** Ten questions you happen to remember are not a test set. Lesson 12 fixes that.
+
+## Recap
+
+Vector search finds meaning, keyword search finds exact words, and hybrid search runs both. Never add raw scores. Either rescale and weight them, or combine positions with RRF. No single weight suits every question.
+
+## Interview practice
+
+<Interview question="Why hybrid search? Isn't a good embedding model enough?">
+
+Embeddings compress a passage into a fixed list of numbers, and exact details get lost. Part numbers, clause numbers, names and new product terms are what users search for at work, and they are what embeddings handle worst. BM25 handles them well and is cheap to run.
+
+The cost is a second index and a fusion step, a few milliseconds if they run side by side. I'd check it on our own questions: compare vector only, keyword only and hybrid, split by question type. If hybrid doesn't win clearly, I'd drop it and keep the simpler system.
+
+</Interview>
+
+<Interview question="How would you choose alpha, and would you use one value for everything?">
+
+I'd take a labelled set of questions, sweep alpha from 0 to 1 in steps of 0.1, and plot recall at the depth the reranker takes. I'd tune on one part of the set and confirm on another, so I don't fit noise.
+
+I'd start with one value. If the plot differs a lot by question type, I'd route with simple rules first: if the question contains something shaped like a code or clause number, lean towards keywords. A learned router can come later. Since a reranker follows, the weight only has to get the right chunk into the candidate list, not into first place.
+
+</Interview>

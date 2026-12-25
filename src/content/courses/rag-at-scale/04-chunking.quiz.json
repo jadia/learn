@@ -1,0 +1,62 @@
+[
+  {
+    "id": "chk-large",
+    "question": "What is the main cost of very large chunks?",
+    "options": [
+      "Several topics blur into one vector",
+      "They can't be stored",
+      "They lose the text around the answer",
+      "Keyword search stops working"
+    ],
+    "answer": 0,
+    "why": "One vector has to stand for everything in the chunk, so it matches nothing sharply."
+  },
+  {
+    "id": "chk-overlap",
+    "question": "What does overlap buy you?",
+    "options": [
+      "A smaller index",
+      "Faster search",
+      "Sentences near a cut may stay whole",
+      "Fewer results that are nearly the same"
+    ],
+    "answer": 2,
+    "why": "It costs storage and adds near-duplicates. The gain is at the edges."
+  },
+  {
+    "id": "chk-count",
+    "question": "Documents average 2,000 tokens. Chunks are 400 with an overlap of 50. How many chunks per document?",
+    "options": [
+      "5",
+      "4",
+      "8",
+      "6"
+    ],
+    "answer": 3,
+    "why": "Each new chunk moves forward 350 tokens. (2,000 - 50) / 350 = 5.6, so 6."
+  },
+  {
+    "id": "chk-title",
+    "question": "A chunk reads \"The notice period is 90 days.\" What is the best cheap fix?",
+    "options": [
+      "Embed it twice",
+      "Put the document title in the chunk",
+      "Raise the number of search results to 100",
+      "Translate it"
+    ],
+    "answer": 1,
+    "why": "Without a title, neither the search nor the model can tell which lease it belongs to."
+  },
+  {
+    "id": "chk-parent",
+    "question": "What does parent-child chunking do?",
+    "options": [
+      "Searches the large sections, reads small pieces",
+      "Links each document to its author",
+      "Searches small pieces, reads the section",
+      "Stores two copies for safety"
+    ],
+    "answer": 2,
+    "why": "Small pieces match sharply. The larger section gives the model the surroundings."
+  }
+]

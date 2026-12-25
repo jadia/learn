@@ -1,6 +1,7 @@
 import { load, markSeen, recordQuiz, finishLesson, undoLesson } from '../lib/store.js';
 import { day, isDue } from '../lib/srs.js';
 import { mountDeck } from './deck.js';
+import { tieLabels } from '../lib/labels.js';
 
 const article = document.querySelector('article[data-lesson-key]');
 const { course, lessonKey } = article.dataset;
@@ -143,6 +144,6 @@ const widgets = import.meta.glob('/src/content/courses/*/playground/*.js');
 for (const el of document.querySelectorAll('[data-playground]')) {
   const load = widgets[`/src/content/courses/${course}/playground/${el.dataset.playground}.js`];
   const fail = () => { el.textContent = 'This part didn’t load. The lesson works without it.'; };
-  if (load) load().then((m) => m.default(el)).catch((e) => { console.error(e); fail(); });
+  if (load) load().then((m) => { m.default(el); tieLabels(el, el.dataset.playground); }).catch((e) => { console.error(e); fail(); });
   else fail();
 }

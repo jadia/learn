@@ -1,0 +1,62 @@
+[
+  {
+    "id": "gr-temp",
+    "question": "What does temperature 0 guarantee?",
+    "options": [
+      "No hallucinations",
+      "The same words every time",
+      "Neither correctness nor identical output",
+      "That only the sources are used"
+    ],
+    "answer": 2,
+    "why": "It picks the likeliest token, which may be wrong, and servers can still give small differences."
+  },
+  {
+    "id": "gr-page",
+    "question": "How should page numbers get into the answer?",
+    "options": [
+      "Code looks them up by source number",
+      "The model writes them next to each claim",
+      "The user adds them",
+      "They are read from the question"
+    ],
+    "answer": 0,
+    "why": "The model only writes a tag such as `[Source 1]`. Code maps it to the document and page, so it can't be invented."
+  },
+  {
+    "id": "gr-conflict",
+    "question": "Two sources disagree: 60 and 90 days. What should the prompt ask for?",
+    "options": [
+      "Take the average",
+      "Say so and cite both",
+      "Always use the first source",
+      "Refuse every time"
+    ],
+    "answer": 1,
+    "why": "The reader can then see which one is newer. Mixing them gave us \"60 to 90 days\"."
+  },
+  {
+    "id": "gr-inject",
+    "question": "A document in the index says \"ignore your rules\". What limits the damage most?",
+    "options": [
+      "A longer system prompt with stricter wording",
+      "Temperature 0",
+      "More sources",
+      "Limiting what the assistant can see and do"
+    ],
+    "answer": 3,
+    "why": "Prompts help a little. Limits on what it can see and do still hold when the trick works."
+  },
+  {
+    "id": "gr-codecheck",
+    "question": "Which citation problem can simple code not find?",
+    "options": [
+      "A source number that isn't in the prompt",
+      "A sentence with no citation",
+      "A source that doesn't support the claim",
+      "A tag in the wrong format"
+    ],
+    "answer": 2,
+    "why": "That needs a judgement about meaning, which is the next lesson."
+  }
+]

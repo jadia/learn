@@ -1,0 +1,179 @@
+---
+title: "Reranking: read the short list properly"
+summary: A slower, sharper model puts the best handful of chunks on top.
+minutes: 20
+objectives:
+  - Explain the difference between a bi-encoder and a cross-encoder
+  - Size a search funnel with real speeds
+  - Handle reranker scores correctly
+---
+
+Hybrid search returned 50 candidates for the Fernhill question. The right clause is in there, at position 17. We plan to give the model 10 chunks. So the answer was found and is about to be thrown away.
+
+We need to sort those 50 more carefully. That is reranking, the second half of the article's step 3.
+
+## Reading apart, reading together
+
+<Diagram caption="The left side is a bi-encoder, used for search. The right side is a cross-encoder, used for reranking.">
+<svg viewBox="0 0 400 275" role="img" aria-label="Bi-encoder reads question and chunk apart, cross-encoder reads them together" font-family="inherit">
+<text x="91.7" y="21.7" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Apart (fast)</text>
+<text x="304.2" y="21.7" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Together (careful)</text>
+<rect x="8.3" y="36.7" width="79.2" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="47.9" y="62.5" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Question</text>
+<rect x="100" y="36.7" width="79.2" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="139.6" y="62.5" font-size="14" text-anchor="middle" fill="var(--text)" font-weight="600">Chunk</text>
+<rect x="8.3" y="105" width="79.2" height="41.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="47.9" y="131.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Model</text>
+<rect x="100" y="105" width="79.2" height="41.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="139.6" y="131.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Model</text>
+<line x1="47.5" y1="78.3" x2="47.5" y2="97.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="47.5,105 43.3,97.5 51.7,97.5" fill="var(--muted)" />
+<line x1="139.2" y1="78.3" x2="139.2" y2="97.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="139.2,105 135,97.5 143.3,97.5" fill="var(--muted)" />
+<rect x="33.3" y="185" width="120.8" height="46.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="93.8" y="205.8" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Compare</text>
+<text x="93.8" y="222.5" font-size="14" text-anchor="middle" fill="var(--muted)">two vectors</text>
+<line x1="47.5" y1="146.7" x2="70.7" y2="178.9" stroke="var(--muted)" stroke-width="2" />
+<polygon points="75,185 67.2,181.3 74,176.5" fill="var(--muted)" />
+<line x1="139.2" y1="146.7" x2="116.8" y2="178.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="112.5,185 113.3,176.5 120.2,181.2" fill="var(--muted)" />
+<line x1="198.3" y1="16.7" x2="198.3" y2="250" stroke="var(--border)" stroke-width="2" />
+<rect x="216.7" y="36.7" width="175" height="41.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="304.2" y="63.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">Question + chunk</text>
+<rect x="216.7" y="105" width="175" height="41.7" rx="8.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<text x="304.2" y="131.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">One model, both</text>
+<line x1="304.2" y1="78.3" x2="304.2" y2="97.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="304.2,105 300,97.5 308.3,97.5" fill="var(--muted)" />
+<rect x="241.7" y="185" width="125" height="46.7" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="304.2" y="214.2" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">One score</text>
+<line x1="304.2" y1="146.7" x2="304.2" y2="177.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="304.2,185 300,177.5 308.3,177.5" fill="var(--muted)" />
+<text x="93.3" y="256.7" font-size="14" text-anchor="middle" fill="var(--muted)">Chunks done in advance</text>
+<text x="304.2" y="256.7" font-size="14" text-anchor="middle" fill="var(--muted)">Nothing done early</text>
+</svg>
+</Diagram>
+
+A bi-encoder never sees the question and the chunk together. It has to sum up a chunk before anyone has asked anything.
+
+A cross-encoder reads both as one text. It can notice that the question says "Fernhill" and the chunk says "Oakridge". It is more accurate, and nothing can be worked out in advance: each question and chunk pair needs its own model run.
+
+<Callout type="idea" title="An everyday picture">
+
+The bi-encoder is sorting job applications by keywords on the CV. The cross-encoder is the interview. You wouldn't interview 60 million people.
+
+</Callout>
+
+## The funnel
+
+A small cross-encoder called MiniLM-L6 handles about [1,800 pairs a second](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) on one older GPU, by its own model card. So:
+
+```text
+60,000,000 / 1,800 = 33,333 seconds
+                     (over 9 hours)
+        50 / 1,800 = 0.03 seconds
+```
+
+That is the whole reason for two stages. The first is cheap and must not miss the answer. The second is careful and picks the best.
+
+<Diagram caption="Each stage does more work per item, on far fewer items.">
+<svg viewBox="0 0 400 250" role="img" aria-label="The search funnel narrows sixty million chunks to ten" font-family="inherit">
+<rect x="16.7" y="11.7" width="366.7" height="55" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="200" y="36.7" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">60,000,000 chunks</text>
+<text x="200" y="53.3" font-size="14" text-anchor="middle" fill="var(--muted)">hybrid search: tens of milliseconds</text>
+<line x1="200" y1="66.7" x2="200" y2="85.8" stroke="var(--muted)" stroke-width="2" />
+<polygon points="200,93.3 195.8,85.8 204.2,85.8" fill="var(--muted)" />
+<rect x="62.5" y="93.3" width="275" height="55" rx="8.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<text x="200" y="118.3" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">50 candidates</text>
+<text x="200" y="135" font-size="14" text-anchor="middle" fill="var(--muted)">reranker: one model run each</text>
+<line x1="200" y1="148.3" x2="200" y2="167.5" stroke="var(--muted)" stroke-width="2" />
+<polygon points="200,175 195.8,167.5 204.2,167.5" fill="var(--muted)" />
+<rect x="116.7" y="175" width="166.7" height="55" rx="8.3" fill="var(--surface)" stroke="var(--good)" stroke-width="2" />
+<text x="200" y="200" font-size="15" text-anchor="middle" fill="var(--text)" font-weight="600">10 chunks</text>
+<text x="200" y="216.7" font-size="14" text-anchor="middle" fill="var(--muted)">into the prompt</text>
+</svg>
+</Diagram>
+
+The first stage sets the ceiling. If the right chunk isn't among the 50, no reranker can bring it back. So tune the first stage for recall and the second for order.
+
+How many candidates? The article sends 15 to 30. [Anthropic's tests](https://anthropic.com/news/contextual-retrieval) reranked 150 and kept 20. More candidates raise the ceiling and the waiting time. Measure where the gain flattens.
+
+<Playground id="rerank-funnel" />
+
+## Bigger isn't always better
+
+The article calls the 12-layer model more accurate than the 6-layer one. The model card shows how much:
+
+| Model | Quality (MRR@10) | Pairs per second |
+|---|---|---|
+| MiniLM-L2 | 34.85 | 4,100 |
+| MiniLM-L6 | 39.01 | 1,800 |
+| MiniLM-L12 | 39.02 | 960 |
+
+On that test, L12 gains 0.01 points for about half the speed. L6 is the better deal. You'll learn what MRR means in lesson 12; higher is better.
+
+<Callout type="warning" title="Scores are not always between 0 and 1">
+
+The article shows the score as a number from 0 to 1. These models give raw scores by default. The model card's own example prints 8.6 for a good match and -4.3 for a poor one. To squeeze them into 0 to 1, pass them through a sigmoid: 8.6 becomes 0.9998 and -4.3 becomes 0.013. Check which kind you have before you set a cut-off, as we do in the next lesson.
+
+</Callout>
+
+## Try it
+
+A real cross-encoder is a download, so this uses a small stand-in that rewards chunks where the question's words sit close together. The demo linked from the article offers a similar option next to its neural one.
+
+<Example file="08-rerank.py" />
+
+```text
+first stage
+  site-guide
+  oakridge-7.3
+  fernhill-7.3
+  handbook
+
+after reranking
+  0.83  fernhill-7.3
+  0.64  site-guide
+  0.60  oakridge-7.3
+  0.25  handbook
+
+         50 pairs:       0.03 s
+      1,000 pairs:       0.56 s
+ 60,000,000 pairs:  33,333.33 s
+```
+
+Fernhill clause 7.3 moved from third to first. The site guide has all four words as well, but scattered, so it lost ground. It still beats the Oakridge lease because this scorer only counts words. A trained model would see that opening hours don't answer the question.
+
+<Callout type="example" title="Change it and run it again">
+
+Add a fifth candidate: "Fernhill warehouse notice period" and nothing else. It scores a perfect 1.00 and tells the reader nothing. A scorer that only counts words can be fooled by a heading. That is another reason to use a trained model.
+
+</Callout>
+
+## Common mistakes
+
+- **Using a reranker to hide weak retrieval.** Check recall at 50 first. If it is poor, fix chunks or search.
+- **Sending pairs one by one.** Send all 50 in one batch. The GPU does them together.
+- **Cutting long chunks.** Rerankers have an input limit too, often 512 tokens for question and chunk together. If chunks are longer, the end isn't read.
+- **Expecting one model to know every field.** Many small rerankers learned from web searches. Test on your own leases and manuals, and fine-tune if you have labelled pairs.
+
+## Recap
+
+Search with a fast model that reads apart. Sort the short list with a careful model that reads together. The first stage sets the ceiling. Check the scale of the scores before you use them for anything but ordering.
+
+## Interview practice
+
+<Interview question="Why not use a cross-encoder for the whole search?">
+
+A cross-encoder needs the question to do any work, so nothing can be stored ahead. With 60 million chunks at about 2,000 pairs a second per GPU, one question would take hours.
+
+A bi-encoder embeds chunks once, and an index finds neighbours in milliseconds. So I'd use the bi-encoder, with BM25, to get from 60 million to about 50, and spend the expensive model on those. If I needed something in between, late-interaction models such as ColBERT store a vector per token. They are more accurate than one vector, and they cost much more storage.
+
+</Interview>
+
+<Interview question="The reranker adds 180 ms. How do you bring that down?">
+
+I'd check first whether 180 ms matters. If generation takes over a second, streaming the answer may do more for users.
+
+If it does matter: batch all pairs in one call, use a GPU or a quantized model, and pick the smaller model if quality holds. Then cut the work: fewer candidates, shorter chunks, and skip reranking when the first stage has a clear winner, such as an exact match on an error code. I'd check each change against the test set. Going from 50 to 25 candidates halves the time but may cost recall.
+
+</Interview>

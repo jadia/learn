@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ev-mrr",
+    "question": "The first right chunk is at position 4. What is the reciprocal rank?",
+    "options": [
+      "0.4",
+      "4",
+      "0.25",
+      "0.75"
+    ],
+    "answer": 2,
+    "why": "1 / 4 = 0.25."
+  },
+  {
+    "id": "ev-recall",
+    "question": "Two chunks hold the answer. One is in the top 5. What is recall@5?",
+    "options": [
+      "0.5",
+      "0.2",
+      "1.0",
+      "0.4"
+    ],
+    "answer": 0,
+    "why": "One of the two right chunks was found. The other four results don't matter for recall."
+  },
+  {
+    "id": "ev-diagnose",
+    "question": "Context relevance is high and faithfulness is low. Where is the problem?",
+    "options": [
+      "Chunking",
+      "The embedding model",
+      "The keyword index",
+      "Generation"
+    ],
+    "answer": 3,
+    "why": "The right text was found and the answer strayed from it. Look at the prompt or the model."
+  },
+  {
+    "id": "ev-overlap",
+    "question": "Why is counting shared words a weak measure of relevance?",
+    "options": [
+      "It is slow on a long list of documents",
+      "Useless text can share the words",
+      "It needs a GPU",
+      "It only works in English"
+    ],
+    "answer": 1,
+    "why": "The parking notice shared all six words with the question and answered nothing."
+  },
+  {
+    "id": "ev-noise",
+    "question": "In one hour, 20 scored answers show faithfulness below the limit. What do you check before waking someone?",
+    "options": [
+      "The color of the graph",
+      "Whether 20 answers are enough",
+      "Whether the model is the newest one",
+      "The number of documents"
+    ],
+    "answer": 1,
+    "why": "With few samples the score swings by luck. Ask for a minimum count and a longer window too."
+  }
+]

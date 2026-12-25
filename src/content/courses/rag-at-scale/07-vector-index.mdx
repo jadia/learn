@@ -1,0 +1,235 @@
+---
+title: Finding neighbours fast
+summary: How an index searches 60 million vectors without looking at most of them, and what it costs in memory.
+minutes: 26
+objectives:
+  - Explain HNSW and IVF-PQ with a picture
+  - Define recall@k and say what you trade for speed
+  - Estimate the memory for a vector index
+---
+
+To find the closest vectors to a question, the simple way is to compare it with all of them. That is exact search. How bad is it?
+
+On a small 4-core machine, I timed 1 million vectors of 384 numbers: about 50 milliseconds per question. Scale that up:
+
+- 10 million vectors: about half a second
+- 60 million vectors: about 3 seconds
+
+<Callout type="warning" title="A fix to the article">
+
+The article says brute force goes from milliseconds to minutes at this size. For one question with the vectors in memory, it is closer to seconds. The real trouble is many people at once. At 58 questions per second, 3 seconds of a whole machine each means about 170 machines. The article also counts 10 million vectors, but 10 million documents make about 60 million.
+
+</Callout>
+
+So we give up a little accuracy for a lot of speed. This is approximate nearest neighbour search, or ANN.
+
+<Term name="Recall@k">Of the true k closest items, the share your search found. If it returns 9 of the true top 10, recall@10 is 90%.</Term>
+
+## HNSW: motorways, then side streets
+
+HNSW links each vector to a handful of near neighbours, making a web you can walk through. Most vectors live only on the bottom layer. A few also appear on sparser layers above.
+
+<Diagram caption="A search starts at the top, takes long jumps, then drops down for shorter steps.">
+<svg viewBox="0 0 400 283" role="img" aria-label="HNSW: sparse top layer for long jumps, dense bottom layer for short steps" font-family="inherit">
+<polygon points="16.7,61.7 58.3,16.7 387.5,16.7 358.3,61.7" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<polygon points="16.7,145 58.3,100 387.5,100 358.3,145" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<polygon points="16.7,236.7 58.3,191.7 387.5,191.7 358.3,236.7" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<line x1="75" y1="36.7" x2="325" y2="30" stroke="var(--border)" stroke-width="2" />
+<line x1="75" y1="121.7" x2="191.7" y2="115" stroke="var(--border)" stroke-width="2" />
+<line x1="191.7" y1="115" x2="250" y2="128.3" stroke="var(--border)" stroke-width="2" />
+<line x1="250" y1="128.3" x2="325" y2="116.7" stroke="var(--border)" stroke-width="2" />
+<line x1="58.3" y1="218.3" x2="100" y2="200" stroke="var(--border)" stroke-width="2" />
+<line x1="100" y1="200" x2="141.7" y2="223.3" stroke="var(--border)" stroke-width="2" />
+<line x1="141.7" y1="223.3" x2="187.5" y2="203.3" stroke="var(--border)" stroke-width="2" />
+<line x1="187.5" y1="203.3" x2="225" y2="221.7" stroke="var(--border)" stroke-width="2" />
+<line x1="225" y1="221.7" x2="258.3" y2="208.3" stroke="var(--border)" stroke-width="2" />
+<line x1="258.3" y1="208.3" x2="300" y2="198.3" stroke="var(--border)" stroke-width="2" />
+<line x1="300" y1="198.3" x2="350" y2="218.3" stroke="var(--border)" stroke-width="2" />
+<line x1="191.7" y1="115" x2="325" y2="116.7" stroke="var(--border)" stroke-width="2" />
+<line x1="58.3" y1="218.3" x2="141.7" y2="223.3" stroke="var(--border)" stroke-width="2" />
+<line x1="187.5" y1="203.3" x2="258.3" y2="208.3" stroke="var(--border)" stroke-width="2" />
+<line x1="225" y1="221.7" x2="350" y2="218.3" stroke="var(--border)" stroke-width="2" />
+<circle cx="75" cy="36.7" r="5" fill="var(--muted)" />
+<circle cx="325" cy="30" r="5" fill="var(--muted)" />
+<circle cx="75" cy="121.7" r="5" fill="var(--muted)" />
+<circle cx="191.7" cy="115" r="5" fill="var(--muted)" />
+<circle cx="250" cy="128.3" r="5" fill="var(--muted)" />
+<circle cx="325" cy="116.7" r="5" fill="var(--muted)" />
+<circle cx="58.3" cy="218.3" r="5" fill="var(--muted)" />
+<circle cx="100" cy="200" r="5" fill="var(--muted)" />
+<circle cx="141.7" cy="223.3" r="5" fill="var(--muted)" />
+<circle cx="187.5" cy="203.3" r="5" fill="var(--muted)" />
+<circle cx="225" cy="221.7" r="5" fill="var(--muted)" />
+<circle cx="258.3" cy="208.3" r="5" fill="var(--muted)" />
+<circle cx="300" cy="198.3" r="5" fill="var(--muted)" />
+<circle cx="350" cy="218.3" r="5" fill="var(--muted)" />
+<line x1="75" y1="36.7" x2="317.5" y2="30.2" stroke="var(--accent)" stroke-width="2" />
+<polygon points="325,30 317.6,34.3 317.4,26" fill="var(--accent)" />
+<line x1="325" y1="116.7" x2="257.4" y2="127.2" stroke="var(--accent)" stroke-width="2" />
+<polygon points="250,128.3 256.8,123.1 258.1,131.3" fill="var(--accent)" />
+<line x1="258.3" y1="208.3" x2="232" y2="218.9" stroke="var(--accent)" stroke-width="2" />
+<polygon points="225,221.7 230.4,215 233.5,222.8" fill="var(--accent)" />
+<line x1="325" y1="38.3" x2="325" y2="100.8" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5" />
+<polygon points="325,108.3 320.8,100.8 329.2,100.8" fill="var(--accent)" />
+<line x1="250" y1="135" x2="255.9" y2="192.5" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5" />
+<polygon points="256.7,200 251.8,193 260.1,192.1" fill="var(--accent)" />
+<circle cx="75" cy="36.7" r="6.7" fill="var(--accent)" />
+<circle cx="225" cy="221.7" r="7.5" fill="var(--good)" />
+<text x="225" y="265" font-size="14" text-anchor="middle" fill="var(--text)">closest found</text>
+<text x="90" y="28.3" font-size="14" text-anchor="start" fill="var(--text)">start</text>
+</svg>
+</Diagram>
+
+At each layer you move to whichever neighbour is closest to the question, until none is closer. Then you go down a layer. Out of millions of vectors you visit perhaps a few thousand. The number of steps grows with the logarithm of the size, so ten times the data costs only a few more steps.
+
+Three settings matter:
+
+- `M`, links per vector. More links, better recall, more memory. The [original paper](https://arxiv.org/pdf/1603.09320) suggests 5 to 48.
+- `efConstruction`, how hard it works when building.
+- `efSearch`, how many candidates it keeps while searching. This is the dial you turn in production: higher is slower and more accurate.
+
+HNSW is fast and accurate, and it wants everything in memory.
+
+## IVF and PQ: neighbourhoods, then shorthand
+
+**IVF** sorts vectors into groups, each with a centre. For a question, find the nearest centres and search only those groups.
+
+<Diagram caption="Vectors near a border can be missed, so we search several groups, not one.">
+<svg viewBox="0 0 400 258" role="img" aria-label="IVF: the question is compared with group centres, then only the nearest groups are searched" font-family="inherit">
+<circle cx="75" cy="66.7" r="43.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<circle cx="88.3" cy="66.7" r="3.3" fill="var(--muted)" />
+<circle cx="63.3" cy="77.5" r="3.3" fill="var(--muted)" />
+<circle cx="76.7" cy="49.2" r="3.3" fill="var(--muted)" />
+<circle cx="87.5" cy="82.5" r="3.3" fill="var(--muted)" />
+<circle cx="53.3" cy="62.5" r="3.3" fill="var(--muted)" />
+<circle cx="95.8" cy="53.3" r="3.3" fill="var(--muted)" />
+<circle cx="68.3" cy="92.5" r="3.3" fill="var(--muted)" />
+<circle cx="191.7" cy="58.3" r="43.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<circle cx="199.2" cy="69.2" r="3.3" fill="var(--accent)" />
+<circle cx="176.7" cy="54.2" r="3.3" fill="var(--accent)" />
+<circle cx="207.5" cy="50" r="3.3" fill="var(--accent)" />
+<circle cx="185" cy="77.5" r="3.3" fill="var(--accent)" />
+<circle cx="183.3" cy="37.5" r="3.3" fill="var(--accent)" />
+<circle cx="214.2" cy="68.3" r="3.3" fill="var(--accent)" />
+<circle cx="166.7" cy="66.7" r="3.3" fill="var(--accent)" />
+<circle cx="316.7" cy="75" r="43.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<circle cx="310.8" cy="87.5" r="3.3" fill="var(--muted)" />
+<circle cx="311.7" cy="60" r="3.3" fill="var(--muted)" />
+<circle cx="332.5" cy="84.2" r="3.3" fill="var(--muted)" />
+<circle cx="297.5" cy="79.2" r="3.3" fill="var(--muted)" />
+<circle cx="329.2" cy="56.7" r="3.3" fill="var(--muted)" />
+<circle cx="320" cy="99.2" r="3.3" fill="var(--muted)" />
+<circle cx="295.8" cy="58.3" r="3.3" fill="var(--muted)" />
+<circle cx="100" cy="166.7" r="43.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<circle cx="86.7" cy="168.3" r="3.3" fill="var(--muted)" />
+<circle cx="110" cy="155" r="3.3" fill="var(--muted)" />
+<circle cx="100.8" cy="184.2" r="3.3" fill="var(--muted)" />
+<circle cx="85.8" cy="152.5" r="3.3" fill="var(--muted)" />
+<circle cx="122.5" cy="167.5" r="3.3" fill="var(--muted)" />
+<circle cx="81.7" cy="182.5" r="3.3" fill="var(--muted)" />
+<circle cx="103.3" cy="140" r="3.3" fill="var(--muted)" />
+<circle cx="233.3" cy="158.3" r="43.3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+<circle cx="225" cy="148.3" r="3.3" fill="var(--accent)" />
+<circle cx="249.2" cy="160" r="3.3" fill="var(--accent)" />
+<circle cx="219.2" cy="168.3" r="3.3" fill="var(--accent)" />
+<circle cx="237.5" cy="138.3" r="3.3" fill="var(--accent)" />
+<circle cx="245" cy="177.5" r="3.3" fill="var(--accent)" />
+<circle cx="210" cy="151.7" r="3.3" fill="var(--accent)" />
+<circle cx="257.5" cy="146.7" r="3.3" fill="var(--accent)" />
+<circle cx="333.3" cy="171.7" r="43.3" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+<circle cx="337.5" cy="159.2" r="3.3" fill="var(--muted)" />
+<circle cx="340" cy="185.8" r="3.3" fill="var(--muted)" />
+<circle cx="316.7" cy="165" r="3.3" fill="var(--muted)" />
+<circle cx="351.7" cy="164.2" r="3.3" fill="var(--muted)" />
+<circle cx="323.3" cy="191.7" r="3.3" fill="var(--muted)" />
+<circle cx="326.7" cy="148.3" r="3.3" fill="var(--muted)" />
+<circle cx="355.8" cy="185.8" r="3.3" fill="var(--muted)" />
+<circle cx="210" cy="108.3" r="6.7" fill="var(--good)" />
+<text x="200" y="246.7" font-size="14" text-anchor="middle" fill="var(--muted)">Green: the question. Shaded: searched.</text>
+</svg>
+</Diagram>
+
+**PQ**, product quantization, shrinks each vector. Take 384 numbers of 4 bytes: 1,536 bytes. Cut them into 64 small groups of 6, and replace each group with the number of the closest entry in a codebook of 256. Each group now takes 1 byte, so the vector takes 64 bytes. That is 24 times smaller, and only roughly right. The usual fix is to fetch extra candidates and re-score them with the full vectors.
+
+IVF-PQ is the choice when memory is what hurts. Google's [ScaNN](https://ai.googleblog.com/2020/07/announcing-scann-efficient-vector.html) works along similar lines, with a smarter way of shrinking.
+
+## See the trade
+
+This builds a small IVF index and compares it with the exact answer.
+
+<Example file="07-ivf-recall.py" />
+
+```text
+groups | compared | recall@10
+     1 |     0.5% | 86.7%
+     2 |     1.1% | 93.0%
+     5 |     2.6% | 95.6%
+    10 |     5.0% | 97.4%
+    20 |    10.0% | 98.4%
+   200 |   100.0% | 100.0%
+```
+
+Look at 5 groups out of 200: it compares 2.6% of the vectors and finds 95.6% of the true top 10. Going from there to 100% costs almost 40 times the work. Your numbers will differ on real data, and the curve has the same shape.
+
+<Callout type="example" title="Change it and run it again">
+
+Change the noise `0.13` to `0.30`, so the topics blur into each other. Searching 5 groups now finds only about 30% of the true top 10. An index works when the data has clear groups. Yours may not, so measure on your own vectors.
+
+</Callout>
+
+## The memory bill
+
+<Callout type="example" title="60 million vectors of 384 numbers">
+
+Vectors: 60,000,000 x 384 x 4 bytes = **92 GB**.
+
+HNSW links with M = 16: about 32 links x 4 bytes x 60,000,000 = **8 GB** more.
+
+IVF-PQ: 60,000,000 x (64 + 8 for an id) = **4.3 GB**.
+
+</Callout>
+
+<Playground id="index-memory" />
+
+Switch to 3,072 dimensions and watch the memory pass 700 GB. The size of the embedding is a money decision as much as a quality one.
+
+## Which product uses what
+
+- **pgvector** has both HNSW and IVF. Its HNSW index takes [up to 2,000 dimensions](https://pgxn.org/dist/vector) for normal vectors, and 4,000 with half-size numbers. So a 3,072-number embedding needs the half-size type, or shortening.
+- **FAISS** is a library with many index types, IVF-PQ among them.
+- **Weaviate** uses HNSW by default.
+- **Pinecone** is listed under HNSW in the article. Pinecone's own [description](https://www.pinecone.io/learn/slab-architecture/) tells of blocks of different sizes, searched by brute force, compact codes or IVF, with no mention of HNSW.
+
+<Callout type="remember" title="Don't over-learn product facts">
+
+Products change their insides. In an interview, name the kind of index and why it fits. It ages better than "product X uses Y".
+
+</Callout>
+
+## Common mistakes
+
+- **Never measuring recall.** An ANN index doesn't tell you what it missed. Take 1,000 questions, run exact search as well, and compare.
+- **Mixing up two recalls.** ANN recall asks "did we find the true nearest vectors?" Retrieval recall asks "did we find the chunk that answers?" You can have 99% of the first and little of the second.
+- **Quoting a benchmark at another depth.** The article gives a time for the top 100 and a recall for the top 10. If the reranker reads 100, measure recall@100.
+
+## Recap
+
+Exact search is simple and becomes too expensive under load. HNSW walks a web of neighbours: quick, accurate, hungry for memory. IVF-PQ searches a few groups of shrunken vectors: small and a bit less accurate. Pick a point on the recall and speed curve by measuring it.
+
+## Interview practice
+
+<Interview question="HNSW or IVF-PQ for 60 million vectors?">
+
+It comes down to memory, updates and the recall we need. At 384 dimensions, HNSW needs about 100 GB. That fits on one large machine, or a few smaller shards. It gives high recall at low latency and takes inserts well. Deletes are awkward, because removed nodes hold the web together, so they get marked and cleaned up by rebuilding.
+
+If we had 3,072 dimensions or a billion vectors, HNSW memory would be hundreds of gigabytes or more, and I'd go for IVF-PQ with a re-scoring step from disk. For this system I'd start with HNSW over 1-byte numbers. That cuts the vectors from 92 to 23 GB, and I'd check the recall loss before trusting it.
+
+</Interview>
+
+<Interview question="Search p99 latency has doubled since last month. What do you look at?">
+
+First, what changed: data size, traffic, filters or settings. Then I'd split the time by stage, to be sure it's the vector search and not the embedding call.
+
+If it is, my first suspect is memory. If the index grew past RAM, some steps now read from disk, and that shows in p99 long before p50. Next, deleted rows that haven't been cleaned up, since the search still walks through them. Then a new filter that matches few rows and forces it to look further. Depending on the cause I'd shard, compress, rebuild the index, or lower `efSearch` after checking what that does to recall.
+
+</Interview>

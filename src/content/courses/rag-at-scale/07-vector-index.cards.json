@@ -1,0 +1,37 @@
+[
+  {
+    "id": "c-ann",
+    "front": "What does ANN search trade?",
+    "back": "A little recall for a lot of speed."
+  },
+  {
+    "id": "c-hnsw",
+    "front": "How does HNSW search?",
+    "back": "It walks a layered web of neighbours: long jumps on top, short steps at the bottom."
+  },
+  {
+    "id": "c-ivf",
+    "front": "How does IVF search?",
+    "back": "It sorts vectors into groups and searches only the groups whose centres are nearest."
+  },
+  {
+    "id": "c-pq",
+    "front": "What does PQ do?",
+    "back": "It cuts a vector into parts and replaces each with a 1-byte code, so it takes far less memory."
+  },
+  {
+    "id": "c-vec-memory",
+    "front": "Formula for vector memory?",
+    "back": "Number of vectors x dimensions x bytes per number."
+  },
+  {
+    "id": "c-efsearch",
+    "front": "What does raising `efSearch` do?",
+    "back": "Better recall, slower search."
+  },
+  {
+    "id": "c-hnsw-or-ivfpq",
+    "front": "HNSW or IVF-PQ?",
+    "back": "HNSW when it fits in memory and recall matters. IVF-PQ when memory is the limit."
+  }
+]

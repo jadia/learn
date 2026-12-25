@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c-access-rule",
+    "front": "The one rule of access control in RAG?",
+    "back": "The model must never receive text the user may not read."
+  },
+  {
+    "id": "c-post-filter",
+    "front": "What is wrong with filtering after the search?",
+    "back": "Too few results are left, and the best allowed one may never have been fetched."
+  },
+  {
+    "id": "c-pointer",
+    "front": "How do you update a document safely?",
+    "back": "Write the new version hidden, move the live pointer, clean up later."
+  },
+  {
+    "id": "c-tombstone",
+    "front": "What happens to deleted rows in many vector indexes?",
+    "back": "They are only marked at first. A later clean-up or rebuild removes them."
+  },
+  {
+    "id": "c-erase-list",
+    "front": "Where else does a deleted document live?",
+    "back": "Chunks, vectors, keyword index, cached answers, traces, backups and test sets."
+  },
+  {
+    "id": "c-blue-green",
+    "front": "How do you change the embedding model on a live system?",
+    "back": "Build a second index beside the first, write to both, compare, then switch traffic over."
+  }
+]
