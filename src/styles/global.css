@@ -264,6 +264,7 @@ main { display: block; min-height: 65vh; }
 .playground { background: var(--surface); border: 1.5px solid var(--accent); border-radius: 10px; padding: 1.1rem 1.3rem 1.3rem; font: 400 1rem/1.55 var(--sans); }
 .playground-label { font-weight: 600; color: var(--accent); margin-bottom: .6rem; }
 .playground-body { overflow-x: auto; }
+.playground-body :focus-visible { outline-offset: -3px; } /* the frame cuts off anything outside it */
 .playground-body button { min-height: 2.6rem; padding: .4rem 1rem; border: 1.5px solid var(--accent); border-radius: 8px; background: transparent; color: var(--accent); font-weight: 500; }
 .playground-body button:hover { background: var(--accent-soft); }
 .playground-body button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }

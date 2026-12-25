@@ -46,7 +46,7 @@ export default function mount(el) {
       <path d="${path(none.points)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 6"/>
       <path d="${path(mine.points)}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
       ${mine.dots.map((d) => `<circle cx="${x(d)}" cy="${y(1)}" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/>`).join('')}`;
-    svg.setAttribute('aria-label', `Recall over 30 days with ${on.size} reviews, ending at ${end}%`);
+    svg.setAttribute('aria-label', `Recall over 30 days with ${on.size} ${on.size === 1 ? 'review' : 'reviews'}, ending at ${end}%`);
     el.querySelector('[data-say]').innerHTML = on.size
       ? `With ${on.size} ${on.size === 1 ? 'review' : 'reviews'} you would still recall <strong>${end < 1 ? 'under 1' : end}%</strong> on day 30. With none, ${base}.`
       : `With no review, ${base} is left on day 30. Tap a day above.`;

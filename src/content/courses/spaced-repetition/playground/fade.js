@@ -26,7 +26,7 @@ export default function mount(el) {
     <label style="display:block">Lines hidden: <output></output>
       <input type="range" min="0" max="${ORDER.length}" value="2" style="min-height:44px"></label>
     <p style="margin:.2rem 0 .6rem;color:var(--muted)">Say what belongs in each gap, then tap it to check.</p>
-    <div data-code style="display:grid;overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:.4rem 0;font-family:var(--mono);font-size:.82rem"></div>
+    <div data-code style="display:grid;overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:.4rem 0;font-family:var(--mono);font-size:.76rem"></div>
     <p data-why aria-live="polite" style="margin:.7rem 0 0;min-height:3em"></p>`;
   const input = el.querySelector('input'), code = el.querySelector('[data-code]'), why = el.querySelector('[data-why]');
   function draw() {

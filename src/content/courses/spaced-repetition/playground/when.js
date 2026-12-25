@@ -28,8 +28,9 @@ export default function mount(el) {
       <text x="4" y="86" font-size="14" fill="var(--muted)">learn</text>
       <text x="316" y="86" text-anchor="end" font-size="14" fill="var(--muted)">need it</text>`;
     const when = low === high ? `${low} ${low === 1 ? 'day' : 'days'}` : `${low} to ${high} days`;
+    const share = [...new Set([low, high].map((d) => `${Math.round((100 * d) / wait)}%`))].join(' to ');
     svg.setAttribute('aria-label', `Review ${when} after learning`);
-    el.querySelector('[data-say]').innerHTML = `Leave a gap of <strong>${when}</strong> before the review. That is ${Math.round((100 * low) / wait)}% to ${Math.round((100 * high) / wait)}% of the wait.`;
+    el.querySelector('[data-say]').innerHTML = `Leave a gap of <strong>${when}</strong> before the review. That is ${share} of the wait.`;
   };
   input.addEventListener('input', draw);
   draw();

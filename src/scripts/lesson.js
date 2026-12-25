@@ -102,6 +102,7 @@ if (deck) {
     onDone(_, el) {
       el.innerHTML = '<div class="deck-done"><p><strong>That’s all of them.</strong> They come back in Review on the days you just set.</p><button type="button" class="btn quiet">Go through them again</button></div>';
       el.querySelector('button').addEventListener('click', start);
+      paintFinish(false);
     },
   });
   start();
@@ -119,8 +120,11 @@ function paintFinish(justNow) {
   document.querySelector('.finish').classList.toggle('is-done', finished);
   document.querySelector('.pager .next')?.classList.toggle('ready', finished);
   const waiting = cards.filter((c) => data.cards[c.k] && !isDue(data.cards[c.k], day())).length;
+  const added = cards.filter((c) => !data.cards[c.k]).length; // the lesson got cards after it was finished
   text.textContent = !finished ? before
     : cards.length === 0 ? 'Nice work.'
+    : added ? `${added} ${added === 1 ? 'card is' : 'cards are'} new since you finished. Rate ${added === 1 ? 'it' : 'them'} above to get ${added === 1 ? 'it' : 'them'} into Review.`
+    : !waiting ? 'Its cards are due now, in Review.'
     : `${justNow ? 'Nice work. ' : ''}${waiting} ${waiting === 1 ? 'card is' : 'cards are'} waiting to come back in Review.`;
   paintSegments();
 }
