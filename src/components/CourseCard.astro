@@ -1,0 +1,14 @@
+---
+import type { Course } from '../lib/content';
+interface Props { course: Course }
+const { course } = Astro.props;
+---
+<a class="course-card" href={course.url} data-course-progress={course.slug} data-lessons={JSON.stringify(course.lessons.map((l) => l.key))}>
+  <h3>{course.title}</h3>
+  <div class="course-card-body">
+    <p>{course.summary}</p>
+    <p class="meta">{course.level} · {course.lessons.length} {course.lessons.length === 1 ? 'lesson' : 'lessons'} · {course.minutes} min</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+    <p class="meta progress-text">Not started</p>
+  </div>
+</a>

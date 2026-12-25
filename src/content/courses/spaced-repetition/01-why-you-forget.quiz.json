@@ -1,0 +1,5 @@
+[
+  { "id": "curve-shape", "question": "When do you lose the most of something new?", "options": ["At a steady rate over a month", "In the first hours and days", "Only after a few weeks"], "answer": 1, "why": "The curve is steepest at the start and flattens later. That's why the first review comes soon." },
+  { "id": "best-method", "question": "You have ten minutes with yesterday's lesson. What helps most?", "options": ["Write down what you remember, then check", "Read it again with care", "Highlight the main lines"], "answer": 0, "why": "Recall strengthens the memory. Reading again and highlighting mostly make the page look familiar." },
+  { "id": "ease", "question": "In `gap = round(gap * ease)`, what does a card with gap 4 and ease 2.5 get next?", "options": ["6 days", "8 days", "10 days", "25 days"], "answer": 2, "why": "4 times 2.5 is 10. A **good** answer moves the card 10 days ahead." }
+]

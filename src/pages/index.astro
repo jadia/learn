@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import CourseCard from '../components/CourseCard.astro';
+import { topics, courses, link } from '../lib/content';
+const first = courses[0]?.lessons[0];
+---
+<Base page="home" description="Short courses with quizzes, and flashcards that come back before you forget them.">
+  <section class="today" aria-labelledby="today-h">
+    <h1 id="today-h">Today</h1>
+    <div class="today-grid">
+      <div class="stack" data-stack data-depth="0">
+        <div class="stack-card">
+          <p class="stack-head"><span data-due-label>No cards due</span></p>
+          <div class="stack-body">
+            <p data-due-text>Finish a lesson and its cards start coming back here, just before you would forget them.</p>
+            <a class="btn" href={link('review/')} data-due-link hidden>Review now</a>
+          </div>
+        </div>
+      </div>
+      {first && (
+        <div class="continue">
+          <p class="continue-label" data-continue-label>Start here</p>
+          <a class="continue-title" href={first.url} data-continue-link>{first.title}</a>
+          <p class="meta" data-continue-meta>Lesson 1 of {courses[0].lessons.length} · {first.minutes} min · {courses[0].title}</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <div class="topics">
+    {topics.map((t) => (
+      <section class="topic" data-hue={t.hue} id={t.slug} aria-labelledby={`${t.slug}-h`}>
+        <h2 class="tab" id={`${t.slug}-h`}>{t.name}</h2>
+        <div class="drawer">{t.courses.map((c) => <CourseCard course={c} />)}</div>
+      </section>
+    ))}
+  </div>
+  <script>import '../scripts/home.js';</script>
+</Base>

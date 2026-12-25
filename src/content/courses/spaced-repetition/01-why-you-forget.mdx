@@ -1,0 +1,78 @@
+---
+title: Why you forget
+summary: Most of a new lesson is gone within a day unless you do one small thing about it.
+minutes: 5
+objectives:
+  - Say what the forgetting curve shows
+  - Explain why testing yourself beats reading again
+---
+
+You read a clear article on Monday. It all makes sense. On Thursday someone asks you about it, and you can only say that it was good. Nothing went wrong with your reading. Memory lets go of what it isn't asked for.
+
+## The forgetting curve
+
+In the 1880s Hermann Ebbinghaus learned lists of made-up syllables and tested himself later. He lost a lot in the first hour, more by the next day, and then the loss slowed down.
+
+<Term name="Forgetting curve">The drop in what you can recall as time passes without using it. It is steep at first and then flattens.</Term>
+
+<Diagram caption="Each review lifts the curve back up, and the next drop is slower.">
+  <svg viewBox="0 0 640 300" role="img" aria-label="Recall over time with and without reviews">
+    <path d="M60 30V240H610" fill="none" stroke="var(--border)" stroke-width="2" />
+    <path d="M60 50C90 170 150 205 610 222" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="7 7" />
+    <path d="M60 50C75 100 100 125 140 140V54C180 95 230 115 290 125V54C360 84 460 98 600 104" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" />
+    <circle cx="140" cy="54" r="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="3" />
+    <circle cx="290" cy="54" r="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="3" />
+    <text x="154" y="42" font-size="17" fill="currentColor">Review 1</text>
+    <text x="304" y="42" font-size="17" fill="currentColor">Review 2</text>
+    <text x="470" y="205" font-size="17" fill="var(--muted)">No review</text>
+    <text x="66" y="272" font-size="17" fill="var(--muted)">Day 1</text>
+    <text x="560" y="272" font-size="17" fill="var(--muted)">Later</text>
+  </svg>
+</Diagram>
+
+## Pull it out, don't push it in
+
+Reading a page again feels like learning because the words look familiar. Trying to recall it, before you look, is what makes the memory stronger.
+
+<Callout type="idea">
+
+**Recall is the exercise.** Looking at the answer only tells you how the exercise went.
+
+</Callout>
+
+<Callout type="example" title="With an API you just learned">
+  Close the docs and write the call yourself. Then open the docs and compare.
+</Callout>
+
+<Callout type="warning">
+  Feeling fluent right after reading is a poor sign of what you'll know next week.
+</Callout>
+
+| What you do | How it feels | What stays |
+| --- | --- | --- |
+| Read it again | Easy | Little |
+| Recall it, then check | Harder | More |
+
+## Schedule it in code
+
+The scheduler on this site keeps one number per card, the gap in days, and grows it after each good answer.
+
+<Example file="01-growing-gaps.py" />
+
+The core of it is one line: `gap = round(gap * ease)`.
+
+<Playground id="gaps" />
+
+<Interview question="How would you design the review queue for a flashcard app with ten million users?">
+
+Store one row per user and card, with the due date and the gap. The main query is "cards for this user due by today", so index on `(user_id, due_date)` and shard by `user_id`.
+
+1. Reads happen once per session, so fetch a batch of about 50 cards.
+2. Ratings are small writes. Accept them offline and send them in batches.
+3. Keep the raw rating log, so that you can change the algorithm later and recompute.
+
+</Interview>
+
+<Callout type="remember">
+  Test yourself first, then look. Do it again just before you'd forget.
+</Callout>

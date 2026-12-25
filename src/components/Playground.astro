@@ -1,0 +1,8 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<div class="playground">
+  <p class="playground-label">Try it</p>
+  <div class="playground-body" data-playground={id}><noscript>This part needs JavaScript.</noscript></div>
+</div>

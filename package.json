@@ -1,0 +1,29 @@
+{
+  "name": "learn",
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "test": "node --test",
+    "verify": "npm run check && npm run build && npm run check:links && npm test"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/lexend": "^5.3.1",
+    "@fontsource-variable/literata": "^5.3.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "yaml": "^2.9.1"
+  }
+}

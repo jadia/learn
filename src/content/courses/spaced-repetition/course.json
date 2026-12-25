@@ -1,0 +1,11 @@
+{
+  "title": "Remember what you learn",
+  "topic": "Study skills",
+  "summary": "Why a lesson fades within days, and how short, well-timed reviews keep it. This is also how the cards on this site work.",
+  "level": "Beginner",
+  "prerequisites": ["Nothing. This is a good first course."],
+  "sources": [
+    { "title": "Replication and Analysis of Ebbinghaus' Forgetting Curve", "author": "Jaap Murre and Joeri Dros, 2015", "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0120644" }
+  ],
+  "updated": "2026-12-25"
+}

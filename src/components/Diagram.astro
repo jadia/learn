@@ -1,0 +1,14 @@
+---
+// Keeps diagrams readable on a phone: the drawing never shrinks below 72% of
+// its own size. A wide one scrolls sideways inside its frame instead.
+interface Props { caption?: string }
+const { caption } = Astro.props;
+const html = await Astro.slots.render('default');
+const width = Number(html.match(/viewBox=["']\s*[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)/i)?.[1] ?? 640);
+---
+<figure class="diagram">
+  <div class="diagram-scroll" tabindex="0" role="group" aria-label={caption ?? 'Diagram'}>
+    <div style={`min-width:${Math.round(width * 0.72)}px;max-width:${Math.round(width * 1.15)}px`} set:html={html} />
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

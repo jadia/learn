@@ -1,0 +1,12 @@
+---
+interface Props { question: string }
+const { question } = Astro.props;
+---
+<details class="interview">
+  <summary>
+    <span class="interview-label">Interview question</span>
+    <span class="interview-q">{question}</span>
+    <span class="interview-hint"><span class="when-closed">Answer out loud first, then show the model answer</span><span class="when-open">Hide the model answer</span></span>
+  </summary>
+  <div class="interview-body"><slot /></div>
+</details>

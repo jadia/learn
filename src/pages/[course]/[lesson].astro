@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import Quiz from '../../components/Quiz.astro';
+import Callout from '../../components/Callout.astro';
+import Diagram from '../../components/Diagram.astro';
+import Term from '../../components/Term.astro';
+import Interview from '../../components/Interview.astro';
+import Playground from '../../components/Playground.astro';
+import Example from '../../components/Example.astro';
+import Table from '../../components/Table.astro';
+import { courses, topicOf } from '../../lib/content';
+import { inline } from '../../lib/inline.js';
+
+export const getStaticPaths = () =>
+  courses.flatMap((course) => course.lessons.map((lesson) => ({ params: { course: course.slug, lesson: lesson.slug }, props: { course, lesson } })));
+const { course, lesson } = Astro.props;
+const { Content } = lesson;
+const prev = course.lessons[lesson.number - 2];
+const next = course.lessons[lesson.number];
+const cards = lesson.cards.map((c) => ({ k: `${course.slug}/${c.id}`, f: inline(c.front), b: inline(c.back) }));
+const toc = [
+  ...lesson.headings.filter((h) => h.depth === 2),
+  ...(lesson.quiz.length ? [{ slug: 'check-yourself', text: 'Check yourself' }] : []),
+  ...(cards.length ? [{ slug: 'cards', text: 'Cards to keep' }] : []),
+];
+---
+<Base title={`${lesson.title} | ${course.title}`} description={lesson.summary} page="lesson">
+  <div class="lesson-bar" slot="under-header" data-hue={topicOf(course).hue}>
+    <a href={course.url}>{course.title}</a>
+    <div class="segs" aria-hidden="true">{course.lessons.map((l) => <i data-lesson={l.key} class:list={{ now: l.key === lesson.key }}><b></b></i>)}</div>
+    <span class="count">{lesson.number} of {course.lessons.length}</span>
+  </div>
+
+  <div class="lesson">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+    </nav>
+
+    <article data-course={course.slug} data-lesson-key={lesson.key}>
+      <header class="lesson-head">
+        <p class="meta">Lesson {lesson.number} · {lesson.minutes} min</p>
+        <h1>{lesson.title}</h1>
+        <p class="lead">{lesson.summary}</p>
+        {lesson.objectives.length > 0 && (
+          <div class="objectives"><p>After this lesson you can</p><ul>{lesson.objectives.map((o) => <li set:html={inline(o)} />)}</ul></div>
+        )}
+      </header>
+
+      <div class="prose">
+        <Content components={{ Callout, Diagram, Term, Interview, Playground, Example, table: Table }} />
+      </div>
+
+      {lesson.quiz.length > 0 && <Quiz quiz={lesson.quiz} lesson={lesson.key} />}
+
+      {cards.length > 0 && (
+        <section class="block" id="cards" aria-labelledby="cards-h">
+          <h2 id="cards-h">Cards to keep</h2>
+          <p class="block-lead">Say each answer before you look, then rate how it went. That sets when the card comes back.</p>
+          <div class="deck" data-deck></div>
+          <script type="application/json" id="lesson-cards" is:inline set:html={JSON.stringify(cards).replace(/</g, '\\u003c')} />
+        </section>
+      )}
+
+      <section class="finish" aria-label="Finish the lesson">
+        <button type="button" class="btn" data-finish>Mark lesson as done</button>
+        <p data-finish-text aria-live="polite">{cards.length > 0 ? 'Cards you haven’t rated yet will come up in Review tomorrow.' : ''}</p>
+      </section>
+
+      <nav class="pager" aria-label="Lessons">
+        {prev ? <a class="prev" href={prev.url}><span>Previous</span>{prev.title}</a> : <a class="prev" href={course.url}><span>Back to</span>All lessons</a>}
+        {next ? <a class="next" href={next.url}><span>Next</span>{next.title}</a> : <a class="next" href={course.url}><span>That was the last one</span>All lessons</a>}
+      </nav>
+    </article>
+  </div>
+  <script>import '../../scripts/lesson.js';</script>
+</Base>

@@ -1,0 +1,25 @@
+---
+import { inline } from '../lib/inline.js';
+import type { Quiz } from '../lib/content';
+interface Props { quiz: Quiz[]; lesson: string }
+const { quiz, lesson } = Astro.props;
+---
+<section class="block" id="check-yourself" aria-labelledby="quiz-h" data-quiz={lesson}>
+  <h2 id="quiz-h">Check yourself</h2>
+  <p class="block-lead">Answer without scrolling back up. Getting one wrong here helps you remember it.</p>
+  <ol class="quiz">
+    {quiz.map((q) => (
+      <li class="q" data-answer={q.answer}>
+        <p class="q-text" id={`q-${q.id}`} set:html={inline(q.question)} />
+        <div class="opts" role="group" aria-labelledby={`q-${q.id}`}>
+          {q.options.map((o, i) => (
+            <button type="button" class="opt" data-i={i}><span class="opt-key" aria-hidden="true">{'ABCDEF'[i]}</span><span set:html={inline(o)} /></button>
+          ))}
+        </div>
+        <div class="why" aria-live="polite"></div>
+        <template><strong></strong> <span set:html={inline(q.why)} /></template>
+      </li>
+    ))}
+  </ol>
+  <div class="quiz-end" aria-live="polite"></div>
+</section>

@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { link } from '../lib/content';
+---
+<Base title="Review" description="Flashcards from every course that are due today." page="review">
+  <div class="review">
+    <header class="review-head"><h1>Review</h1><p class="lead" data-review-lead>Cards from every course that are due today.</p></header>
+    <div class="deck" data-review><p class="meta">Loading your cards…</p></div>
+    <noscript><p>Review needs JavaScript, because your progress is kept in this browser.</p></noscript>
+
+    <section class="ahead" data-ahead hidden aria-labelledby="ahead-h">
+      <h2 id="ahead-h">The next 7 days</h2>
+      <ol class="week"></ol>
+    </section>
+
+    <section class="move" id="move" aria-labelledby="move-h">
+      <h2 id="move-h">Move progress to another device</h2>
+      <p>Progress stays in this browser, so your phone and laptop don’t know about each other. Save a file on one and load it on the other. Loading adds to what is already there and keeps the newer rating of each card.</p>
+      <div class="move-row">
+        <button type="button" class="btn quiet" data-export>Save progress file</button>
+        <button type="button" class="btn quiet" data-share hidden>Share progress file</button>
+        <button type="button" class="btn quiet" data-import>Load progress file</button>
+        <input type="file" accept=".json,.txt,application/json,text/plain" hidden data-import-file aria-label="Progress file" />
+      </div>
+      <p class="move-msg" data-move-msg aria-live="polite"></p>
+    </section>
+  </div>
+  <div hidden data-home={link()}></div>
+  <script>import '../scripts/review.js';</script>
+</Base>

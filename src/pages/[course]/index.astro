@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import { courses, topicOf, link } from '../../lib/content';
+export const getStaticPaths = () => courses.map((course) => ({ params: { course: course.slug }, props: { course } }));
+const { course } = Astro.props;
+const topic = topicOf(course);
+const updated = new Date(`${course.updated}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title={course.title} description={course.summary} page="course">
+  <div class="course" data-hue={topic.hue} data-course-progress={course.slug} data-lessons={JSON.stringify(course.lessons.map((l) => l.key))}>
+    <header class="course-head">
+      <p><a class="tab small" href={`${link()}#${topic.slug}`}>{topic.name}</a></p>
+      <h1>{course.title}</h1>
+      <p class="lead">{course.summary}</p>
+      <p class="meta">{course.level} · {course.lessons.length} {course.lessons.length === 1 ? 'lesson' : 'lessons'} · {course.minutes} min in all · updated {updated}</p>
+      <div class="course-go">
+        {course.lessons[0] && <a class="btn" href={course.lessons[0].url} data-course-go>Start lesson 1</a>}
+        <div class="course-go-progress"><div class="bar" aria-hidden="true"><i></i></div><p class="meta progress-text">Not started</p></div>
+      </div>
+    </header>
+
+    {course.prerequisites.length > 0 && (
+      <section class="before"><h2>Before you start</h2><ul>{course.prerequisites.map((p: string) => <li>{p}</li>)}</ul></section>
+    )}
+
+    <section aria-labelledby="lessons-h">
+      <h2 id="lessons-h">Lessons</h2>
+      <ol class="lessons">
+        {course.lessons.map((l) => (
+          <li data-lesson={l.key}>
+            <a href={l.url}>
+              <span class="num" aria-hidden="true">{l.number}</span>
+              <span class="lesson-text"><span class="lesson-title">{l.title}</span><span class="lesson-sum">{l.summary}</span></span>
+              <span class="lesson-side"><span>{l.minutes} min</span><span class="lesson-state"></span></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="sources" aria-labelledby="sources-h">
+      <h2 id="sources-h">Sources</h2>
+      <p>This course is written in its own words. It builds on, and is checked against, these:</p>
+      <ul>{course.sources.map((s) => <li><a href={s.url}>{s.title}</a>{s.author && <span>, {s.author}</span>}</li>)}</ul>
+    </section>
+  </div>
+  <script>import '../../scripts/course.js';</script>
+</Base>

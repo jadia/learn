@@ -1,0 +1,14 @@
+---
+// Shows examples/<course>/<file>, so the code in the lesson is the code that runs.
+import { Code } from 'astro:components';
+interface Props { file: string }
+const { file } = Astro.props;
+const files = import.meta.glob('/examples/*/*.py', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const path = `examples/${Astro.params.course}/${file}`;
+const code = files[`/${path}`];
+if (!code) throw new Error(`<Example file="${file}"> : ${path} does not exist`);
+---
+<figure class="example">
+  <figcaption><span>{file}</span><a href={`https://github.com/jadia/learn/blob/main/${path}`}>Open on GitHub</a></figcaption>
+  <Code code={code.trimEnd()} lang="python" themes={{ light: 'github-light-high-contrast', dark: 'github-dark-default' }} defaultColor="light" />
+</figure>

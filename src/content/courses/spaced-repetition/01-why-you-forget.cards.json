@@ -1,0 +1,5 @@
+[
+  { "id": "forgetting-curve", "front": "What does the forgetting curve show?", "back": "Recall drops fast at first, then levels off, unless you review." },
+  { "id": "recall-vs-reread", "front": "Why does recalling beat reading again?", "back": "Pulling an answer out of memory strengthens it. Reading again only makes it look familiar." },
+  { "id": "ease-meaning", "front": "In spaced repetition, what is a card's `ease`?", "back": "The number the gap is multiplied by after a good answer." }
+]

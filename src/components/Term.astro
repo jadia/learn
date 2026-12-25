@@ -1,0 +1,5 @@
+---
+interface Props { name: string }
+const { name } = Astro.props;
+---
+<div class="term" role="note"><dfn class="mark">{name}</dfn> <div class="term-body"><slot /></div></div>
