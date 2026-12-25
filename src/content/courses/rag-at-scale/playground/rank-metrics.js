@@ -24,7 +24,7 @@ export default function mount(el) {
   const buttons = right.map((_, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.style.minHeight = '44px';
+    b.style.cssText = 'min-height:44px;padding:.4rem .2rem;white-space:nowrap';
     b.addEventListener('click', () => { right[i] = !right[i]; draw(); });
     el.querySelector('[data-b]').append(b);
     return b;
