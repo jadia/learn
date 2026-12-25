@@ -28,7 +28,7 @@ if (Object.keys(data.lessons).length || Object.keys(data.cards).length) {
     if (!seen.length) return;
     const same = lessons.filter((l) => l.k.split('/')[0] === seen[0].k.split('/')[0]);
     const undone = (list) => list.find((l) => !data.lessons[l.k]?.done);
-    const pick = (!data.lessons[seen[0].k]?.done && seen[0]) || undone(same.slice(seen[0].n)) || undone(same) || undone(lessons);
+    const pick = (!data.lessons[seen[0].k]?.done && seen[0]) || undone(same) || undone(lessons);
     if (pick) {
       $('continue-label').textContent = data.lessons[pick.k]?.seen ? 'Carry on with' : 'Next up';
       $('continue-link').textContent = pick.t;
