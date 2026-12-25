@@ -207,7 +207,7 @@ main { display: block; min-height: 65vh; }
 .prose li + li { margin-top: .4em; }
 .prose li::marker { color: var(--accent); font-family: var(--sans); font-size: .92em; font-weight: 600; }
 .prose strong { font-weight: 700; }
-.prose blockquote { margin: 0; padding: .2em 0 .2em 1.2em; border-left: 3px solid var(--rule); color: var(--muted); font-style: italic; }
+.prose blockquote { margin-inline: 0; margin-bottom: 0; padding: .2em 0 .2em 1.2em; border-left: 3px solid var(--rule); color: var(--muted); font-style: italic; }
 .prose hr { border: 0; border-top: 1px solid var(--border); margin: 2.5em 0; }
 .prose img { max-width: 100%; height: auto; }
 

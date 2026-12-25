@@ -34,7 +34,7 @@ export default function mount(el) {
       ['In memory: codes and HNSW links', s.memory], ['On SSD: full vectors for re-scoring', s.disk], ['For comparison: everything in memory', s.full + s.links],
     ].map(([name, gb]) => `
       <div><div style="display:flex;justify-content:space-between;gap:8px"><span>${name}</span>
-        <span style="white-space:nowrap">${gb < 10 ? gb.toFixed(1) : Math.round(gb).toLocaleString('en')} GB</span></div>
+        <span style="white-space:nowrap">${gb && gb < 10 ? gb.toFixed(1) : Math.round(gb).toLocaleString('en')} GB</span></div>
         <div style="height:10px;border-radius:5px;background:var(--border)">
           <div style="height:10px;border-radius:5px;width:${(gb / top) * 100}%;background:var(--accent)"></div>
         </div></div>`).join('');
