@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { courses, topicOf, link } from '../../lib/content';
+import { courses, topicOf, link, duration } from '../../lib/content';
 export const getStaticPaths = () => courses.map((course) => ({ params: { course: course.slug }, props: { course } }));
 const { course } = Astro.props;
 const topic = topicOf(course);
@@ -12,7 +12,7 @@ const updated = new Date(`${course.updated}T12:00:00Z`).toLocaleDateString('en-G
       <p><a class="tab small" href={`${link()}#${topic.slug}`}>{topic.name}</a></p>
       <h1>{course.title}</h1>
       <p class="lead">{course.summary}</p>
-      <p class="meta">{course.level} · {course.lessons.length} {course.lessons.length === 1 ? 'lesson' : 'lessons'} · {course.minutes} min in all · updated {updated}</p>
+      <p class="meta">{course.level} · {course.lessons.length} {course.lessons.length === 1 ? 'lesson' : 'lessons'} · {duration(course.minutes)} in all · updated {updated}</p>
       <div class="course-go">
         {course.lessons[0] && <a class="btn" href={course.lessons[0].url} data-course-go>Start lesson 1</a>}
         <div class="course-go-progress"><div class="bar" aria-hidden="true"><i></i></div><p class="meta progress-text">Not started</p></div>

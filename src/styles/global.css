@@ -348,7 +348,7 @@ main { display: block; min-height: 65vh; }
 @media (max-width: 30rem) {
   .count { font-size: .82rem; }
   .prose { font-size: 1.09rem; }
-  .diagram-scroll { padding: .9rem; }
+  .diagram-scroll { padding: .6rem; }
   .lesson-bar { gap: .75rem; }
   .site { gap: .25rem; }
   .site nav { gap: 0; margin-right: -.7rem; }

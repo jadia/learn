@@ -1,5 +1,5 @@
 ---
-import type { Course } from '../lib/content';
+import { duration, type Course } from '../lib/content';
 interface Props { course: Course }
 const { course } = Astro.props;
 ---
@@ -7,7 +7,7 @@ const { course } = Astro.props;
   <h3>{course.title}</h3>
   <div class="course-card-body">
     <p>{course.summary}</p>
-    <p class="meta">{course.level} · {course.lessons.length} {course.lessons.length === 1 ? 'lesson' : 'lessons'} · {course.minutes} min</p>
+    <p class="meta">{course.level} · {course.lessons.length} {course.lessons.length === 1 ? 'lesson' : 'lessons'} · {duration(course.minutes)}</p>
     <div class="bar" aria-hidden="true"><i></i></div>
     <p class="meta progress-text">Not started</p>
   </div>

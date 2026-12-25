@@ -1,6 +1,6 @@
 ---
-// Keeps diagrams readable on a phone: the drawing never shrinks below 72% of
-// its own size, which keeps 14-unit text at 10px or more. A drawing up to 400
+// Keeps diagrams readable on a phone: the drawing never shrinks below 66% of
+// its own size, which keeps 14-unit text above 9px. A drawing up to 400
 // wide fits a phone. A wider one scrolls sideways inside its frame.
 interface Props { caption?: string }
 const { caption } = Astro.props;
@@ -9,7 +9,7 @@ const width = Number(html.match(/viewBox=["']\s*[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]
 ---
 <figure class="diagram">
   <div class="diagram-scroll" tabindex="0" role="group" aria-label={caption ?? 'Diagram'}>
-    <div style={`min-width:${Math.round(width * 0.72)}px;max-width:${Math.round(width * 1.15)}px`} set:html={html} />
+    <div style={`min-width:${Math.round(width * 0.66)}px;max-width:${Math.round(width * 1.15)}px`} set:html={html} />
   </div>
   <p class="swipe" aria-hidden="true">Swipe the picture to see the rest</p>
   {caption && <figcaption>{caption}</figcaption>}

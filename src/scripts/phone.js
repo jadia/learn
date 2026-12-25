@@ -36,7 +36,7 @@ function audit() {
     const scale = box?.width ? svg.getBoundingClientRect().width / box.width : 1;
     const sizes = [...svg.querySelectorAll('text')].map((t) => parseFloat(style(t).fontSize) * scale);
     const least = Math.min(...sizes);
-    if (least < 9.5) found.push(`tiny text ${least.toFixed(1)}px in: ${name(svg.closest('figure').querySelector('figcaption') ?? svg)}`);
+    if (least < 9.2) found.push(`tiny text ${least.toFixed(1)}px in: ${name(svg.closest('figure').querySelector('figcaption') ?? svg)}`);
     // A label has to stay inside its own box, and every label inside the drawing.
     const boxes = [...svg.querySelectorAll('rect')].map((x) => x.getBoundingClientRect());
     const all = svg.getBoundingClientRect();

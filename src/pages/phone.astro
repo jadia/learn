@@ -11,7 +11,7 @@ const pages = [link(), link('review/'), ...courses.flatMap((c) => [c.url, ...c.l
     <h1>Phone check</h1>
     <p class="playground-body" style="display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0">
       <label>Page <select id="page">{pages.map((p) => <option>{p}</option>)}</select></label>
-      <label>Width <select id="width"><option>360</option><option>320</option><option>412</option></select></label>
+      <label>Width <select id="width"><option>360</option><option>320</option><option>412</option><option value="1280">1280 (laptop)</option></select></label>
       <button type="button" id="all">Check all pages</button>
     </p>
     <pre id="report" style="white-space: pre-wrap" aria-live="polite">Pick a page, or check all of them.</pre>

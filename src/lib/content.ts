@@ -22,6 +22,8 @@ const cardFiles = import.meta.glob('/src/content/courses/*/*.cards.json', { eage
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const link = (path = '') => `${base}/${path}`;
+/** 45 -> "45 min", 370 -> "6 h 10 min" */
+export const duration = (min: number) => min < 90 ? `${min} min` : [`${Math.floor(min / 60)} h`, min % 60 && `${min % 60} min`].filter(Boolean).join(' ');
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 function lessonsOf(course: string): Lesson[] {
