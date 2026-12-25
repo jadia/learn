@@ -32,7 +32,7 @@ const here = new URL(Astro.url.pathname, Astro.site).href;
   <body data-page={page}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site">
-      <a class="wordmark" href={link()}><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="1" y="1" width="30" height="24" rx="3" /><path class="m" d="M1.500 9h29" /><path class="r" d="M7 14.500h18M7 19.500h11" /></svg>Learn</a>
+      <a class="wordmark" href={link()} aria-label="Learn, home"><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="1" y="1" width="30" height="24" rx="3" /><path class="m" d="M1.500 9h29" /><path class="r" d="M7 14.500h18M7 19.500h11" /></svg><span>Learn</span></a>
       <nav aria-label="Site">
         <a href={link()} aria-current={page === 'home' ? 'page' : undefined}>Courses</a>
         <a href={link('review/')} aria-current={page === 'review' ? 'page' : undefined}>Review<span class="badge" data-due-badge hidden></span></a>

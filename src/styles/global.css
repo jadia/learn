@@ -124,7 +124,7 @@ main { display: block; min-height: 65vh; }
 .stack-body { display: grid; justify-items: start; gap: 1rem; padding: 0 1.4rem 1.4rem; background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--rule) calc(2rem - 1px) 2rem); min-height: 6rem; }
 .stack-body p { font: 400 1.05rem/2rem var(--serif); }
 .continue-label { font-weight: 500; color: var(--muted); }
-.continue-title { display: inline-block; margin: .3rem 0 .5rem; font-size: clamp(1.4rem, 4vw, 1.9rem); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; }
+.continue-title { display: inline-block; padding: .4rem 0 .5rem; font-size: clamp(1.4rem, 4vw, 1.9rem); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; }
 
 .topics { margin-top: clamp(3rem, 8vw, 5rem); display: grid; gap: 3.25rem; }
 .tab { display: inline-block; margin-left: 1rem; padding: .5rem 1.15rem .45rem; border-radius: 9px 9px 0 0; background: var(--tab); color: var(--on-tab); font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; }
@@ -267,7 +267,7 @@ main { display: block; min-height: 65vh; }
 .playground-body button:hover { background: var(--accent-soft); }
 .playground-body button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
 .playground-body :is(input:not([type=range], [type=checkbox], [type=radio]), select, textarea) { font: inherit; color: inherit; min-height: 2.6rem; padding: .4rem .7rem; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); max-width: 100%; }
-.playground-body input[type=range] { width: 100%; accent-color: var(--accent); min-height: 2rem; }
+.playground-body input[type=range] { display: block; margin: 0; width: 100%; accent-color: var(--accent); min-height: 2rem; }
 .playground-body label { font-weight: 500; }
 .playground-body output { font-weight: 600; font-variant-numeric: tabular-nums; }
 
@@ -350,13 +350,17 @@ main { display: block; min-height: 65vh; }
   .prose { font-size: 1.09rem; }
   .diagram-scroll { padding: .9rem; }
   .lesson-bar { gap: .75rem; }
+  .site { gap: .25rem; }
+  .site nav { gap: 0; margin-right: -.7rem; }
+  .site nav a { padding: 0 .5rem; font-size: .92rem; }
+  .wordmark { gap: .45rem; font-size: 1.1rem; }
   .callout, .term, .objectives, .playground, .interview summary { padding-inline: 1.1rem; }
   .prose th, .prose td { padding: .6rem .75rem; }
   .code pre, .example pre { padding-inline: 1rem; font-size: .82rem; }
   .pager a { padding: .9rem 1rem; }
 }
 /* Fingers instead of a mouse: bigger targets, and nothing that needs hovering. */
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 30rem) {
   .copy { min-height: 2.5rem; padding-inline: .9rem; }
   .code pre { padding-top: 3.4rem; }
   .example figcaption a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-block: -.4rem; }
@@ -367,6 +371,7 @@ main { display: block; min-height: 65vh; }
   .playground-body :is([type=checkbox], [type=radio]) { width: 1.4rem; height: 1.4rem; }
   .course-card:hover { transform: none; }
 }
+@media (max-width: 21rem) { .wordmark span { display: none; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
