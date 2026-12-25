@@ -31,6 +31,7 @@ Work on several lessons in parallel if you can, but have one pass over the whole
 - **One lesson, one question.** 10 to 15 minutes, 3 to 5 objectives, each something the reader can do.
 - **Your own words.** Never copy or closely paraphrase an article's text, headings, code or figures. Make your own explanation, examples and diagrams. Credit and link every source in `course.json`.
 - **Show, then tell.** A small number worked through by hand beats a definition. A diagram beats a paragraph when it shows a flow, a structure or a comparison. Skip decoration.
+- **Let them play with it.** Hands-on parts are what the owner likes most. Where a lesson has a number, a rule or a process that can vary, give it both a short script to run (`<Example>`) and a small widget that shows the effect at once (`<Playground>`), like the slider that recalculates review days. Ask a question before the widget ("What happens to the gaps at ease 1.3?") so they predict first, then try. Aim for a script or a widget in most lessons.
 - **Say what it costs.** For every technique: when to use it, when not to, and what gets worse.
 - **Make them recall.** Quiz questions ask the reader to apply the idea to a new case, not to spot a phrase from the page. Wrong options are mistakes that people really make. `why` explains the right answer and the tempting wrong one.
 - **Cards hold one idea each.** A question in front, a short answer behind, 5 to 10 per lesson. Leave out trivia.
