@@ -51,5 +51,5 @@ test('introduced cards wait for tomorrow', () => {
 });
 
 test('button labels', () => {
-  assert.deepEqual(['again', 'hard', 'good', 'easy'].map((g) => preview(undefined, g, T)), ['this session', '1 day', '2 days', '5 days']);
+  assert.deepEqual(['again', 'hard', 'good', 'easy'].map((g) => preview(undefined, g, T)), ['today', '1 day', '2 days', '5 days']);
 });

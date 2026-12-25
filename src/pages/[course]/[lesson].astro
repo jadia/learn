@@ -45,6 +45,10 @@ const toc = [
         {lesson.objectives.length > 0 && (
           <div class="objectives"><p>After this lesson you can</p><ul>{lesson.objectives.map((o) => <li set:html={inline(o)} />)}</ul></div>
         )}
+        <p class="jump">
+          {lesson.quiz.length > 0 && <a href="#check-yourself">Go to the quiz</a>}
+          {cards.length > 0 && <a href="#cards">Go to the cards</a>}
+        </p>
       </header>
 
       <div class="prose">

@@ -132,6 +132,12 @@ done.addEventListener('click', () => {
 });
 paintFinish(false);
 
+// ---------- wide pictures and tables say that they scroll ----------
+const wide = [...document.querySelectorAll('.diagram-scroll, .table-scroll')];
+const paintWide = () => { for (const el of wide) el.classList.toggle('scrolls', el.scrollWidth > el.clientWidth + 4); };
+paintWide();
+addEventListener('resize', paintWide);
+
 // ---------- playgrounds ----------
 const widgets = import.meta.glob('/src/content/courses/*/playground/*.js');
 for (const el of document.querySelectorAll('[data-playground]')) {

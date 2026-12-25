@@ -1,0 +1,21 @@
+---
+// A tool for whoever changes the site: any page at phone size, and a check of
+// every page for things a phone can't show. Not linked from the site.
+import Base from '../layouts/Base.astro';
+import { courses, link } from '../lib/content';
+const pages = [link(), link('review/'), ...courses.flatMap((c) => [c.url, ...c.lessons.map((l) => l.url)])];
+---
+<Base title="Phone check" description="Every page of this site at phone size.">
+  <meta name="robots" content="noindex" slot="under-header" />
+  <div class="review" style="max-width: 60rem">
+    <h1>Phone check</h1>
+    <p class="playground-body" style="display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0">
+      <label>Page <select id="page">{pages.map((p) => <option>{p}</option>)}</select></label>
+      <label>Width <select id="width"><option>360</option><option>320</option><option>412</option></select></label>
+      <button type="button" id="all">Check all pages</button>
+    </p>
+    <pre id="report" style="white-space: pre-wrap" aria-live="polite">Pick a page, or check all of them.</pre>
+    <iframe id="frame" title="Page at phone size" width="360" height="760" style="border: 1px solid var(--border); border-radius: 16px; background: var(--bg); display: block; margin-top: 1rem"></iframe>
+  </div>
+  <script>import '../scripts/phone.js';</script>
+</Base>

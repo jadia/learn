@@ -33,7 +33,7 @@ function checkCourse(slug) {
   const dir = join(root, slug);
   const files = readdirSync(dir);
   if (!SLUG.test(slug)) err(slug, 'folder name must be lower-case words joined by hyphens');
-  if (['review', 'cards', '404'].includes(slug)) err(slug, 'this name is used by the site itself');
+  if (['review', 'cards', 'phone', '404'].includes(slug)) err(slug, 'this name is used by the site itself');
 
   // course.json
   const at = `${slug}/course.json`;
@@ -90,7 +90,8 @@ function checkCourse(slug) {
     for (const [, svg] of text.matchAll(/<Diagram\b[^>]*>([\s\S]*?)<\/Diagram>/g)) {
       const box = svg.match(/viewBox="[\d.\-]+[ ,]+[\d.\-]+[ ,]+([\d.]+)/);
       if (!box) err(name, 'a diagram svg has no viewBox');
-      else if (Number(box[1]) > 760) warn(name, `a diagram is ${box[1]} wide. Keep it at 720 or less so a phone can show it`);
+      else if (Number(box[1]) > 720) err(name, `a diagram is ${box[1]} wide. 720 is the most, and 400 fits a phone`);
+      else if (Number(box[1]) > 420) warn(name, `a diagram is ${box[1]} wide, so a phone has to swipe it. Stack it top to bottom within 400 if you can`);
       const fixed = svg.match(/(#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\()/i) ?? svg.match(/\b(?:fill|stroke|color|stop-color)\s*[=:]\s*["']?\s*(black|white|red|green|blue|gr[ae]y|orange|yellow|purple)\b/i);
       if (fixed) err(name, `a diagram uses the fixed colour ${fixed[1]}. Use var(--accent) and friends, so it works in dark mode`);
       for (const [, v] of svg.matchAll(/var\(--([\w-]+)/g)) if (!VARS.includes(v)) warn(name, `a diagram uses --${v}, which is not in the documented list`);
@@ -106,6 +107,16 @@ function checkCourse(slug) {
       if (!existsSync(join(repo, 'examples', slug, f))) err(name, `examples/${slug}/${f} does not exist`);
     }
     if (!/<Interview\b/.test(text)) warn(name, 'has no <Interview> question');
+
+    // phone: code and tables that need a lot of sideways scrolling
+    for (const [, code] of body.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)) {
+      const longest = Math.max(...code.split('\n').map((l) => l.length));
+      if (longest > 80) warn(name, `a code block has a ${longest} character line. Break lines at about 60, so a phone can show them`);
+    }
+    for (const [row] of text.matchAll(/^\|(?:\s*:?-+:?\s*\|)+\s*$/gm)) {
+      const columns = row.split('|').length - 2;
+      if (columns > 4) warn(name, `a table has ${columns} columns. Keep it to 3 or 4, or split it`);
+    }
 
     // quiz
     const quizName = `${slug}/${stem}.quiz.json`;
@@ -167,6 +178,8 @@ function checkCourse(slug) {
   if (existsSync(examples)) for (const f of readdirSync(examples).filter((x) => x.endsWith('.py'))) {
     if (!/^\d{2}-[a-z0-9-]+\.py$/.test(f)) err(`examples/${slug}/${f}`, 'name it like 01-chunk-a-document.py');
     const run = spawnSync('python3', ['-c', 'import ast,sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())', join(examples, f)], { encoding: 'utf8' });
+    const longest = Math.max(...readFileSync(join(examples, f), 'utf8').split('\n').map((l) => l.length));
+    if (longest > 88) warn(`examples/${slug}/${f}`, `has a ${longest} character line. Keep lines under about 70, so a phone can show them`);
     if (!run.error && run.status !== 0) err(`examples/${slug}/${f}`, `is not valid Python (${run.stderr.trim().split('\n').pop()})`);
   }
   return lessons.length;

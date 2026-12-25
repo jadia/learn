@@ -18,7 +18,7 @@ An experienced software engineer who is new to this topic. They read on a phone 
 4. **Plan the lessons before writing any.** Write down the one question each lesson answers. Order them so nothing is used before it is explained. Add the basics that the source assumes. Usually 5 to 12 lessons.
 5. **Write the lessons** to the teaching standard below, with quiz, cards and examples.
 6. **Run every Python example**, and run `npm run verify`. Fix every error, and read every warning.
-7. **Look at it** with `npm run dev`, at phone and laptop width, light and dark, if you have a browser.
+7. **Look at it on a phone size first**, then on a laptop, light and dark. Open `/learn/phone/` (with `npm run dev`, or on the live site after publishing) and press **Check all pages**. It shows any page 360 px wide and lists what doesn't fit. Fix everything it lists. A `note` is advice.
 8. **Publish:** commit to `main` and push. Check that the "Publish" workflow went green, then open the live page.
 9. **Report** the address of the course, what it covers, and any claim in the source that you corrected.
 
@@ -36,6 +36,17 @@ Work on several lessons in parallel if you can, but have one pass over the whole
 - **Cards hold one idea each.** A question in front, a short answer behind, 5 to 10 per lesson. Leave out trivia.
 - **Interview practice.** End each lesson with one or two `<Interview>` questions, phrased as an interviewer would. The model answer states the trade-offs and the numbers, and reads aloud in about two minutes.
 - **Plain writing.** Short sentences, everyday words, no hype, no filler. If a sentence can go without loss, cut it.
+
+## It has to work well on a phone
+
+Most reading happens on an Android phone, so a course that only looks right on a laptop is not finished.
+
+- The page itself never scrolls sideways. Only a code block, a table or a wide diagram may, inside its own frame.
+- Diagrams: at most 400 wide, stacked top to bottom, text at 14 or larger. Wider, up to 720, only when the picture can't be stacked.
+- Tables: 2 or 3 short columns. More than 4 becomes two tables or a list.
+- Code: lines of about 60 characters, 70 at most in examples.
+- Playgrounds: fit in 300 px, controls stacked, everything you tap at least 44 px high, works by touch with no hover or drag precision needed.
+- Paragraphs of 2 to 4 sentences. They look twice as long on a phone.
 
 ## Files of a course
 
@@ -107,7 +118,7 @@ Rules that save time:
 
 - Put each component on its own lines. Leave a blank line after the opening tag when the body uses Markdown.
 - `{`, `}` and `<` mean something in MDX. In text, write them inside backticks.
-- Diagrams: `viewBox` at most 720 wide, no `width` or `height`, text at 14 or larger, an `aria-label`, no blank lines inside, no `<style>`. Colours only from `currentColor` and `var(--bg)`, `--surface`, `--border`, `--text`, `--muted`, `--accent`, `--accent-soft`, `--good`, `--warn`, `--bad`. Arrow marker ids must be unique on the page. Prefer top to bottom over left to right, since phones are narrow.
+- Diagrams: a `viewBox` (see the phone rules), no `width` or `height`, an `aria-label`, no blank lines inside, no `<style>`. Colours only from `currentColor` and `var(--bg)`, `--surface`, `--border`, `--text`, `--muted`, `--accent`, `--accent-soft`, `--good`, `--warn`, `--bad`. Arrow marker ids must be unique on the page.
 - Link to another lesson as `[text](../lesson-slug/)`. Never start a link with `/`.
 - Examples: Python 3 with only the standard library where possible, runnable with one command, no API keys needed, one idea each, under about 60 lines.
 
@@ -129,4 +140,4 @@ Astro turns the files into static pages. There is no server and no database.
 - `src/scripts/` holds the code for the pages, `src/styles/global.css` all styling and colours, `src/pages/cards.json.ts` the card list that the review page loads.
 - `.github/workflows/publish.yml` verifies every push and publishes `main` to GitHub Pages under `/learn`. All addresses need that prefix: use `link()` in Astro files.
 
-Design rules: light mode is the default whatever the device prefers, and dark is a choice. The look is index cards, a red line, blue rules, coloured divider tabs and a highlighter. Keep it calm, and keep both modes readable. When you change `srs.js` or `store.js`, keep old saved progress working and run the tests.
+Design rules: light mode is the default whatever the device prefers, and dark is a choice. The look is index cards, a red line, blue rules, coloured divider tabs and a highlighter. Keep it calm, keep both modes readable, and run the phone check after any change to the styling. When you change `srs.js` or `store.js`, keep old saved progress working and run the tests.

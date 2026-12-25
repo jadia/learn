@@ -66,7 +66,7 @@ export function rate(state, grade, today, now = Date.now()) {
 export function preview(state, grade, today) {
   const next = rate(state, grade, today);
   const n = daysBetween(today, next.d);
-  if (n <= 0) return 'this session';
+  if (n <= 0) return 'today';
   if (n === 1) return '1 day';
   if (n < 45) return `${n} days`;
   if (n < 360) return `${Math.round(n / 30)} months`;
